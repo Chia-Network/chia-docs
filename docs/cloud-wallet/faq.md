@@ -166,8 +166,11 @@ Recovery alerts (recovery initiated, completed, aborted or rolled back, and reco
 - Outgoing spends from the vault
 - NFT royalties received
 - Tokens revoked
+- Large spend: a spend from the vault that goes over a limit you set
 
-Except for tokens revoked, these alerts are off by default. You can turn each one on or off in your vault's notification settings. Most of them can be sent as they happen, or batched into a daily, weekly or monthly digest email. Recovery alerts and received clawbacks are always sent as they happen.
+For a large spend alert, you set one or more limits (up to 20). Each limit is an amount above zero in XCH, USD or a token. The alert stays off until you save at least one valid limit. It is always sent immediately and is never batched into a digest.
+
+A vault with no saved notification settings has these alerts off, except for tokens revoked. The vault setup wizard turns on every activity alert on its **Notification Preferences** step, with immediate delivery, except for large spend, which starts off. You can change each one later in your vault's notification settings. Transfers received, outgoing spends, clawbacks finalized, NFT royalties received, farming rewards received, and offers accepted, canceled or expired can be sent as they happen, or batched into a daily, weekly or monthly digest email. Recovery alerts, received clawbacks, large spend alerts and tokens revoked alerts are always sent as they happen.
 
 A digest email lists the activity for each vault in the period. The vault's name appears in the email body, and in the subject when the digest covers a single vault, so you can tell which vault an alert is about if you have more than one.
 

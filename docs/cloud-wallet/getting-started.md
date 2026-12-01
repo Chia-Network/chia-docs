@@ -76,7 +76,7 @@ Use **Passkey** only if you do not have an iPhone or Android phone. Choose an ex
   <img src="/img/cloud-wallet/getting-started-10_verify_phrase_dark.png" alt="Verify the recovery phrase before creating the vault" width="100%" className="theme-image-dark"/>
 </div>
 
-7. On **Notification Preferences**, leave **Watchtower Notifications** on so you get an email about activity on the vault, such as transfers, spends, and clawbacks. Add another email address when you can. See [Watchtowers](/cloud-wallet/faq#watchtowers). Click **Create Vault**.
+7. On **Notification Preferences**, leave **Watchtower Notifications** on so you get an email about activity on the vault, such as transfers, spends, and clawbacks. The switch and delivery frequency for each alert are on the same screen. Add another email address when you can. See [Watchtowers](/cloud-wallet/faq#watchtowers). Click **Create Vault**.
 
 <div style={{ textAlign: 'left', marginBottom: '1rem' }}>
   <img src="/img/cloud-wallet/getting-started-07_watchtower_light.png" alt="Watchtower notifications on Notification Preferences" width="100%" className="theme-image-light"/>
