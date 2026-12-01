@@ -4,13 +4,13 @@ slug: /cloud-wallet/send-clawback
 sidebar_label: Send with Clawback
 ---
 
-This guide shows how to add a clawback window when sending XCH from a Cloud Wallet vault, then claw back, finalize, or push through the transfer.
+This guide shows how to add a clawback window when sending XCH, a token (CAT), or an NFT from a Cloud Wallet vault, then claw back, finalize, or push through the transfer.
 
 :::info
 
 You need a Cloud Wallet account and at least one vault. If you have not created a vault yet, follow the [Getting Started Guide](/cloud-wallet/getting-started) first.
 
-Clawback on send applies to **XCH** vault sends only. Token and NFT sends do not include this clawback card at this time.
+The `Clawback` card appears on the send forms for XCH, tokens (CATs), and NFTs. The steps below use XCH; sending a token or NFT works the same way.
 
 :::
 
@@ -22,7 +22,7 @@ Clawback on send applies to **XCH** vault sends only. Token and NFT sends do not
 
 ## What clawback does
 
-When you send XCH with a clawback timeframe, the recipient can see the incoming transfer, but cannot spend the funds until the window ends or you finalize early. During the window you can return the funds to your vault. After the window expires you can no longer claw back; if the recipient’s wallet does not support clawbacks, you can still `Push Through` the funds to them.
+When you send XCH, a token, or an NFT with a clawback timeframe, the recipient can see the incoming transfer, but cannot spend the funds until the window ends or you finalize early. During the window you can return the funds to your vault. After the window expires you can no longer claw back; if the recipient’s wallet does not support clawbacks, you can still `Push Through` the funds to them.
 
 Leave Days, Hours, and Minutes at `0` to send without clawback.
 
@@ -34,7 +34,7 @@ For a short conceptual overview, see [Clawback](/cloud-wallet/tooltips#clawback)
 
 2. Open the vault that holds the XCH you want to send.
 
-3. Click `Send XCH` (or `Send` for your vault’s primary asset).
+3. Click `Send XCH` (or `Send` for your vault’s primary asset). To send a token, open it from the `Tokens` tab and click `Send CAT`. To send an NFT, open it and use its send action. Each form has the same `Clawback` card.
 
 4. Under `Send to`, enter the `Recipient` (an address, an XCHandle such as `@alice`, or a contact from your Address Book), then the `Amount`, the `Fee`, and an optional `Memo`.
 
