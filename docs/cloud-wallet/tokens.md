@@ -47,12 +47,14 @@ If the vault has not received any tokens yet, the tab shows `No tokens yet`. Tok
 
 4. Optionally add a `Memo`.
 
+5. Optionally, in the `Clawback` card, set `Days`, `Hours`, and/or `Minutes` to keep the option of reclaiming the tokens while the recipient cannot yet spend them. Leave them at `0` to send without clawback. See [Send Clawback](/cloud-wallet/send-clawback).
+
 <div style={{ textAlign: 'left', marginBottom: '1rem' }}>
-  <img src="/img/cloud-wallet/tokens-03_send_light.png" alt="Send CAT form with address, amount, and fee" width="100%" className="theme-image-light"/>
-  <img src="/img/cloud-wallet/tokens-03_send_dark.png" alt="Send CAT form with address, amount, and fee" width="100%" className="theme-image-dark"/>
+  <img src="/img/cloud-wallet/tokens-03_send_light.png" alt="Send CAT form with the Memo and Clawback cards" width="100%" className="theme-image-light"/>
+  <img src="/img/cloud-wallet/tokens-03_send_dark.png" alt="Send CAT form with the Memo and Clawback cards" width="100%" className="theme-image-dark"/>
 </div>
 
-5. Click `Send`. Review the `Confirm Transaction` dialog (`Sign and Send` for a passkey, or approve the request in the Chia Signer app).
+6. Click `Send`. Review the `Confirm Transaction` dialog (`Sign and Send` for a passkey, or approve the request in the Chia Signer app).
 
 The fee is paid in XCH. Check `Spendable balance` on the send form before you submit.
 
