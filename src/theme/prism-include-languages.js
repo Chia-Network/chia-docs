@@ -13,7 +13,10 @@ const prismIncludeLanguages = (PrismObject) => {
       themeConfig: {prism: {additionalLanguages = []} = {}},
     } = siteConfig;
     window.Prism = PrismObject;
-    additionalLanguages.forEach((lang) => {
+    // bash is not bundled with prism-react-renderer, so always load it
+    // (it also registers the shell, sh and zsh aliases)
+    const languages = Array.from(new Set(['bash', ...additionalLanguages]));
+    languages.forEach((lang) => {
       require(`prismjs/components/prism-${lang}`); // eslint-disable-line
     });
 
