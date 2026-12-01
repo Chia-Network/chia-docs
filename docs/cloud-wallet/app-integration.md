@@ -13,6 +13,12 @@ OAuth never gives an application more access than the user already has. The user
 
 :::
 
+:::warning
+
+Applications that connect through OAuth are built and run by third parties, not by Chia Network. Chia Network reviews an application's registration before it can ask users to connect, but that review is not a security audit, and approval is not an endorsement of the application, its code or the people who run it. Connect only applications you trust, read the permissions on the consent screen before you approve them, and disconnect any application you no longer use (see [Manage connected applications](#manage-connected-applications)).
+
+:::
+
 ## Prerequisites
 
 - An active [Chia Cloud Wallet](https://vault.chia.net/) account
@@ -27,6 +33,11 @@ An organization administrator registers an application. The `OAuth Apps` tab onl
 
 2. Open `Settings` and select the `OAuth Apps` tab.
 
+<div style={{ textAlign: 'left', marginBottom: '1rem' }}>
+  <img src="/img/cloud-wallet/app-integration-01_oauth-apps-empty_light.png" alt="OAuth Apps tab with no apps registered and the Create App button" width="100%" className="theme-image-light"/>
+  <img src="/img/cloud-wallet/app-integration-01_oauth-apps-empty_dark.png" alt="OAuth Apps tab with no apps registered and the Create App button" width="100%" className="theme-image-dark"/>
+</div>
+
 3. Select `Create App`.
 
 4. Fill in the form:
@@ -35,13 +46,35 @@ An organization administrator registers an application. The `OAuth Apps` tab onl
    - `Redirect URIs`: up to 10, each at most 100 characters, unique, without a fragment. Use HTTPS, or HTTP for `localhost`. Select `Add Redirect URI` for more than one.
    - `Requested Scopes`: select at least one permission that the application may ask users for. See [Choose scopes](#choose-scopes).
 
+<div style={{ textAlign: 'left', marginBottom: '1rem' }}>
+  <img src="/img/cloud-wallet/app-integration-03_create-app-form_light.png" alt="Create OAuth App form with Name, Description, Redirect URIs and Requested Scopes" width="100%" className="theme-image-light"/>
+  <img src="/img/cloud-wallet/app-integration-03_create-app-form_dark.png" alt="Create OAuth App form with Name, Description, Redirect URIs and Requested Scopes" width="100%" className="theme-image-dark"/>
+</div>
+
+<div style={{ textAlign: 'left', marginBottom: '1rem' }}>
+  <img src="/img/cloud-wallet/app-integration-03_create-app-form-scopes_light.png" alt="Create OAuth App form scrolled to the Account, Contacts and General scopes" width="100%" className="theme-image-light"/>
+  <img src="/img/cloud-wallet/app-integration-03_create-app-form-scopes_dark.png" alt="Create OAuth App form scrolled to the Account, Contacts and General scopes" width="100%" className="theme-image-dark"/>
+</div>
+
 5. Select `Create App`.
 
 The `OAuth App Created` dialog shows the `Client ID`. Copy it, because your application needs it for every request. The dialog also shows a `Client Secret` once. Public applications sign in with PKCE and do not use the secret, so you do not need it yet.
 
+<div style={{ textAlign: 'left', marginBottom: '1rem' }}>
+  <img src="/img/cloud-wallet/app-integration-04_app-created_light.png" alt="OAuth App Created dialog with the pending approval notice, the Client ID and a hidden Client Secret" width="100%" className="theme-image-light"/>
+  <img src="/img/cloud-wallet/app-integration-04_app-created_dark.png" alt="OAuth App Created dialog with the pending approval notice, the Client ID and a hidden Client Secret" width="100%" className="theme-image-dark"/>
+</div>
+
 ### Approval
 
 A new app has the status `Pending` and cannot be used to authorize users until Cloud Wallet approves it. The status on the app's card changes to `Approved`, `Rejected` or `Revoked`. If an app is rejected or revoked, the card shows the reason.
+
+Approval means Chia Network has reviewed the registration. It does not mean Chia Network has audited the application or vouches for it. You are responsible for your application's security and for how it handles users' data and tokens.
+
+<div style={{ textAlign: 'left', marginBottom: '1rem' }}>
+  <img src="/img/cloud-wallet/app-integration-05_oauth-apps-list_light.png" alt="OAuth Apps tab listing an app with the Pending status, its client ID, redirect URIs and requested scopes" width="100%" className="theme-image-light"/>
+  <img src="/img/cloud-wallet/app-integration-05_oauth-apps-list_dark.png" alt="OAuth Apps tab listing an app with the Pending status, its client ID, redirect URIs and requested scopes" width="100%" className="theme-image-dark"/>
+</div>
 
 While an app is `Pending`, an administrator can select `Edit` to change its details or `Delete` to remove it. Once it has been reviewed, the registration can no longer be changed here. Register a new app instead.
 
@@ -128,6 +161,11 @@ console.log(authorizeUrl.toString());
 
 Send the user's browser to that URL. The `redirect_uri` must exactly match one of the redirect URIs you registered. The user logs in to Cloud Wallet if needed, reviews the permissions on the consent screen, and chooses which vaults to grant them for.
 
+<div style={{ textAlign: 'left', marginBottom: '1rem' }}>
+  <img src="/img/cloud-wallet/app-integration-06_consent_light.png" alt="Consent screen titled Connection Request from the application, with Applies To set to one selected vault, Wallet Read and Offline Access" width="100%" className="theme-image-light"/>
+  <img src="/img/cloud-wallet/app-integration-06_consent_dark.png" alt="Consent screen titled Connection Request from the application, with Applies To set to one selected vault, Wallet Read and Offline Access" width="100%" className="theme-image-dark"/>
+</div>
+
 ### Handle the callback
 
 When Cloud Wallet redirects back to your application:
@@ -203,11 +241,21 @@ Authorization errors redirect to your registered callback with an `error` parame
 
 ## Manage connected applications
 
-Users stay in control of what they have connected.
+Users stay in control of what they have connected. Connected applications are run by third parties, so review this list from time to time and disconnect anything you don't recognize or no longer use.
 
 1. Open `Settings` and select the `Applications` tab. It lists every application the user has connected, with a summary of what each can do and when it was connected. If nothing is connected, the tab says so.
 
+<div style={{ textAlign: 'left', marginBottom: '1rem' }}>
+  <img src="/img/cloud-wallet/app-integration-02_applications-empty_light.png" alt="Applications tab with no applications connected to the account" width="100%" className="theme-image-light"/>
+  <img src="/img/cloud-wallet/app-integration-02_applications-empty_dark.png" alt="Applications tab with no applications connected to the account" width="100%" className="theme-image-dark"/>
+</div>
+
 2. Select an application to open its details. `Access by Resource` lists the permissions it holds, grouped by resource type.
+
+<div style={{ textAlign: 'left', marginBottom: '1rem' }}>
+  <img src="/img/cloud-wallet/app-integration-07_application-details_light.png" alt="Details page of a connected application with Access by Resource, the Applies To selection, unsaved changes with Save, and Not Granted permissions" width="100%" className="theme-image-light"/>
+  <img src="/img/cloud-wallet/app-integration-07_application-details_dark.png" alt="Details page of a connected application with Access by Resource, the Applies To selection, unsaved changes with Save, and Not Granted permissions" width="100%" className="theme-image-dark"/>
+</div>
 
 3. To change which vaults a permission applies to, adjust the selection and select `Save`. To remove a permission, revoke it. A revoke takes effect immediately, including for any session the application has open.
 
