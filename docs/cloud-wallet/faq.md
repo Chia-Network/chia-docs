@@ -97,6 +97,12 @@ If you discover any security issues, you can file a report on our [bug bounty si
 
 Currently the only tier you can choose is the `Free` tier, which only allows you to create one vault. In the future we will enable the `Pro` and `Enterprise` tiers, which enable multiple vaults, along with several other features.
 
+### How do I change the time zone used in my emails?
+
+Open your account settings and use the `Time Zone` card. Choose `Automatic` to follow the time zone of the device you are using (the card shows that zone, for example `Madrid (UTC+01:00)`), or choose `Choose a Time Zone` and pick a specific one to keep the same zone on every device. Then press `Save`; `Time zone saved` confirms it.
+
+Times in your emails, including watchtower alert and digest emails, use this zone. If a saved zone is not known to your browser, the page falls back to the browser's zone for display.
+
 ## Recovery
 
 For a conceptual overview of Instant Recovery and timelocked recovery, see the [Recovery](/cloud-wallet/recovery) guide.
@@ -164,6 +170,8 @@ Recovery alerts (recovery initiated, completed, aborted or rolled back, and reco
 Except for tokens revoked, these alerts are off by default. You can turn each one on or off in your vault's notification settings. Most of them can be sent as they happen, or batched into a daily, weekly or monthly digest email. Recovery alerts and received clawbacks are always sent as they happen.
 
 A digest email lists the activity for each vault in the period. The vault's name appears in the email body, and in the subject when the digest covers a single vault, so you can tell which vault an alert is about if you have more than one.
+
+Digests are sent at 9:00 AM in your time zone (daily every day, weekly on Mondays, monthly on the 1st). If your account has no usable time zone, they are sent at 9:00 AM Pacific Time (America/Los_Angeles). See [How do I change the time zone used in my emails?](#how-do-i-change-the-time-zone-used-in-my-emails).
 
 We plan to deploy watchtowers to notify users of transactions that were affected by a blockchain re-org. We may implement watchtowers for further events in the future.
 
