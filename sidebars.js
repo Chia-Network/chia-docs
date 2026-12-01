@@ -212,6 +212,7 @@ module.exports = {
           items: [
             'cloud-wallet/buy-xch',
             'cloud-wallet/send-clawback',
+            'cloud-wallet/airdrops',
             'cloud-wallet/xch-handles',
             'cloud-wallet/address-book',
             'cloud-wallet/tokens',
