@@ -10,7 +10,7 @@ import TabItem from '@theme/TabItem';
 
 ### What is the Chia Cloud Wallet?
 
-The Cloud Wallet is a platform for interacting with the Chia blockchain. Assets are stored in vaults, in an app that is always synced with the blockchain. This makes it easy for newcomers to get started with Chia; it also provides a secure custody solution. In addition, it will eventually include an API for developers in Chia's ecosystem to make dApps that use the Chia blockchain.
+The Cloud Wallet is a platform for interacting with the Chia blockchain. Assets are stored in vaults, in an app that is always synced with the blockchain. This makes it easy for newcomers to get started with Chia; it also provides a secure custody solution. Developers can build on it with the [Cloud Wallet API](/cloud-wallet/developer-api).
 
 ### Is the Chia Cloud Wallet available for mainnet?
 
@@ -97,6 +97,12 @@ If you discover any security issues, you can file a report on our [bug bounty si
 
 Currently the only tier you can choose is the `Free` tier, which only allows you to create one vault. In the future we will enable the `Pro` and `Enterprise` tiers, which enable multiple vaults, along with several other features.
 
+### How do I change the time zone used in my emails?
+
+Open your account settings and use the `Time Zone` card. Choose `Automatic` to follow the time zone of the device you are using (the card shows that zone, for example `Madrid (UTC+01:00)`), or choose `Choose a Time Zone` and pick a specific one to keep the same zone on every device. Then press `Save`; `Time zone saved` confirms it.
+
+Times in your emails, including watchtower alert and digest emails, use this zone. If a saved zone is not known to your browser, the page falls back to the browser's zone for display.
+
 ## Recovery
 
 For a conceptual overview of Instant Recovery and timelocked recovery, see the [Recovery](/cloud-wallet/recovery) guide.
@@ -127,6 +133,10 @@ No. When you initiate the recovery, you lock in the new keys. The only way to ch
 
 Instant Recovery lets you rekey your vault immediately using your current spend key: you can change your spend key, recovery key, recovery timelock, or any combination of those, in one confirmed transaction, without waiting for the recovery clawback timer. Common reasons include getting a new phone (Chia Signer keys cannot be copied off the old device), replacing a lost recovery phrase while you still can sign, or rotating a compromised recovery key after you cancel a malicious timelocked recovery. Details: [Recovery](/cloud-wallet/recovery).
 
+### Can I recover an upgraded vault without the Cloud Wallet?
+
+Yes, after the vault upgrade has confirmed. The upgrade keeps your keys and publishes an on-chain recovery hint. [Chia Vault Recover](https://github.com/Chia-Network/chia-vault-recover) or another compatible wallet can read that hint and recover the vault from your 24-word recovery phrase. Importing vaults into the Cloud Wallet is not supported at this time. Importing a vault into a different wallet, or using a different tool to perform wallet operations, can remove your access to that vault in the Cloud Wallet.
+
 ### When should I use Instant Recovery vs Timelocked Recovery?
 
 If you still have your spend key, use Instant Recovery. If you cannot use your spend key anymore but you do have your recovery phrase (recovery key), use Timelocked Recovery and wait for the clawback period before completing recovery. See [Recovery](/cloud-wallet/recovery).
@@ -143,11 +153,36 @@ You receive an email alert. If you still have your spend key and the malicious a
 
 ### What is a watchtower?
 
-In a Web3 context, a watchtower is a program that monitors a blockchain for events, and takes action when they occur. The first Chia watchtower will look for attempted vault recoveries. When such a recovery is initiated, the watchtower will email the owner of the vault that is being recovered. If the recovery attempt is legitimate, the owner doesn't need to take any action. However, if the recovery is malicious, then the owner can cancel it.
+In a Web3 context, a watchtower is a program that monitors a blockchain for events, and takes action when they occur. The first Chia watchtower looks for attempted vault recoveries. When such a recovery is initiated, the watchtower emails the owner of the vault that is being recovered. If the recovery attempt is legitimate, the owner doesn't need to take any action. However, if the recovery is malicious, then the owner can cancel it.
 
-### What other types of watchtower will you develop?
+### Which events does the watchtower email me about? {#what-other-types-of-watchtower-will-you-develop}
 
-We plan to deploy watchtowers to notify users of incoming offers, incoming transactions, and transactions that were affected by a blockchain re-org. We may implement watchtowers for further events in the future.
+Recovery alerts (recovery initiated, completed, aborted or rolled back, and recovery clawback timelocks expiring) are always sent. In addition, the watchtower can email you about these events on your vault:
+
+- Transfers received
+- Farming rewards
+- Clawbacks received or finalized
+- Offers accepted, canceled or expired
+- Outgoing spends from the vault
+- NFT royalties received
+- Tokens revoked
+- Large spend: a spend from the vault that goes over a limit you set
+
+For a large spend alert, you set one or more limits (up to 20). Each limit is an amount above zero in XCH, USD or a token. The alert stays off until you save at least one valid limit. It is always sent immediately and is never batched into a digest.
+
+A vault with no saved notification settings has these alerts off, except for tokens revoked. The vault setup wizard turns on every activity alert on its **Notification Preferences** step, with immediate delivery, except for large spend, which starts off. You can change each one later in your vault's notification settings. Transfers received, outgoing spends, clawbacks finalized, NFT royalties received, farming rewards received, and offers accepted, canceled or expired can be sent as they happen, or batched into a daily, weekly or monthly digest email. Recovery alerts, received clawbacks, large spend alerts and tokens revoked alerts are always sent as they happen.
+
+A digest email lists the activity for each vault in the period. The vault's name appears in the email body, and in the subject when the digest covers a single vault, so you can tell which vault an alert is about if you have more than one.
+
+Digests are sent at 9:00 AM in your time zone (daily every day, weekly on Mondays, monthly on the 1st). If your account has no usable time zone, they are sent at 9:00 AM Pacific Time (America/Los_Angeles). See [How do I change the time zone used in my emails?](#how-do-i-change-the-time-zone-used-in-my-emails).
+
+We plan to deploy watchtowers to notify users of transactions that were affected by a blockchain re-org. We may implement watchtowers for further events in the future.
+
+### Will I be told if an issuer revokes my tokens?
+
+Yes. If the issuer of a revocable token revokes tokens held in your vault, the watchtower emails you right away. The email names the vault, the asset and amount, the issuer's address, the time, and the reason the issuer gave, if any. Contact the issuer for more information about the revocation.
+
+This alert is on by default. You can turn it off with the `Tokens Revoked` switch in the vault's watchtower notification settings. It is always sent immediately and is never batched into a digest. See [Tokens](/cloud-wallet/tokens) for how revocable tokens work.
 
 ### Can I develop my own watchtower?
 

@@ -76,8 +76,8 @@ There were multiple reasons for this update:
 The code for these changes is held in two primary locations:
 
 - The [clvm_rs](https://github.com/Chia-Network/clvm_rs/blob/main/src/serde/de_br.rs) repo has the new serialization and deserialization code.
-- The [chia_rs](https://github.com/Chia-Network/chia_rs/tree/main/crates/chia-consensus/src/gen) repo has the consensus generator code.
-- The Rust program for running the generator is [run_block_generator.rs](https://github.com/Chia-Network/chia_rs/blob/main/crates/chia-consensus/src/gen/run_block_generator.rs).
+- The [chia_rs](https://github.com/Chia-Network/chia_rs/tree/main/crates/chia-consensus/src) repo has the consensus generator code.
+- The Rust program for running the generator is [run_block_generator.rs](https://github.com/Chia-Network/chia_rs/blob/main/crates/chia-consensus/src/run_block_generator.rs).
 
 ### What
 
