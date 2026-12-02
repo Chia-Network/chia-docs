@@ -58,7 +58,7 @@ Chia underwent a hard fork in version 2.1.0. This included updates to the `trans
 
 ### When
 
-The hard fork will activate at block `5 496 000`, which is expected to occur in June 2024. All nodes need to be compatible with the new implementation prior to this block.
+The hard fork activated at block `5 496 000` on 2024-06-13. All nodes needed to be compatible with the new implementation prior to this block.
 
 ### Why
 
@@ -70,6 +70,10 @@ There were multiple reasons for this update:
 - To support back refs
 - To make block validation faster
 - To enable compression with block refs by referencing subtrees of prior transactions
+
+:::note
+The planned Chia 3.0 hard fork is expected to change these rules again. Under the current [CHIP-49](https://github.com/Chia-Network/chips/pull/161) draft, block references would be disallowed, generators would have to start with a quote, and a generator's identity would be its tree hash rather than the hash of its serialized bytes (see [Generator Identity](/chia-blockchain/resources/generator-identity/technical-specification)). These changes are not active yet, and the fork's activation height has not been set.
+:::
 
 ### Where
 

@@ -830,6 +830,12 @@ Request Parameters:
 | :---------- | :--------- | :------- | :-------------------------------------------------- |
 | header_hash | HEX STRING | True     | Header hash (block identifier) of the block to get. |
 
+:::note
+
+Every `proof_of_space` object (here and in the other RPCs that return blocks, unfinished blocks or proofs of space) also has the fields `version`, `plot_index`, `meta_group` and `strength`. For an original-format (v1) proof, `version` is `0`, `size` is the plot's k size and the other three are `0`. The new proof format (version `1`, with `size` `0`) is not valid on mainnet until the Chia 3.0 hard fork activates. Likewise, `reward_chain_block.header_mmr_root` is `null` until that hard fork.
+
+:::
+
 <details>
 <summary>Example</summary>
 
@@ -883,17 +889,22 @@ Response:
       },
       "challenge_chain_sp_signature": "0xa8aeaba8b70ad7515055ab8c19d611226718f3bcd3311743a8e247fed59e069095514c68ba5862b186f9854089c27a3a19c45b91d2aebb21267b27268850cc220e1d33fc0e4c582e1602c968c2d58c5c629032ce7da2683a9ed651df729c07d0",
       "challenge_chain_sp_vdf": null,
+      "header_mmr_root": null,
       "height": 914661,
       "infused_challenge_chain_ip_vdf": null,
       "is_transaction_block": false,
       "pos_ss_cc_challenge_hash": "0xed35c7dd67371857123344c847339e4d23dfa815ba8859d160813a228fc6fc22",
       "proof_of_space": {
         "challenge": "0xad43c12b5c5a480ee93992697bd8c9153d536007b0ffac024341cd8ca853a9e3",
+        "meta_group": 0,
+        "plot_index": 0,
         "plot_public_key": "0x8b5f3cd22bf5073e12f285d2a0e9bbfb485fea8f3ede2f5573e44168fadbb91b71cef1dffc03758a5241c47b105df81a",
         "pool_contract_puzzle_hash": "0x71afdce401a0f2a6f03de6287902eacfa38502d6667b04da36e32c3930171ce4",
         "pool_public_key": null,
         "proof": "0xa84606d3dba86cbc1c2f56d05175bbbcb970629380bec5c49ad46f0c5f067e4ba74101ac24f0e09fb73ce0ebc9249436c528b5fab689d94c4213072e2acfc1c3a6f17763b16304234002ce471da4ce7e888e2f5abadf4d7f48cd157294ce03cb28df0f45597ca5460cd66c772c7650f2d170d08a5898fe65623b33aac864f44d2a39bcf074e62866edccf9b424f9a8ca56c9a98e87d48fb02b933af951284d610ff1eb71e730a05c2f6c7be86fd4df7efb26e8fb2e573981d8ad866adc02a82ffb0d7ff106c9c78f9cea08f4a2de9db2607266edf6e807924edf9af0f36b8938d97865072126011b67646b4d0e206b706d3a3e67e8862cb0502520f1ad1b4341",
-        "size": 32
+        "size": 32,
+        "strength": 0,
+        "version": 0
       },
       "reward_chain_ip_vdf": {
         "challenge": "0x316979467849d4f8ed3a962e773b0849bdfb4e02861191b5af36f270008b66f9",
@@ -1156,6 +1167,7 @@ Response:
             "data": "0x000007c75080573253ceac71d020ee668aa51792fdd61eeef009acfb150c424a4a1484198442c8bb6d0dda2afb1098237ac87833a0523031ed6dd5631f4dbd45a838d15482caf9f400f2568e2812796b8ac31d84d13c2f7ee37fd3512d8f23027c060100"
           }
         },
+        "header_mmr_root": null,
         "height": 100,
         "infused_challenge_chain_ip_vdf": {
           "challenge": "0xce285a81b684e3b30425fbf829c8b3da7e96d5e3983eb84c8c2ddece98b23eb5",
@@ -1168,11 +1180,15 @@ Response:
         "pos_ss_cc_challenge_hash": "0xa5762d4e8bfdb0a0b14fb5b64f498a47585716dc6f302c4856d69d629421db6d",
         "proof_of_space": {
           "challenge": "0xa2877f265f2b5d80e35979e32506d07665ee94459fecff1e34b063e1ab4312ff",
+          "meta_group": 0,
+          "plot_index": 0,
           "plot_public_key": "0xac51720ccb9ac85841561a7ea70f52b839d996aedc1a76ba0bbaf3d38a21ffd8dd71700535d30b412facfc3054e779d6",
           "pool_contract_puzzle_hash": null,
           "pool_public_key": "0xae384e452745cb60f5dfe6eb15d7626d42010912c9e88cd98576094c1aa8878615e11fe5c7a8acb1d97b51d67c5b481e",
           "proof": "0xe171815c128e21d4f61266ee8490a4ba52776ef7208ff44463e5b421c9d30f9dbdcc80d070057dd3d96b8690df77a28e64977a838d8a149de6c5494aeb8252fa49754feed33e3ddb6a3be6aa5584c2f859aa5c6bc274bc24e9e46574ee41c8c09c8dbd32eec9fc894badf3980295447b92885384248c85a6ef62766cbde32a699d8464bba6f3545efe95e86da322b2c45c6cab0485e8db2b24748b844d6dbe4ee23285c324b87ec7452d5824991259b50a6ec90f6e4c2b47b3ef7336bda9156b1c9ab952c10f257044efd928899d4ec2c6ffe620ced637811483592f66b03e120fb9c22ed7daec6f45dfaa2c93ba8ceec6d12f51a30ade635871dc148ea58de9",
-          "size": 32
+          "size": 32,
+          "strength": 0,
+          "version": 0
         },
         "reward_chain_ip_vdf": {
           "challenge": "0xf45e64b4fc6491516c6afd4f5b75284a980a31e0cc3d4bd124f63aeec2a49833",
@@ -1265,6 +1281,7 @@ Response:
             "data": "0x010012fb95381abeff50aa787f5d5071cde8046f0301c84121d91c4bde0a6d491844d8386e536f30f4818468d0fb4319a9fe1abb4548cdab4f62405915acb5c37132cb302909847b0b869d07074e546b6501efcd1cab4193c9ebbc4f79f3abfd48580100"
           }
         },
+        "header_mmr_root": null,
         "height": 101,
         "infused_challenge_chain_ip_vdf": {
           "challenge": "0xce285a81b684e3b30425fbf829c8b3da7e96d5e3983eb84c8c2ddece98b23eb5",
@@ -1277,11 +1294,15 @@ Response:
         "pos_ss_cc_challenge_hash": "0xa5762d4e8bfdb0a0b14fb5b64f498a47585716dc6f302c4856d69d629421db6d",
         "proof_of_space": {
           "challenge": "0x4afbc47ce97b7879f32f264279a901a250dd04b537d2a31a284855f31fae497d",
+          "meta_group": 0,
+          "plot_index": 0,
           "plot_public_key": "0xa1643e8e1232e278ed8288b1d799e96d77a965ce6790c0c0b48bd221fbd75b6a3c0cdb4c41094f4635f92c6f16d4bc1e",
           "pool_contract_puzzle_hash": null,
           "pool_public_key": "0xa5d46513ca3dfbb0fc0e22a23f2829760049ee5b1be7c07e8189572a98d1499bb0332d09f2b7a0dfa64d89e2c0b2eb02",
           "proof": "0x4aec6c0681a5dc053aa77a1361060fb77d83c2c51e356867be8e16edc7adfe5744ff2d41ae9c8baec6033459bfd2131be11bef5d0dafbe26ddf06ba1fc641ef7e84869de2039445e51a20d2f8e24470b0ee5e3907186e0a2eb2389bb0250316e3919e5a65a8c75c707915538b1d08a2225c6facaa44aca58aa6e7daf97290e931f4556f569b5b1f4f86f5cd94116cd35373c0f2dc3b8d288670cd949b77f15782c3ac6f94b7b5406ad8901c15bf0f5cc07c0993055db4fed379d4ba05a4d08a6bcf491b73d01283d7ac90f81c5468f0bbe4e3de84d27ab9bfa271710ce51800ff579eb6aa8ee98f03d999f24feb0035c4b621d6ff7e0ba8d337be8c4c019b640",
-          "size": 32
+          "size": 32,
+          "strength": 0,
+          "version": 0
         },
         "reward_chain_ip_vdf": {
           "challenge": "0x49d0931675d6ede5633cee302d6d116637592ca394edabfe7b5e856166e8c074",
@@ -2625,6 +2646,12 @@ Options:
 
 Request Parameters: None
 
+:::note
+
+`HARD_FORK2_HEIGHT` (`4294967290`) is a placeholder: the activation height of the Chia 3.0 hard fork has not been set yet. `PLOT_FILTER_V2_RELATIVE_HEIGHT` lists heights relative to it.
+
+:::
+
 <details>
 <summary>Example</summary>
 
@@ -2640,21 +2667,22 @@ Response:
 ```json
 {
   "constants": {
-    "AGG_SIG_AMOUNT_ADDITIONAL_DATA": "0x0f7d90dff95ef7b5ef11cfb79e2e4cd6f7252e8d2cfc6d5e7916e9ba6df68b19",
+    "AGG_SIG_AMOUNT_ADDITIONAL_DATA": "0xcda186a9cd030f7a130fae45005e81cae7a90e0fa205b75f6aebc0d598e0348e",
     "AGG_SIG_ME_ADDITIONAL_DATA": "0xccd5bb71183532bff220ba46c268991a3ff07eb358e8255a65c30a2dce0e5fbb",
-    "AGG_SIG_PARENT_ADDITIONAL_DATA": "0x5e25e0935d33e96112f46a7d4d08b3d18af51ef523ccef2f2e0dbace0f9de773",
-    "AGG_SIG_PARENT_AMOUNT_ADDITIONAL_DATA": "0x4ad57e3a9b6a14d6d5d3b80f6cc72ec25d59d5ea39a43eae7ee8e46081ed7a07",
-    "AGG_SIG_PARENT_PUZZLE_ADDITIONAL_DATA": "0x29a34e3ed5a47b8e5c0a5d9e09ea4db7e2d0f9d6c4b8e2a1f5c3d7b6a0e4f8c2",
-    "AGG_SIG_PUZZLE_ADDITIONAL_DATA": "0x3d8ea74c2ba36f6e8ae2b3fe16b5bd8dd6c33c47b8e0a3f9c2d1e5b4a7f0d6e8",
-    "AGG_SIG_PUZZLE_AMOUNT_ADDITIONAL_DATA": "0x9f4a2c8e1b5d3f7a0c6e2b4d8f1a3c5e7b9d0f2a4c6e8b0d2f4a6c8e0b2d4f6",
+    "AGG_SIG_PARENT_ADDITIONAL_DATA": "0xbaf5d69c647c91966170302d18521b0a85663433d161e72c826ed08677b53a74",
+    "AGG_SIG_PARENT_AMOUNT_ADDITIONAL_DATA": "0x585796bd90bb553c0430b87027ffee08d88aba0162c6e1abbbcc6b583f2ae7f9",
+    "AGG_SIG_PARENT_PUZZLE_ADDITIONAL_DATA": "0x2ebfdae17b29d83bae476a25ea06f0c4bd57298faddbbc3ec5ad29b9b86ce5df",
+    "AGG_SIG_PUZZLE_ADDITIONAL_DATA": "0x284fa2ef486c7a41cc29fc99c9d08376161e93dd37817edb8219f42dca7592c4",
+    "AGG_SIG_PUZZLE_AMOUNT_ADDITIONAL_DATA": "0x0f7d90dff0613e6901e24dae59f1e690f18b8f5fbdcf1bb192ac9deaf7de22ad",
     "BLOCKS_CACHE_SIZE": 5120,
     "COST_PER_BYTE": 12000,
     "DIFFICULTY_CHANGE_MAX_FACTOR": 3,
-    "DIFFICULTY_CONSTANT_FACTOR": "0x80000000000000000",
+    "DIFFICULTY_CONSTANT_FACTOR": 147573952589676412928,
     "DIFFICULTY_STARTING": 7,
     "DISCRIMINANT_SIZE_BITS": 1024,
     "EPOCH_BLOCKS": 4608,
-    "GENESIS_CHALLENGE": "0xccd5bb71183532bff220ba46c268991a00000000000000000000000000000000",
+    "FILTER_WINDOW_SIZE": 16,
+    "GENESIS_CHALLENGE": "0xccd5bb71183532bff220ba46c268991a3ff07eb358e8255a65c30a2dce0e5fbb",
     "GENESIS_PRE_FARM_FARMER_PUZZLE_HASH": "0x3d8765d3a597ec1d99663f6c9816d915b9f68613ac94009884c4addaefcce6af",
     "GENESIS_PRE_FARM_POOL_PUZZLE_HASH": "0xd23da14695a188ae5708dd152263c4db883eb27edeb936178d4d988b8f3ce5fc",
     "HARD_FORK2_HEIGHT": 4294967290,
@@ -2662,10 +2690,11 @@ Response:
     "MAX_BLOCK_COST_CLVM": 11000000000,
     "MAX_BLOCK_COUNT_PER_REQUESTS": 32,
     "MAX_COIN_AMOUNT": 18446744073709551615,
+    "MAX_EFFECTIVE_PLOT_FILTER_BITS": 13,
     "MAX_FUTURE_TIME2": 120,
     "MAX_GENERATOR_REF_LIST_SIZE": 512,
     "MAX_PLOT_SIZE_V1": 50,
-    "MAX_PLOT_STRENGTH": 32,
+    "MAX_PLOT_STRENGTH": 17,
     "MAX_SUB_SLOT_BLOCKS": 128,
     "MAX_VDF_WITNESS_SIZE": 64,
     "MEMPOOL_BLOCK_BUFFER": 10,
@@ -2674,15 +2703,23 @@ Response:
     "MIN_PLOT_STRENGTH": 2,
     "NUMBER_OF_TIMESTAMPS": 11,
     "NUMBER_ZERO_BITS_PLOT_FILTER_V1": 9,
-    "NUMBER_ZERO_BITS_PLOT_FILTER_V2": 5,
+    "NUMBER_ZERO_BITS_PLOT_FILTER_V2": 9,
     "NUM_SPS_SUB_SLOT": 64,
     "NUM_SP_INTERVALS_EXTRA": 3,
     "PLOT_FILTER_128_HEIGHT": 10542000,
     "PLOT_FILTER_32_HEIGHT": 20643000,
     "PLOT_FILTER_64_HEIGHT": 15592000,
-    "PLOT_FILTER_V2_FIRST_ADJUSTMENT_HEIGHT": 4294967291,
-    "PLOT_FILTER_V2_SECOND_ADJUSTMENT_HEIGHT": 4294967292,
-    "PLOT_FILTER_V2_THIRD_ADJUSTMENT_HEIGHT": 4294967293,
+    "PLOT_FILTER_V2_RELATIVE_HEIGHT": [
+      50494000,
+      45444000,
+      40394000,
+      35343000,
+      30298000,
+      25247000,
+      20197000,
+      15146000,
+      10101000
+    ],
     "PLOT_SIZE_V2": 28,
     "PLOT_V1_PHASE_OUT_EPOCH_BITS": 8,
     "POOL_SUB_SLOT_ITERS": 37600000000,
@@ -3940,11 +3977,15 @@ Response:
         "pos_ss_cc_challenge_hash": "0x7e7fc1d74f8d710b7a17017504bfd7e9863973cb60bbfefe1b6ce5588a1d4735",
         "proof_of_space": {
           "challenge": "0x685cda6bb6c77da65df3f93da220ff55581985b3472a6d06fe146c833fee4626",
+          "meta_group": 0,
+          "plot_index": 0,
           "plot_public_key": "0x86cc6327dbe8d0c8646689f789ab4560e2b10bd5892131eed2b020ce409fb8fb76b873a439f7040dc9609179bde5d152",
           "pool_contract_puzzle_hash": null,
           "pool_public_key": "0xb87e833fd714490b72eb7a390cfc1605f79b60d3f18d909e094f25001535842bc48be9db46fa465fbf9db26a3d7f4b6d",
           "proof": "0xa223d3fda3c718d0b1be65f33a901f7b8c5434ef7e46fd7321ad66572b1d87d52853ed6fb3137453536e85b09ad02bf52f7278780d349993e1081c1c2437c1a249ea5f30dbf13a6204ba0655634f9428312a0402df2ecf16de6f4187fc556e74040d8b0729cc7fc135133f6cc75b402353e412e9a13a906816c73dfea94c82fdf659bfe856bca057693210d1ac950a384038dd4c69186444509491a4efaea6c998e87990e75ec77b6575df62d1819558203886f769de990b674fbf770fd6437a59804a889e49a1c8cdd9e8085e515e7dbbe436ae077e6238df26e5565c8e6645e1cc3b560e1c7d87411a58f0ac1562db3ee19b79c14df0403a7aad9b8609a7cf",
-          "size": 32
+          "size": 32,
+          "strength": 0,
+          "version": 0
         },
         "reward_chain_sp_signature": "0xb75969dd2cd7d701aba2719b512c0675b598d632e0175473d2644a48eb9e385a113f205653e2d5a133a831067e3026dc036c37974efbda351e1a6eac95d4b81fe4fdde71ea68d44454208bc72f1428cbb56ccfcd64b5a1120d34c125cfd83e46",
         "reward_chain_sp_vdf": {
@@ -4008,11 +4049,15 @@ Response:
         "pos_ss_cc_challenge_hash": "0x7e7fc1d74f8d710b7a17017504bfd7e9863973cb60bbfefe1b6ce5588a1d4735",
         "proof_of_space": {
           "challenge": "0x81838f2a5f615d3db9e2359d18c7c508cfcf5e4f5c7c17f3414ecd2dacb0380d",
+          "meta_group": 0,
+          "plot_index": 0,
           "plot_public_key": "0x8cb625dca79cc77cff1f56ba63e94e51a706246dc8f48602161f0d804a2d1a68eb47e69272df5bd35a9bc1f68f12c241",
           "pool_contract_puzzle_hash": "0xbb88a2972f7eca1429bfaab93a4b40489eca9ce93dd9f457fb73d6977b52a54f",
           "pool_public_key": null,
           "proof": "0x4ba33da1552300576e90838cb582e9c0265b863a12bbc3cc5a5d14dcd945fe56df49a76f3fcf19ebd06d7720c11a65c110a5ae785f269b7420360aa2cb16178c72b0121126322a12808632a91b90619589d15eb29057cda878b4c7a5a89c6871099a74788f21cbcf219ffa8b5b046d8d93c653bf11f86c71baf421e401867c37ec4ae1c0fb746bc9145102fda711793e05ed7f5cddccc2a7047195f16467a8214295d8ae0ecf76d5467e5149a3e9319cebee07f1c0fb4be6096032ca1c08bf60ee9b8ad87fdafb707e24809dab3c505566ce22cdab252c6bae5872673a6f7963a2edfdc2c7e8f05e4847580e3b4fdc72321bedcf778edbd85ed0884b2dff67d0",
-          "size": 32
+          "size": 32,
+          "strength": 0,
+          "version": 0
         },
         "reward_chain_sp_signature": "0x94f11bca7b3d0f3bc4a3a1edd8a051567cc8698796c03c20491b969771ad159e600e06a3b51260113d5f6effd61aeb7e0a5980efe24e943caa73342f3b9475f66f0e6a742f355cd0d1486785d6db401e29ac3c068fffb1d7134690d13f417e84",
         "reward_chain_sp_vdf": {
@@ -4076,11 +4121,15 @@ Response:
         "pos_ss_cc_challenge_hash": "0x7e7fc1d74f8d710b7a17017504bfd7e9863973cb60bbfefe1b6ce5588a1d4735",
         "proof_of_space": {
           "challenge": "0x18a067db011ecb6ae11daa0d9f1a5a74a2cdf45eaa1af837f92ee2bc6caaa579",
+          "meta_group": 0,
+          "plot_index": 0,
           "plot_public_key": "0x87d8b49520dd5262720596bf47b51bb1161eeeeefd7c5d6c8023eec52470450093c0bfe8fc7c5152f5d8f6674c61f220",
           "pool_contract_puzzle_hash": null,
           "pool_public_key": "0x9479b5cc0b3116a3154c6cb8da72c3cb3a28b08b6fad1f5ed42bbd72c9592053a94f2f96f2355e68649be57a0ee7301b",
           "proof": "0x0e43984d2720911a5c0846ce6b2483e9d6e1c196244d0c765aa4091c6786e95d4821df1ccaf6a804c0d2c3c4e573f15e13350ef5ad978957ce2fa3e3030cc1a31b3eee5131754f7e09e75882b0d1c62e5e2c1e46b02d210d6a3fbd6a4088bb6bd00e51bbd6c7f74a54e28ebcadd8b974658f5e3eead70238eae296cc6230404990a935135c4f4db77bcc2466b80205bad92c833e3726b216557d8a8996524f8e5b119945662021ddc370a63c0b31ec01e1a32fce138a9546fc7106dad08bfdf6f82bc4007950ef6f760e98356735dbd0f4404b82e889ded8accee174811b7c6d1410131b674fb336fc5efc6bc7a78f57e081c205793367ca7eb9540c374d6287",
-          "size": 32
+          "size": 32,
+          "strength": 0,
+          "version": 0
         },
         "reward_chain_sp_signature": "0x811c7ff4a490e56b0446efaaf6615331332e5336a4236c7f60b47b9f7a4fba451f91e66fff82ad2410e69ae58cd7e64b02fa034c80f7eafbad465bea970c5c0c12b33e93122c60ee9f1c89b2142d83c5379f1194c8101bce8c974b96e4a3f78f",
         "reward_chain_sp_vdf": {

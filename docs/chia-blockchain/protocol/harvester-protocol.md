@@ -27,7 +27,7 @@ class HarvesterHandshake(Streamable):
 
 This message is a notification from the farmer to the harvester of a new challenge.
 The harvester first checks which plots pass the plot filter (see the [Harvester Algorithm page](/chia-blockchain/consensus/chains/harvester-algorithm)), and for those that do, fetches the quality.
-This requires around 7-9 random reads (and thus disk seeks) for each quality.
+For an original-format (v1) plot, this requires around 7-9 random reads (and thus disk seeks) for each quality.
 Each plot is expected to have one proof of space (and therefore one quality) on average, so for 50 plots, a harvester would have around 50 qualities.
 For those qualities that are sufficiently good to win a block or a pool partial, the whole proof is fetched (64 random reads in the plot),
 and then `new_proof_of_space` is sent to the farmer.
@@ -40,12 +40,30 @@ class NewSignagePointHarvester(Streamable):
     signage_point_index: uint8  # The signage point's index, from 0 to 63. 0 for an end of sub slot signage point
     sp_hash: bytes32            # The hash of the signage point, this is == challenge_hash iff the index is 0
     pool_difficulties: List[PoolDifficulty]    # List of each pool the farmer is in, and what the difficulty is for that pool
+    filter_prefix_bits: uint8   # The number of leading zero bits a plot's filter hash needs to pass the plot filter
 
 
 class PoolDifficulty(Streamable):
     difficulty: uint64                  # The current difficulty that is set for plots belonging to this pool contract
     sub_slot_iters: uint64              # The pool sub slot iters, which is static for each network (mainnet, testnet)
     pool_contract_puzzle_hash: bytes32  # The pool contract puzzle hash which can be in many plots
+```
+
+The message above is sent to harvesters running protocol version 0.0.36 or older.
+Harvesters running protocol version 0.0.38 or newer (Chia 2.7.4 and later) receive `NewSignagePointHarvester2` under the same message ID instead.
+It drops `filter_prefix_bits` (the harvester computes the filter itself) and adds the fields below.
+
+```python
+class NewSignagePointHarvester2(Streamable):
+    challenge_hash: bytes32
+    difficulty: uint64
+    sub_slot_iters: uint64
+    signage_point_index: uint8
+    sp_hash: bytes32
+    pool_difficulties: List[PoolDifficulty]
+    peak_height: uint32                 # Used to compute the v1 plot filter
+    last_tx_height: uint32              # Used to compute the v2 plot filter
+    filter_challenge: Optional[bytes32] # The plot filter challenge for new-format (v2) plots
 ```
 
 ## new_proof_of_space
@@ -65,14 +83,24 @@ class NewProofOfSpace(Streamable):
     plot_identifier: str
     proof: ProofOfSpace         # The actual proof of space which contains more data, shown below
     signage_point_index: uint8
+    include_source_signature_data: bool               # Set by third-party harvesters that want the source data of the messages to sign (CHIP-22)
+    farmer_reward_address_override: Optional[bytes32] # Set by third-party harvesters to override the farmer reward address
+    fee_info: Optional[ProofOfSpaceFeeInfo]           # Optional fee information from third-party harvesters
+
+class ProofOfSpaceFeeInfo(Streamable):
+    applied_fee_threshold: uint32
 
 class ProofOfSpace(Streamable):
     challenge: bytes32                              # This is the challenge for the pospace, explained in the Signage and Infusion Points page
     pool_public_key: Optional[G1Element]            # Only one of these two should be present
     pool_contract_puzzle_hash: Optional[bytes32]    # Present only for pooled plots
     plot_public_key: G1Element                      # Explained in the keys section
-    size: uint8                                     # k size, usually 32 but can vary
-    proof: bytes                                    # proof bytes, 64 k bit values, total size 8k bytes
+    version: uint8                                  # 0 for an original-format (v1) proof, 1 for a new-format (v2) proof
+    plot_index: uint16                              # v2 only (0 for v1 proofs)
+    meta_group: uint8                               # v2 only (0 for v1 proofs)
+    strength: uint8                                 # v2 only (0 for v1 proofs)
+    size: uint8                                     # v1: k size, usually 32 but can vary; 0 for v2 proofs
+    proof: bytes                                    # v1: proof bytes, 64 k bit values, total size 8k bytes
 ```
 
 ## request_signatures
@@ -131,9 +159,14 @@ class Plot(Streamable):
     plot_public_key: G1Element
     file_size: uint64
     time_modified: uint64
+    compression_level: Optional[uint8]
+```
+
+Harvesters and farmers running protocol version 0.0.38 or newer (Chia 2.7.4 and later) exchange `RespondPlots2` instead, with the same fields, whose `Plot2` entries also carry `plot_index: uint16` and `meta_group: uint8` (used by new-format v2 plots).
 
 **Implementation Details**:
+
 - Plot filter computation is performed entirely on the harvester
-- Only plots that pass the filter (starting with 8 zeroes) proceed to quality lookups
+- For original-format (v1) plots, only plots whose filter hash starts with 8 zero bits (1 in 256 plots, since the June 2024 hard fork) proceed to quality lookups
+- New-format (v2) plots, which can only farm after the Chia 3.0 hard fork, use a different, predictable plot filter
 - This optimization maintains the same cryptographic security while improving performance
-```

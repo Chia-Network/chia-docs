@@ -247,6 +247,12 @@ Gets the current sync status of the wallet.
 | `POOLING_WALLET`   | 9     |
 | `NFT`              | 10    |
 | `DATA_LAYER`       | 11    |
+| `DATA_LAYER_OFFER` | 12    |
+| `VC`               | 13    |
+| `CRCAT`            | 57    |
+| `RCAT`             | 132   |
+| `REMOTE`           | 205   |
+| `PLOTNFT_2`        | 209   |
 
 ### TransactionRecord
 
