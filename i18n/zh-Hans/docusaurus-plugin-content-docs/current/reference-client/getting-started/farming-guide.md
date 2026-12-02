@@ -124,7 +124,7 @@ You will be taken to your wallet, which will show a zero-XCH balance. There will
 
 ### Fund your wallet
 
-If you think you will ever want to join a pool (recommended for small and medium farms), you will need at least one mojo (one trillionth of an XCH). To help with this, we have set up an online faucet at [faucet.chia.net](https://faucet.chia.net/).
+If you think you will ever want to join a pool (recommended for small and medium farms), you will need at least one mojo (one trillionth of an XCH) for the plot NFT, plus a blockchain fee of about 0.0001 XCH (see [Join a pool](#join-a-pool)). To help with this, we have set up an online faucet at [faucet.chia.net](https://faucet.chia.net/).
 
 To use the faucet you will need to identify your **Master Public Key** (also referred to as the **Public Key**).
 You can use either the GUI or CLI to identify the Master Public Key by following these steps:
@@ -257,7 +257,7 @@ If you don't want to join a pool, select `Self pool`. This will assign you to a 
 
 :::
 
-Creating a plot NFT requires an on-chain transaction that will cost one mojo. You are also recommended to enter a blockchain fee. Depending on how busy the network is, a one-mojo fee is typically enough to complete your transaction within a few minutes. You are also recommended to enter a blockchain fee. If you used the faucet, you will now have 100 mojos. Depending on how busy the network is, a one-mojo fee is typically enough to complete your transaction within a few minutes.
+Creating a plot NFT requires an on-chain transaction that will cost one mojo. You also need to enter a blockchain fee. Starting with version 2.7.6, farmers by default don't include transactions paying less than 4 mojos per cost in the blocks they create (see [Minimum Fee for Block Inclusion](/chia-blockchain/architecture/mempool/fees/#minimum-block-fee)). A fee of 0.0001 XCH (100,000,000 mojos) meets this minimum and is typically enough to complete your transaction within a few minutes. The faucet's 100 mojos cover the plot NFT's one mojo, but not this fee.
 
 <div style={{ textAlign: 'left' }}>
   <img src="/img/first_plot/11.png" alt="Create a plot NFT" />
