@@ -167,7 +167,7 @@ The gaming system requires specific WalletConnect methods. Ensure your wallet su
 
 - Each transaction block takes approximately 1 minute
 - Channel opening uses one on-chain spend bundle; confirmation can take several minutes (about 1 minute per peak)
-- For live WalletConnect play, check the **Transaction fee** in the player app Wallet tab. The default is 100,000,000 mojos (0.0001 XCH). You can set 0. A nonzero fee below 100,000,000 mojos is treated as zero and can be rejected (`INVALID_FEE_TOO_CLOSE_TO_ZERO`)
+- For live WalletConnect play, check the **Transaction fee** in the player app Wallet tab. The default is 100,000,000 mojos (0.0001 XCH), an initial preference rather than a network minimum; any amount, including 0, is accepted. Admission depends on the fee rate (fee divided by the transaction's cost) and on congestion: `INVALID_FEE_TOO_CLOSE_TO_ZERO` means a full mempool rejected a rate below 5 mojos per cost unit (a zero fee does not bypass this), and `INVALID_FEE_LOW_FEE` means the rate did not beat competing transactions. The app rewrites both into an explanation; use a higher fee for a new attempt or wait for congestion to ease
 - If the UI warns that the configured fee was not applied, the protocol spend was still submitted **without** a fee (the wallet could not sign the fee offer)
 - If a transaction is stuck, check the mempool via your wallet
 
