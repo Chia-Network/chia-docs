@@ -152,25 +152,51 @@ Starting with version 2.7.6, farmers by default only include transactions paying
 The costs are for vanilla transactions. Each additional standard coin a transaction spends adds about 5,800,000 to its cost (29,000,000 mojo at 5 mojos per cost), so a wallet that needs several coins to cover an amount pays more than listed here. Larger NFT metadata, longer URIs and memos also add cost, at 12,000 per byte.
 :::
 
-| Transaction Type                          | CLVM Cost     | Minimum Fee (5 mojo per cost)     |
-| ----------------------------------------- | ------------- | --------------------------------- |
-| **Full Block (with 50% cap)**             | 5,500,000,000 | 27,500,000,000 mojo (0.0275 XCH)  |
-| **Standard Transaction**                  | 10,200,000    | 51,000,000 mojo (0.000051 XCH)    |
-| **PlotNFT Creation**                      | 17,700,000    | 88,500,000 mojo (0.0000885 XCH)   |
-| **Minting NFT with DID**                  | 116,500,000   | 582,500,000 mojo (0.0005825 XCH)  |
-| **Minting NFT without DID**               | 50,400,000    | 252,000,000 mojo (0.000252 XCH)   |
-| **Adding URI to NFT with DID**            | 73,700,000    | 368,500,000 mojo (0.0003685 XCH)  |
-| **Adding URI to NFT without DID**         | 73,300,000    | 366,500,000 mojo (0.0003665 XCH)  |
-| **Transfer NFT with DID**                 | 69,600,000    | 348,000,000 mojo (0.000348 XCH)   |
-| **Transfer NFT without DID**              | 69,200,000    | 346,000,000 mojo (0.000346 XCH)   |
-| **Assign DID to NFT**                     | 108,000,000   | 540,000,000 mojo (0.00054 XCH)    |
-| **Send Clawback Transaction**             | 11,200,000    | 56,000,000 mojo (0.000056 XCH)    |
-| **Claim Clawback Transaction**            | 13,700,000    | 68,500,000 mojo (0.0000685 XCH)   |
-| **Clawback Clawback Transaction**         | 13,700,000    | 68,500,000 mojo (0.0000685 XCH)   |
-| **Combine 500 Farming Rewards**           | 2,910,000,000 | 14,550,000,000 mojo (0.01455 XCH) |
-| **Split 1 Coin into 2**                   | 10,300,000    | 51,500,000 mojo (0.0000515 XCH)   |
-| **Send 1 CAT**                            | 44,500,000    | 222,500,000 mojo (0.0002225 XCH)  |
-| **Offer 1 CAT coin for 1 CAT coin + fee** | 144,900,000   | 724,500,000 mojo (0.0007245 XCH)  |
+| Transaction Type                            | CLVM Cost     | Minimum Fee (5 mojo per cost)     |
+| ------------------------------------------- | ------------- | --------------------------------- |
+| **Full Block (with 50% cap)**               | 5,500,000,000 | 27,500,000,000 mojo (0.0275 XCH)  |
+| **Standard Transaction**                    | 10,200,000    | 51,000,000 mojo (0.000051 XCH)    |
+| **Split 1 Coin into 2**                     | 10,300,000    | 51,500,000 mojo (0.0000515 XCH)   |
+| **Combine 500 Farming Rewards**             | 2,910,000,000 | 14,550,000,000 mojo (0.01455 XCH) |
+| **Send Clawback Transaction**               | 11,200,000    | 56,000,000 mojo (0.000056 XCH)    |
+| **Claim Clawback Transaction**              | 13,700,000    | 68,500,000 mojo (0.0000685 XCH)   |
+| **Clawback Clawback Transaction**           | 13,700,000    | 68,500,000 mojo (0.0000685 XCH)   |
+| **PlotNFT Creation**                        | 17,700,000    | 88,500,000 mojo (0.0000885 XCH)   |
+| **PlotNFT Claim Pool Rewards**              | 47,100,000    | 235,500,000 mojo (0.0002355 XCH)  |
+| **PlotNFT Join a Pool**                     | 38,200,000    | 191,000,000 mojo (0.000191 XCH)   |
+| **PlotNFT Leave a Pool (two transactions)** | 75,600,000    | 378,000,000 mojo (0.000378 XCH)   |
+| **Create DID**                              | 52,000,000    | 260,000,000 mojo (0.00026 XCH)    |
+| **Minting NFT with DID**                    | 116,500,000   | 582,500,000 mojo (0.0005825 XCH)  |
+| **Minting NFT without DID**                 | 50,400,000    | 252,000,000 mojo (0.000252 XCH)   |
+| **Adding URI to NFT with DID**              | 73,700,000    | 368,500,000 mojo (0.0003685 XCH)  |
+| **Adding URI to NFT without DID**           | 73,300,000    | 366,500,000 mojo (0.0003665 XCH)  |
+| **Transfer NFT with DID**                   | 69,600,000    | 348,000,000 mojo (0.000348 XCH)   |
+| **Transfer NFT without DID**                | 69,200,000    | 346,000,000 mojo (0.000346 XCH)   |
+| **Send NFT with Clawback**                  | 71,000,000    | 355,000,000 mojo (0.000355 XCH)   |
+| **Assign DID to NFT**                       | 108,000,000   | 540,000,000 mojo (0.00054 XCH)    |
+| **Issue a CAT**                             | 44,700,000    | 223,500,000 mojo (0.0002235 XCH)  |
+| **Send 1 CAT**                              | 44,500,000    | 222,500,000 mojo (0.0002225 XCH)  |
+| **Send 1 CAT with Clawback**                | 45,000,000    | 225,000,000 mojo (0.000225 XCH)   |
+| **Send 1 Revocable CAT**                    | 54,900,000    | 274,500,000 mojo (0.0002745 XCH)  |
+| **Melt Part of a CAT**                      | 45,000,000    | 225,000,000 mojo (0.000225 XCH)   |
+| **Offer XCH for 1 CAT + fee**               | 85,800,000    | 429,000,000 mojo (0.000429 XCH)   |
+| **Offer 1 CAT coin for 1 CAT coin + fee**   | 144,900,000   | 724,500,000 mojo (0.0007245 XCH)  |
+| **Offer NFT for XCH (with royalty) + fee**  | 151,100,000   | 755,500,000 mojo (0.0007555 XCH)  |
+| **Cancel an Offer On Chain**                | 7,900,000     | 39,500,000 mojo (0.0000395 XCH)   |
+| **DataLayer Create Store**                  | 16,800,000    | 84,000,000 mojo (0.000084 XCH)    |
+| **DataLayer Update Root**                   | 44,500,000    | 222,500,000 mojo (0.0002225 XCH)  |
+
+Offers are measured as the settled transaction: both sides' coins, the settlement coins and the taker's fee. Leaving a pool takes two transactions (pool to waiting room, then waiting room to self-pooling after the pool's lock period), each with its own fee; the cost listed is both together.
+
+#### Cloud Wallet vaults
+
+Spending from a [Cloud Wallet](/cloud-wallet/getting-started/) vault costs more than the same transaction from a standard wallet, because it also spends the vault itself, which checks the passkey. For a vault secured by a passkey, add about 51,000,000 cost for the vault's own spend, plus about 5,000,000 for each coin the vault spends (the asset and the fee coin). That's about 56,000,000 extra (280,000,000 mojo, 0.00028 XCH, at 5 mojos per cost) for an XCH send, and about 61,000,000 extra for a CAT send or an NFT transfer:
+
+| Transaction Type        | CLVM Cost   | Minimum Fee (5 mojo per cost)    |
+| ----------------------- | ----------- | -------------------------------- |
+| **Vault: Send XCH**     | 65,900,000  | 329,500,000 mojo (0.0003295 XCH) |
+| **Vault: Send 1 CAT**   | 106,000,000 | 530,000,000 mojo (0.00053 XCH)   |
+| **Vault: Transfer NFT** | 130,100,000 | 650,500,000 mojo (0.0006505 XCH) |
 
 ### Exact spend bundle costs
 
