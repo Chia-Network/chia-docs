@@ -58,18 +58,16 @@ As detailed in our [CLVM reference](https://chialisp.com/docs/clvm/lang_referenc
 
 The cost for minting and modifying NFTs is significantly higher. The following chart shows the approximate CLVM cost (rounded up to the nearest million), as well as the recommended minimum fee (at 5 mojos per cost), and the approximate cost in USD.
 
-**Note that the minimum fees listed here will only apply when the mempool is full.**
-
-If the mempool is not full, then a 1-mojo fee will be sufficient for any of these spends to be included in the next transaction block. To view the current status of the mempool, see the [Mempool Cost](https://dashboard.chia.net/d/46EAA05E/mempool-transactions-and-fees?orgId=1&viewPanel=40) table on our dashboard site. (If the green line representing the current mempool cost is close to the red line representing the maximum cost, then the mempool is full, and the following table should be used.)
+Starting with version 2.7.6, farmers by default only include transactions paying at least 4 mojos per cost in the blocks they create, even when the mempool isn't full, so a 1-mojo fee is no longer enough (see [Minimum Fee for Block Inclusion](/chia-blockchain/architecture/mempool/fees/#minimum-block-fee)). When the mempool is full, a fee of less than 5 mojos per cost counts as no fee. The fees listed here (5 mojos per cost) meet both minimums. To view the current status of the mempool, see the [Mempool Cost](https://dashboard.chia.net/d/46EAA05E/mempool-transactions-and-fees?orgId=1&viewPanel=40) table on our dashboard site. For the cost of other transactions, see [Estimated Transaction Costs](/chia-blockchain/coin-set-model/costs/#estimated-transaction-costs).
 
 | Operation                       | Cost (approx) | Min fee (mojos) | Cost in USD at $30/XCH |
 | :------------------------------ | ------------: | :-------------- | :--------------------- |
-| Minting NFT without DID         |    53 million | 265 million     | $0.00795               |
-| Minting NFT with DID            |   123 million | 615 million     | $0.01845               |
-| Adding a URI to NFT without DID |    41 million | 205 million     | $0.00615               |
-| Transfer NFT with DID           |    67 million | 335 million     | $0.01005               |
-| Assign DID to NFT               |   107 million | 535 million     | $0.01605               |
-| Adding URI to NFT with DID      |    71 million | 355 million     | $0.01065               |
+| Minting NFT without DID         |    51 million | 255 million     | $0.00765               |
+| Minting NFT with DID            |   117 million | 585 million     | $0.01755               |
+| Adding a URI to NFT without DID |    74 million | 370 million     | $0.0111                |
+| Transfer NFT with DID           |    70 million | 350 million     | $0.0105                |
+| Assign DID to NFT               |   108 million | 540 million     | $0.0162                |
+| Adding URI to NFT with DID      |    74 million | 370 million     | $0.0111                |
 
 :::
 

@@ -2771,13 +2771,14 @@ Request Parameters:
 - The request must contain **exactly one** of `spend_bundle`, `cost`, or `spend_type`. Using `cost` avoids validating a spend bundle and is typically cheaper than `spend_bundle`.
 - If `spend_type` is used, the node applies a fixed internal cost preset for that wallet operation type; multiply by `spend_count` when batching multiple operations.
 - This RPC takes into account mempool size relative to its maximum, recent blocks, and the fee estimator’s view of the mempool.
+- Starting with version 2.7.6, estimates never go below 5 mojos per unit of CLVM cost until November 3, 2027 (00:00 UTC), and the node estimates 5 mojos per cost when it doesn't have enough data. This floor meets the [minimum fee for block inclusion](/chia-blockchain/architecture/mempool/fees/#minimum-block-fee) that full nodes apply to the blocks they create (4 mojos per cost by default). That minimum is each farmer's local policy, not a network rule.
 
 :::
 
 <details>
 <summary>Example</summary>
 
-Obtain a fee estimate for a CLVM cost of 20 million mojos. Targeted inclusion times are 1, 5, and 10 minutes. Numeric results depend on mempool pressure and the fee estimator.
+Obtain a fee estimate for a CLVM cost of 20 million. Targeted inclusion times are 1, 5, and 10 minutes. Numeric results depend on mempool pressure and the fee estimator. In this example the mempool was not busy, so each estimate is the floor of 5 mojos per cost (100,000,000 mojos for a cost of 20 million).
 
 ````mdx-code-block
 ```json
@@ -2790,8 +2791,8 @@ Response:
 ````mdx-code-block
 ```json
 {
-  "current_fee_rate": 0.0342163071650677,
-  "estimates": [684326, 4077, 4077],
+  "current_fee_rate": 5,
+  "estimates": [100000000, 100000000, 100000000],
   "fee_rate_last_block": 0.0,
   "fees_last_block": 0,
   "full_node_synced": true,

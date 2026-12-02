@@ -50,6 +50,7 @@ and the relevant transactions are cleared from the mempool. In this way, transac
 - **Transaction Validation:** Transactions are validated by all nodes not only while blocks are being formed but also when the newly infused blocks are sent from peers, this eliminates a malicious actors ability from altering transactions even if they have the fastest timelord and have farmed the block.
 - **Block Formation vs Infusion:** Block formation is the process of combining proofs of space with transactions (the foliage) and is performed by the farmer while block infusion is the process of adding blocks to the chain itself and is performed by timelords.
 - **Mempool:** All spend bundles (transactions) from the mempool that will be included in a block are aggregated together during block formation, this means that the specific spend bundle for a given transaction is not stored on-chain and is only available in the mempool.
+- **Choosing Transactions:** Farmers pick transactions from the mempool by fee per unit of CLVM cost, not by fee amount. Starting with version 2.7.6, Farmers by default leave out transactions paying less than 4 mojos per cost; those transactions stay in the mempool. For details, see [Minimum Fee for Block Inclusion](/chia-blockchain/architecture/mempool/fees/#minimum-block-fee).
 
 ---
 
