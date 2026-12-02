@@ -285,7 +285,7 @@ module.exports = {
             type: 'doc',
             id: 'cloud-wallet/developer-api',
           },
-          items: [],
+          items: ['cloud-wallet/app-integration'],
         },
         {
           type: 'category',
@@ -726,6 +726,11 @@ module.exports = {
           ],
         },
       ],
+    },
+    {
+      type: 'ref',
+      id: 'cloud-wallet/developer-api',
+      label: 'Cloud Wallet API',
     },
     {
       type: 'category',

@@ -23,7 +23,7 @@ To get a testnet account and TXCH, see `Using testnet` in [Getting Started](/clo
 Most operations need credentials. There are two ways to authenticate:
 
 - **API key:** for your own scripts and services. Create one in the Cloud Wallet under **Settings** > **API Keys**. The private key is shown only once, so store it securely. Each request is signed with the key, and API keys also work for subscriptions. The number of keys you can create depends on your plan.
-- **OAuth 2.0:** for third-party web, desktop and mobile applications that act on a user's behalf. The user chooses which permissions and vaults to grant. OAuth tokens work over HTTP but not for subscriptions.
+- **OAuth 2.0:** for third-party web, desktop and mobile applications that act on a user's behalf. The user chooses which permissions and vaults to grant. OAuth tokens work over HTTP but not for subscriptions. See [App Integration (OAuth)](/cloud-wallet/app-integration) for registering an app and for how users connect and remove it.
 
 Neither method gives more access than the account already has. See the authentication section of the [API documentation](https://vault.chia.net/docs) for request signing and the OAuth flow.
 
