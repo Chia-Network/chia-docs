@@ -142,34 +142,35 @@ Even this number is not realistic because it assumes that a single program will 
 
 ### Estimated Transaction Costs
 
-The below chart contains costs for various transactions on the blockchain, each of these assumes the inputs and outputs have been optimized and represent a best case scenario.
+The table below lists the CLVM cost of common transactions and the smallest fee that reliably gets each one into a block. Each transaction was built the way a wallet builds it, using as few coins as possible: one coin to fund it, one coin for each asset it moves, and the fee paid from one of those coins. The costs were measured with `chia_rs`, the same validation a full node runs, and rounded to the nearest 100,000.
 
 :::note
-The [minimum effective](/chia-blockchain/architecture/mempool/fees) fee represents 5 x the clvm cost and is the minimum fee recognized by the default consensus rules (any fee less would be the same as 1 mojo).
-This means one needs to use at least the fees listed below during moderate fee pressure but greater fees might be needed for time sensitive transactions to process in a timely manner.
+The fees listed are 5 mojos per unit of CLVM cost, the [minimum effective fee](/chia-blockchain/architecture/mempool/fees/). When the mempool is full, a node treats any fee below 5 mojos per cost as no fee at all, so this is the least you should pay during fee pressure. Time-sensitive transactions may need more.
 
-Please note that the costs and fees listed are for vanilla versions of these transactions, they can vary based on the number of input and output coins needed so consider these the bare minimum.
-Transactions with a '\*' are listed with a fee of 3 x the minimum effective fee. This is to ensure the fees are more realistic for how coins are distributed in users wallets but note that vanilla versions of these would be 1/3 that which is listed.
+Starting with version 2.7.6, farmers by default only include transactions paying at least 4 mojos per cost in the blocks they create, whether or not the mempool is full. A transaction paying less stays in the mempool but isn't added to a block. Farmers can change this setting (`minimum_block_fee_per_cost`), and the default stops applying on November 3, 2027 (00:00 UTC). The 5 mojo per cost fees listed below meet both minimums.
+
+The costs are for vanilla transactions. Each additional standard coin a transaction spends adds about 5,800,000 to its cost (29,000,000 mojo at 5 mojos per cost), so a wallet that needs several coins to cover an amount pays more than listed here. Larger NFT metadata, longer URIs and memos also add cost, at 12,000 per byte.
 :::
 
-| Transaction Type                          | clvm Cost     | Minimum Effective Fee             |
+| Transaction Type                          | CLVM Cost     | Minimum Fee (5 mojo per cost)     |
 | ----------------------------------------- | ------------- | --------------------------------- |
-| **Full Block (with 50% cap)**             | 5,500,000,000 | 27,500,000,000 mojo (0.0275 xch)  |
-| **Standard Transaction**                  | 6,000,000     | 90,000,000 mojo (0.00009 xch) \*  |
-| **PlotNFT Creation**                      | 18,000,000    | 90,000,000 mojo (0.00009 xch)     |
-| **Minting NFT with DID**                  | 123,000,000   | 615,000,000 mojo (0.000615 xch)   |
-| **Minting NFT without DID**               | 53,000,000    | 265,000,000 mojo (0.000265 xch)   |
-| **Adding URI to NFT with DID**            | 71,000,000    | 355,000,000 mojo (0.000355 xch)   |
-| **Adding URI to NFT without DID**         | 41,000,000    | 205,000,000 mojo (0.000205 xch)   |
-| **Transfer NFT with DID**                 | 67,000,000    | 335,000,000 mojo (0.000335 xch)   |
-| **Assign DID to NFT**                     | 107,000,000   | 535,000,000 mojo (0.000535 xch)   |
-| **Send Clawback Transaction**             | 10,000,000    | 150,000,000 mojo (0.00015 xch) \* |
-| **Claim Clawback Transaction**            | 1,400,000     | 7,000,000 mojo (.000007 xch)      |
-| **Clawback Clawback Transaction**         | 15,600,000    | 75,800,000 mojo (.0000758 xch)    |
-| **Combine 500 Farming Rewards**           | 3,100,000,000 | 15,500,000,000 mojo (.0155 xch)   |
-| **Split 1 Coin into 2**                   | 11,000,000    | 55,000,000 mojo (.000055 xch)     |
-| **Send 1 CAT**                            | 37,000,000    | 555,000,000 mojo (.000555 xch) \* |
-| **Offer 1 CAT coin for 1 CAT coin + fee** | 135,000,000   | 675,000,000 mojo (.000675 xch)    |
+| **Full Block (with 50% cap)**             | 5,500,000,000 | 27,500,000,000 mojo (0.0275 XCH)  |
+| **Standard Transaction**                  | 10,200,000    | 51,000,000 mojo (0.000051 XCH)    |
+| **PlotNFT Creation**                      | 17,700,000    | 88,500,000 mojo (0.0000885 XCH)   |
+| **Minting NFT with DID**                  | 116,500,000   | 582,500,000 mojo (0.0005825 XCH)  |
+| **Minting NFT without DID**               | 50,400,000    | 252,000,000 mojo (0.000252 XCH)   |
+| **Adding URI to NFT with DID**            | 73,700,000    | 368,500,000 mojo (0.0003685 XCH)  |
+| **Adding URI to NFT without DID**         | 73,300,000    | 366,500,000 mojo (0.0003665 XCH)  |
+| **Transfer NFT with DID**                 | 69,600,000    | 348,000,000 mojo (0.000348 XCH)   |
+| **Transfer NFT without DID**              | 69,200,000    | 346,000,000 mojo (0.000346 XCH)   |
+| **Assign DID to NFT**                     | 108,000,000   | 540,000,000 mojo (0.00054 XCH)    |
+| **Send Clawback Transaction**             | 11,200,000    | 56,000,000 mojo (0.000056 XCH)    |
+| **Claim Clawback Transaction**            | 13,700,000    | 68,500,000 mojo (0.0000685 XCH)   |
+| **Clawback Clawback Transaction**         | 13,700,000    | 68,500,000 mojo (0.0000685 XCH)   |
+| **Combine 500 Farming Rewards**           | 2,910,000,000 | 14,550,000,000 mojo (0.01455 XCH) |
+| **Split 1 Coin into 2**                   | 10,300,000    | 51,500,000 mojo (0.0000515 XCH)   |
+| **Send 1 CAT**                            | 44,500,000    | 222,500,000 mojo (0.0002225 XCH)  |
+| **Offer 1 CAT coin for 1 CAT coin + fee** | 144,900,000   | 724,500,000 mojo (0.0007245 XCH)  |
 
 ### Exact spend bundle costs
 
