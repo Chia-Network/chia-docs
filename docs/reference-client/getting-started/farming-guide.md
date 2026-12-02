@@ -365,7 +365,7 @@ For this tutorial, we'll choose k32. Note that some plotters are only capable of
 
 :::info
 
-Due to advancements in technology, the minimum `k` value will likely need to be increased at some point. This would require you to replot all k32 plots. However, there are currently no plans to increase the minimum `k`, and we will do our best to give you at least a one-year notice if any such plans are made.
+Chia 3.0 will introduce a [new proof format](/chia-blockchain/consensus/proof-of-space-2.0/new-proof-introduction). After the Chia 3.0 hard fork, plots in the original format, including k32 plots, will be phased out over 256 epochs (around 256 days) and will need to be replaced with plots in the new format. The fork's activation height has not been set yet; see the [timeline](/chia-blockchain/consensus/proof-of-space-2.0/new-proof-timeline) for details.
 
 :::
 

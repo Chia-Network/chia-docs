@@ -162,7 +162,7 @@ pay small a small fee to get your transaction included. (Creating a plot NFT and
 
 区块奖励分为两部分，耕种池部分（总奖励的7/8）和农民部分（总奖励的1/8）。
 
-- 耕种池部分将支付给耕种池，耕种池将根据其支付计划支付给您。 在GUI的“联合耕种”选项卡中可以进行配置：点击联合耕种农田界面右上角的三个点，然后点击“编辑支付地址”。 This is also configurable in `config.yaml` in the pool_list section under payout_instructions.
+- 耕种池部分将支付给耕种池，耕种池将根据其支付计划支付给您。 在GUI的“联合耕种”选项卡中可以进行配置：点击联合耕种农田界面右上角的三个点，然后点击“编辑支付地址”。 You can also change it with `chia plotnft change_payout_instructions -l <launcher id> -a <address>`. Since version 2.7.4, these pool settings are stored in `~/.chia/mainnet/pooling/pooling_share_state.yaml` (`payout_instructions`) rather than in the pool_list section of `config.yaml`, so use the GUI or the CLI rather than editing the file.
 - The farmer portion will go to your farmer target address. This is configurable in the Farm tab of the GUI, or in `config.yaml` under farmer.xch_target_address.
 
 ### 独自耕种

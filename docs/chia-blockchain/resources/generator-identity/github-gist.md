@@ -5,6 +5,12 @@ slug: /chia-blockchain/resources/generator-identity/github-gist
 
 The original copy of this document can be found on [GitHub](https://gist.github.com/richardkiss/59389ac2f96dd0665f2d7815baa7b30f).
 
+:::note
+
+This document describes the proposal as it was analyzed. The cost rule implemented in chia_rs ([PR #1377](https://github.com/Chia-Network/chia_rs/pull/1377)) is a pure storage model instead of the blended formula described below: cost = (atom_bytes + 2 × atom_count + 3 × pair_count) × 12000, computed on the interned tree, with no separate SHA cost. After the hard fork, block generators must use the `serde_2026` serialization. Conclusions below that depend on the blended formula, such as large atoms costing less than before, don't apply to the implemented rule. This hard fork is not active in any release yet.
+
+:::
+
 # Generator Identity and Cost Hard Fork: Complete Summary
 
 This document provides a comprehensive overview of the hard fork that transitions generator identity and cost calculation from serialization-based to content-addressable (tree-structure-based) methods.

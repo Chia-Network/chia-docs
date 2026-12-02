@@ -149,6 +149,22 @@ The plots will be grouped into three categories:
 - `not_found_filenames` - typically these are plots that exist and are readable, but were created under a different key than the current one
 - `plots` - a listing of all valid plots that were created with the current key used by the harvester
 
+Each entry in `plots` has these fields:
+
+| Field                     | Description                                                                                                          |
+| :------------------------ | :------------------------------------------------------------------------------------------------------------------- |
+| filename                  | The plot file's path                                                                                                 |
+| size                      | The k size for an original-format plot; for a plot in the new (v2) proof format, its strength plus 128 (top bit set) |
+| plot_id                   | The plot's ID                                                                                                        |
+| pool_public_key           | The pool public key, for plots created for solo farming (`null` otherwise)                                           |
+| pool_contract_puzzle_hash | The pool contract address (puzzle hash) of the plot NFT, for plots created for pooling (`null` otherwise)            |
+| plot_public_key           | The plot public key                                                                                                  |
+| file_size                 | The file size in bytes                                                                                               |
+| time_modified             | The file's last modified time (Unix timestamp)                                                                       |
+| compression_level         | The plot's compression level (`0` for an uncompressed plot)                                                          |
+| plot_index                | For a v2 plot, its index in its plot group; `0` for an original-format plot                                          |
+| meta_group                | For a v2 plot, its meta group; `0` for an original-format plot                                                       |
+
 :::
 
 <details>
@@ -168,9 +184,12 @@ Response:
   ],
   "plots": [
     {
+      "compression_level": 0,
       "file_size": 674281385,
       "filename": "/plots/plot-k25-2023-03-01-14-52-160798793b22b998133bbf5b2021ed70d24feb0e20d040668c685df2c7caf76a_2.plot",
+      "meta_group": 0,
       "plot_id": "0x160798793b22b998133bbf5b2021ed70d24feb0e20d040668c685df2c7caf76a",
+      "plot_index": 0,
       "plot_public_key": "0xa82069430a7ef8a6491f8b3a5ec64553a33b86e0a713ad03106879231ae77161a0b860df659dbfbb1cc07b6343e95d62",
       "pool_contract_puzzle_hash": "0xf5daa5a0d83c6a628782a386aa1f94ff041e29c4da4b9b97f91f4d46563d8e9b",
       "pool_public_key": null,
@@ -178,9 +197,12 @@ Response:
       "time_modified": 1677653720
     },
     {
+      "compression_level": 0,
       "file_size": 674281385,
       "filename": "/plots/plot-k25-2023-03-01-14-52-160798793b22b998133bbf5b2021ed70d24feb0e20d040668c685df2c7caf76a.plot",
+      "meta_group": 0,
       "plot_id": "0x160798793b22b998133bbf5b2021ed70d24feb0e20d040668c685df2c7caf76a",
+      "plot_index": 0,
       "plot_public_key": "0xa82069430a7ef8a6491f8b3a5ec64553a33b86e0a713ad03106879231ae77161a0b860df659dbfbb1cc07b6343e95d62",
       "pool_contract_puzzle_hash": "0xf5daa5a0d83c6a628782a386aa1f94ff041e29c4da4b9b97f91f4d46563d8e9b",
       "pool_public_key": null,

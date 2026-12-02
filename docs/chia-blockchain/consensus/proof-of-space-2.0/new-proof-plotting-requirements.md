@@ -9,7 +9,7 @@ import TabItem from '@theme/TabItem';
 
 :::note
 
-This information was updated on March 3, 2026.
+This information was updated on December 2, 2026.
 
 :::
 
@@ -19,7 +19,13 @@ Whereas the original Proof of Space format supported a variety of plot sizes, Pr
 
 ## Other Settings
 
-Farmers will need to choose a _strength_ for their plots, as well as a group size and an optional meta group index. Each of these settings will be documented here when the specification is finalized. For now, refer to [CHIP-48](https://github.com/Chia-Network/chips/pull/160) and [CHIP-49](https://github.com/Chia-Network/chips/pull/161) for more details.
+Farmers will need to choose a _strength_ for their plots, as well as a group size and an optional collection index. The values below come from the current drafts of [CHIP-48](https://github.com/Chia-Network/chips/pull/160) and [CHIP-49](https://github.com/Chia-Network/chips/pull/161), and may change before the specification is finalized.
+
+- **Strength**: how much work it takes to create a plot. The minimum strength starts at 2, often called _base_ strength; in the tables on this page, `+n` means strength `2 + n`. The maximum strength is 17 minus the number of bits in the network's base filter, so it is 8 (`+6`) while the base filter is 512. Plots above the current maximum are invalid.
+- **Group size**: plots that share the same strength and keys can be combined into a group, which passes the plot filter as a single plot. CHIP-48 recommends grouping at least 32 plots, and CHIP-49 recommends 128 plots per group (around 120 GB; 64 is fine for plotters with less RAM). The maximum is 65,536 plots per group.
+- **Collection index**: a number from 0 to 255 (0 by default). Groups in different collections never pass the filter at the same signage point, so giving each group on a disk its own collection reduces the disk's peak load. The protocol and code call this field `meta_group`.
+
+Plots are also created for either mainnet or testnet, and can't be used on the other.
 
 ## Plotting Performance and Requirements
 
@@ -43,6 +49,8 @@ Plotting time approximately doubles with each strength increment. At lower stren
 | +6       | 955.8        | 57.0         |
 | +7       | 1904.7       | 113.7        |
 | +8       | 3802.5       | 227.3        |
+
+At activation the maximum allowed strength will be 8 (`+6`). The `+7` and `+8` rows are for reference only: plots above the maximum strength are invalid until the base filter is reduced.
 
 RAM and storage requirements depend on group size:
 

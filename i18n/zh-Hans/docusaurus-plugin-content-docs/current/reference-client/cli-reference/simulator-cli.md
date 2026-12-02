@@ -44,7 +44,7 @@ Options:
 
 Use all default values, with no keys present on the local machine.
 
-In this case, a new key will be created, along with several k-19 plots. Finally, the simulator will be started and the genesis block will be farmed:
+In this case, a new key will be created, along with three k-19 plots in the original format and three k-20 plots in the new (v2) proof format. Finally, the simulator will be started and the genesis block will be farmed. (The response below was captured with an older version, which created only the k-19 plots.)
 
 ```bash
 chia dev sim create

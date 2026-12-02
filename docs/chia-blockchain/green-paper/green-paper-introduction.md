@@ -109,6 +109,10 @@ Farmers are the analog of miners in Bitcoin, but instead of hashing power, farme
 
 To participate in farming a farmer must first initalize its disk-space, this process is called plotting and the files created and stored during this process are called plots. The smallest allowed plot in $\textsf{Chia}$ is slightly larger than 100GB, though for plotting one temporarily needs more than this. Once the plot(s) are in place, a farmer just listens to the network for proof of space challenges. There's a new challenge roughly every $9.375$ seconds and they are computed by a timelord as discussed below. For efficiency reasons there's a "plot filter" which for each plot dismisses all but (in expectation) one in 512 challenges immediately, so a plot is only accessed once every 80 minutes. The reason to not increase this time even further are so called replotting attacks which we'll discuss in §1.8.3.
 
+:::note Editor's note
+This paragraph reflects the paper as published. Since block 5,496,000 (June 2024), the plot filter is one in 256 ([CHIP-12](https://github.com/Chia-Network/chips/blob/main/CHIPs/chip-0012.md)), so a plot is accessed about once every 40 minutes, and it is scheduled to drop further at later block heights. The new Proof of Space format planned for Chia 3.0 ([CHIP-48](https://github.com/Chia-Network/chips/pull/160) and [CHIP-49](https://github.com/Chia-Network/chips/pull/161), drafts) would use much smaller, grouped plots (about 1 GB each) with a base filter of 512 and effective filters of up to 8192, depending on plot strength. See [Proof of Space 2.0](/chia-blockchain/consensus/proof-of-space-2.0/new-proof-introduction).
+:::
+
 In $\textsf{Chia}$ only roughly $36\%$ of the blocks will carry transactions, but as a farmer doesn't know whether their block will be a transaction block when creating the block, farmers must always include transactions to the blocks they create.
 
 #### Timelords

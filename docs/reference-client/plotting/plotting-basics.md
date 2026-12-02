@@ -68,7 +68,7 @@ Plot "compression" is possible because the data contained within a plot is deter
 
 By mid-2023, most new Chia plots were being created using these "compression" techniques. Each individual plot earns the same rewards as an equivalent uncompressed plot. However, because the compressed plots are smaller, more of them fit on each disk. Farmers therefore earn extra income compared with using uncompressed plots.
 
-In 2024, we proposed a new proof format that would make it much more difficult to compress plots. This is an ongoing project, which will not be complete until the end of 2026 according to current estimates. For more info, see our section dedicated to the [new proof format](/chia-blockchain/consensus/proof-of-space-2.0/new-proof-introduction).
+In 2024, we proposed a new proof format that would make it much more difficult to compress plots. It is planned for the Chia 3.0 hard fork, whose activation height has not been set yet. After that fork, plots in the original format will be phased out over 256 epochs (around 256 days), after which they will no longer be valid. For more info, see our section dedicated to the [new proof format](/chia-blockchain/consensus/proof-of-space-2.0/new-proof-introduction).
 
 ### Tradeoffs
 

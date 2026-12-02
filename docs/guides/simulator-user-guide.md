@@ -65,7 +65,7 @@ If you already used one of these keys, select that fingerprint to skip the plott
 Choose a simulator key [1-3] ('q' to quit, or 'g' to generate a new key): 2
 ```
 
-This command will create several k-19 plots. These plots are significantly smaller than the k-32 plots used on mainnet (8 MiB vs 100 GiB). They will take less than a minute to create on most computers.
+This command will create three k-19 plots in the original format, plus three k-20 plots in the new (v2) proof format. The k-19 plots are significantly smaller than the k-32 plots used on mainnet (8 MiB vs 100 GiB). The v2 plots can't farm until the simulator's chain reaches the Chia 3.0 hard fork height, which has not been set yet, so by default the simulator farms with the k-19 plots. They will take less than a minute to create on most computers.
 
 This command will also install a new version of Chia that contains a config file that is already set up for the simulator to run on its own ports. The last output of this command should look like the following (the path listed will depend on your user ID and OS):
 

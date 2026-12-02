@@ -188,7 +188,7 @@ the GUI before a pool switching operation has finalized. Please click "change po
 
 The block reward is divided into two components, the pool portion (7/8 of the total reward) and the farmer portion (1/8).
 
-- The pool portion gets paid out to the pool, which will pay you according to their payout schedule. This is configurable in the Pool tab of the GUI: Click the three dots on the upper-right corner of your plot NFT and click "Edit Payout Instructions." This is also configurable in `config.yaml` in the pool_list section under payout_instructions.
+- The pool portion gets paid out to the pool, which will pay you according to their payout schedule. This is configurable in the Pool tab of the GUI: Click the three dots on the upper-right corner of your plot NFT and click "Edit Payout Instructions." You can also change it with `chia plotnft change_payout_instructions -l <launcher id> -a <address>`. Since version 2.7.4, these pool settings are stored in `~/.chia/mainnet/pooling/pooling_share_state.yaml` (`payout_instructions`) rather than in the pool_list section of `config.yaml`, so use the GUI or the CLI rather than editing the file.
 - The farmer portion will go to your farmer target address. This is configurable in the Farm tab of the GUI, or in `config.yaml` under farmer.xch_target_address.
 
 ### Self Pooling

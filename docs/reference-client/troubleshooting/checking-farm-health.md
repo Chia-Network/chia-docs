@@ -126,9 +126,9 @@ The `cat` command is a \*nix program to get content of a file. With the pipe ope
 Example output may look like this:
 
 ```
-09:55:43.847 harvester src.harvester.harvester : INFO     1 plots were eligible for farming 2d8b1c58a0... Found 0 proofs. Time: 0.13772 s. Total 100 plots
-09:55:52.737 harvester src.harvester.harvester : INFO     3 plots were eligible for farming 2d8b1c58a0... Found 0 proofs. Time: 0.43679 s. Total 100 plots
-09:56:01.646 harvester src.harvester.harvester : INFO     2 plots were eligible for farming 2d8b1c58a0... Found 0 proofs. Time: 0.14055 s. Total 100 plots
+2026-11-20T09:55:43.847 2.7.5 harvester chia.harvester.harvester: INFO     challenge_hash: 2d8b1c58a0 ...1 plots were eligible for farming challengeFound 0 V1 proofs and 0 V2 qualities. Time: 0.13772 s. Total 100 plots
+2026-11-20T09:55:52.737 2.7.5 harvester chia.harvester.harvester: INFO     challenge_hash: 2d8b1c58a0 ...3 plots were eligible for farming challengeFound 0 V1 proofs and 0 V2 qualities. Time: 0.43679 s. Total 100 plots
+2026-11-20T09:56:01.646 2.7.5 harvester chia.harvester.harvester: INFO     challenge_hash: 2d8b1c58a0 ...2 plots were eligible for farming challengeFound 0 V1 proofs and 0 V2 qualities. Time: 0.14055 s. Total 100 plots
 ```
 
 **If you are seeing output like above here, this is already good!**
@@ -144,14 +144,16 @@ If you have had eligible plots in the past, there's a chance that you might have
 To check whether you have already found proofs, you can run the same command as before, but with a different filter:
 
 ```bash
-cat debug.log | grep "Found [1-9] proofs"
+cat debug.log | grep -E "Found [1-9][0-9]* V1 proofs|[1-9][0-9]* V2 qualities"
 ```
 
 A possible result may look like this:
 
 ```
-12:30:01.492 harvester src.harvester.harvester : INFO     1 plots were eligible for farming 23d3a7c90f... Found 1 proofs. Time: 0.57000 s. Total 100 plots
+2026-11-20T12:30:01.492 2.7.5 harvester chia.harvester.harvester: INFO     challenge_hash: 23d3a7c90f ...1 plots were eligible for farming challengeFound 1 V1 proofs and 0 V2 qualities. Time: 0.57000 s. Total 100 plots
 ```
+
+The line reports `V1 proofs` for plots in the original format and `V2 qualities` for plots in the new (v2) proof format, which can only win blocks after the Chia 3.0 hard fork. For a v2 plot, a quality is a candidate that the farmer still has to turn into a full proof, not a finished proof.
 
 If you do this for all your log files and get a result, **great!** This means your farm is 100% working as expected. You might not have won a block yet, but you already came very close once, or a few times!
 

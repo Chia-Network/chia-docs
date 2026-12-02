@@ -29,7 +29,7 @@ By the end of the transition period, currently expected 1H 2027 (see [timeline](
 
 ### When should I replot?
 
-Sometime during the transition period. When will be best for you will depend on your setup, but there will be a long enough time that the plots compliant with the new format will be neutral in weight to your existing plots so you can do it at your leisure. We will provide guidelines on how to evaluate which time window would be ideal to transition for your setup.
+Sometime during the transition period. When will be best for you will depend on your setup. Keep in mind that new plots count in full from the fork's activation, while old plots keep their full value only during the first epoch (about one day) and then lose about 0.4% (1/256) of their chance to win each day, so replotting earlier keeps more of your rewards. See the [timeline](/chia-blockchain/consensus/proof-of-space-2.0/new-proof-timeline#phase-out-of-old-plots) for the phase-out schedule. We will provide guidelines on how to evaluate which time window would be ideal to transition for your setup.
 
 ### With a modern GPU such as a 3090, what will be my expected plot times?
 
@@ -65,7 +65,7 @@ As a result of the minimum difficulty adjustments, each plot will have an effect
 
 ### How do you know that compression won’t be possible with the new format?
 
-Compression is always possible, but the incentive will be severely limited. For instance, you could compress 100% of the plot by constructing a plot on the fly in under 30 seconds when a signage point comes in. However, this would require a cluster of the latest GPUs to achieve, and would cost hundreds of thousands of dollars, just to spoof the space taken up by less than a TB. Alternatively, a farmer could make a plot with just 1 bit dropped per entry, and save ~0.5% of space. However, even this could incur more energy per TiB than the honest farmer.
+Compression is always possible, but the incentive will be severely limited. For instance, you could compress 100% of the plot by constructing a plot on the fly when a signage point comes in. However, a single RTX 5090 can only spoof around 5-6 eTiB this way, at around 60 W/TB and over $300 per eTiB, compared to under 6 W/TB and around $10/TB for an honest farmer storing plots on HDDs. Alternatively, a farmer could make a plot with 1 bit dropped per proof fragment, and save around 3.4% of space. However, even at the maximum effective filter of 8192 this uses around 150% of the honest farmer's energy. According to the analysis in [CHIP-48](https://github.com/Chia-Network/chips/pull/160), the best case for an attacker is around 1.6% savings on 1.7% compression.
 
 In the future we expect extremely high efficiency in compute, however, storage will also improve in cost and efficiency during that time. With the advent of extremely low power SSDs when on idle, most farmers will be better off staying with the default plot format. Those farmers looking to squeeze the most out of their system by bit-dropping for extra levels of compression might achieve marginal gains despite higher energy costs per eTiB, but risk needing to replot and adjust their systems based on price fluctuations. If compute efficiency significantly outpaces gains in storage cost and efficiency, we could see bit-dropping with recompute reaching up to 10% space savings with marginal extra % gains in net rewards.
 
@@ -105,6 +105,10 @@ On 05/19/2025 we published [CHIP-48](https://github.com/Chia-Network/chips/pull/
 ### When can I review the source code for plotting?
 
 The source code is located in the [pos2-chip](https://github.com/Chia-Network/pos2-chip) GitHub repository.
+
+### What happens to pooling?
+
+The pooling protocol is not part of the hard fork, and its update is still a work in progress. A draft, [CHIP-59](https://github.com/Chia-Network/chips/pull/203), proposes Pooling Protocol v2: a new plot NFT standard and updated pool endpoints. Because PoS2 requires everyone to replot, it is a chance to move to new plot NFTs, which need plots created for them. Until the pooling CHIP is finalized, check with your pool before replotting pooled space, so that you know which plot NFT to create your new plots for.
 
 ### Have you decided how long the transition period will be?
 
