@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#122957">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.13.24/dist/katex.min.css" integrity="sha384-odtC+0UGzzFL/6PNoE8rX/SPcQDXBJ+uRepguP4QkPCm2LBxH3FA3y+fKSiJ+AmM" crossorigin="anonymous">
 <script src="/js/matomo.js" async defer="defer"></script><link rel="stylesheet" href="/assets/css/styles.5d97e9fb.css">
-<script src="/assets/js/runtime~main.9d7046b8.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.ef2bd4f7.js" defer="defer"></script>
 <script src="/assets/js/main.d402ddf5.js" defer="defer"></script>
 </head>
 <body>
@@ -34,7 +34,7 @@
 <p><strong>Check Your Light Wallet</strong> (live play): You should see a <code>chia_getWalletBalance</code> request in your Chia Light Wallet. Choose &quot;remember this decision&quot; and confirm the request. Later reconnects should use the <strong>same</strong> wallet account that funded the channel.</p>
 </li>
 <li class="">
-<p><strong>Set a transaction fee</strong> (live play): In the player app Wallet tab, set <strong>Transaction fee</strong> (mojos or XCH). The default is <strong>100,000,000 mojos</strong> (0.0001 XCH). You can set <strong>0</strong> for no fee, but starting with version 2.7.6, farmers by default don&#x27;t include transactions paying less than 4 mojos per cost, even when the mempool isn&#x27;t busy, so a zero fee may never confirm (see <a class="" href="/chia-blockchain/architecture/mempool/fees/#minimum-block-fee">Minimum Fee for Block Inclusion</a>). A nonzero fee below <strong>100,000,000 mojos</strong> is treated as zero and can be rejected. Simulator play does not need a fee.</p>
+<p><strong>Set a transaction fee</strong> (live play): In the player app Wallet tab, set <strong>Transaction fee</strong> (mojos or XCH). The default is <strong>100,000,000 mojos</strong> (0.0001 XCH). The field accepts any amount, including <strong>0</strong>. The default is a starting point, not a network minimum: the network admits a spend by its fee rate (fee divided by the transaction&#x27;s cost) and by how full the mempool is, so a low or zero fee can be rejected when the mempool is busy. Starting with version 2.7.6, farmers by default don&#x27;t include transactions paying less than 4 mojos per cost, even when the mempool isn&#x27;t busy, so a zero fee may never confirm (see <a class="" href="/chia-blockchain/architecture/mempool/fees/#minimum-block-fee">Minimum Fee for Block Inclusion</a>). Simulator play does not need a fee.</p>
 </li>
 <li class="">
 <p><strong>Connect to a hub</strong>: Enter the hub URL (e.g. <code>http://localhost:3003</code> for local development) and connect. The hub UI loads in an iframe. It finds opponents and relays messages; it cannot take funds or change game outcomes. In Electron, a new hub origin is allowlisted and the window reloads once so the CSP can include it.</p>

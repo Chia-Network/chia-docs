@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#122957">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.13.24/dist/katex.min.css" integrity="sha384-odtC+0UGzzFL/6PNoE8rX/SPcQDXBJ+uRepguP4QkPCm2LBxH3FA3y+fKSiJ+AmM" crossorigin="anonymous">
 <script src="/js/matomo.js" async defer="defer"></script><link rel="stylesheet" href="/zh-Hans/assets/css/styles.e8659815.css">
-<script src="/zh-Hans/assets/js/runtime~main.18751a38.js" defer="defer"></script>
+<script src="/zh-Hans/assets/js/runtime~main.984c4e67.js" defer="defer"></script>
 <script src="/zh-Hans/assets/js/main.31905afe.js" defer="defer"></script>
 </head>
 <body>
@@ -110,7 +110,7 @@
 <ul>
 <li class="">Each transaction block takes approximately 1 minute</li>
 <li class="">Channel opening uses one on-chain spend bundle; confirmation can take several minutes (about 1 minute per peak)</li>
-<li class="">For live WalletConnect play, check the <strong>Transaction fee</strong> in the player app Wallet tab. The default is 100,000,000 mojos (0.0001 XCH). You can set 0. A nonzero fee below 100,000,000 mojos is treated as zero and can be rejected (<code>INVALID_FEE_TOO_CLOSE_TO_ZERO</code>)</li>
+<li class="">For live WalletConnect play, check the <strong>Transaction fee</strong> in the player app Wallet tab. The default is 100,000,000 mojos (0.0001 XCH), an initial preference rather than a network minimum; any amount, including 0, is accepted. Admission depends on the fee rate (fee divided by the transaction&#x27;s cost) and on congestion: <code>INVALID_FEE_TOO_CLOSE_TO_ZERO</code> means a full mempool rejected a rate below 5 mojos per cost unit (a zero fee does not bypass this), and <code>INVALID_FEE_LOW_FEE</code> means the rate did not beat competing transactions. The app rewrites both into an explanation; use a higher fee for a new attempt or wait for congestion to ease</li>
 <li class="">If the UI warns that the configured fee was not applied, the protocol spend was still submitted <strong>without</strong> a fee (the wallet could not sign the fee offer)</li>
 <li class="">If a transaction is stuck, check the mempool via your wallet</li>
 </ul>
