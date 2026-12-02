@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#122957">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.13.24/dist/katex.min.css" integrity="sha384-odtC+0UGzzFL/6PNoE8rX/SPcQDXBJ+uRepguP4QkPCm2LBxH3FA3y+fKSiJ+AmM" crossorigin="anonymous">
 <script src="/js/matomo.js" async defer="defer"></script><link rel="stylesheet" href="/zh-Hans/assets/css/styles.e8659815.css">
-<script src="/zh-Hans/assets/js/runtime~main.814dadec.js" defer="defer"></script>
+<script src="/zh-Hans/assets/js/runtime~main.18751a38.js" defer="defer"></script>
 <script src="/zh-Hans/assets/js/main.31905afe.js" defer="defer"></script>
 </head>
 <body>
@@ -37,6 +37,7 @@ and the relevant transactions are cleared from the mempool. In this way, transac
 <li class=""><strong>Transaction Validation:</strong> Transactions are validated by all nodes not only while blocks are being formed but also when the newly infused blocks are sent from peers, this eliminates a malicious actors ability from altering transactions even if they have the fastest timelord and have farmed the block.</li>
 <li class=""><strong>Block Formation vs Infusion:</strong> Block formation is the process of combining proofs of space with transactions (the foliage) and is performed by the farmer while block infusion is the process of adding blocks to the chain itself and is performed by timelords.</li>
 <li class=""><strong>Mempool:</strong> All spend bundles (transactions) from the mempool that will be included in a block are aggregated together during block formation, this means that the specific spend bundle for a given transaction is not stored on-chain and is only available in the mempool.</li>
+<li class=""><strong>Choosing Transactions:</strong> Farmers pick transactions from the mempool by fee per unit of CLVM cost, not by fee amount. Starting with version 2.7.6, Farmers by default leave out transactions paying less than 4 mojos per cost; those transactions stay in the mempool. For details, see <a class="" href="/zh-Hans/chia-blockchain/architecture/mempool/fees/#minimum-block-fee">Minimum Fee for Block Inclusion</a>.</li>
 </ul>
 <hr>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="知识检测">知识检测<a href="#知识检测" class="hash-link" aria-label="知识检测的直接链接" title="知识检测的直接链接" translate="no">​</a></h2>

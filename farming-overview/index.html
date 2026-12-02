@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#122957">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.13.24/dist/katex.min.css" integrity="sha384-odtC+0UGzzFL/6PNoE8rX/SPcQDXBJ+uRepguP4QkPCm2LBxH3FA3y+fKSiJ+AmM" crossorigin="anonymous">
 <script src="/js/matomo.js" async defer="defer"></script><link rel="stylesheet" href="/assets/css/styles.5d97e9fb.css">
-<script src="/assets/js/runtime~main.cdcddf25.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.9d7046b8.js" defer="defer"></script>
 <script src="/assets/js/main.d402ddf5.js" defer="defer"></script>
 </head>
 <body>
@@ -35,7 +35,7 @@
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="common-gotchas">Common gotchas<a href="#common-gotchas" class="hash-link" aria-label="Direct link to Common gotchas" title="Direct link to Common gotchas" translate="no">​</a></h2>
 <ul>
 <li class=""><strong>Continuous Harvesting:</strong> Plots do not need to be continuously created. A Farmer can create many plots all at once, and continuously harvest from those plots well into the future. The plots will remain valid and in use even after a proof of space has been found.</li>
-<li class=""><strong>Choosing Transactions:</strong> Transactions are stored temporarily in the &quot;mempool&quot; and are retrieved by a winning Farmer to create a block. The transactions can be chosen to maximize the reward a Farmer receives by prioritizing the transactions that include Farming Fees. This means that if a transaction doesn&#x27;t include a Fee, there is a chance that it will not be included in a block even if it was created before the transactions that were.</li>
+<li class=""><strong>Choosing Transactions:</strong> Transactions are stored temporarily in the &quot;mempool&quot; and are retrieved by a winning Farmer to create a block. The transactions can be chosen to maximize the reward a Farmer receives by prioritizing the transactions that include Farming Fees. This means that if a transaction doesn&#x27;t include a Fee, there is a chance that it will not be included in a block even if it was created before the transactions that were. Starting with version 2.7.6, Farmers by default only include transactions paying at least 4 mojos per unit of CLVM cost in the blocks they create, so a transaction without a Fee (or with a very small one) stays in the mempool and may never be included. For details, see <a class="" href="/chia-blockchain/architecture/mempool/fees/#minimum-block-fee">Minimum Fee for Block Inclusion</a>.</li>
 </ul>
 <hr>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="knowledge-check">Knowledge check<a href="#knowledge-check" class="hash-link" aria-label="Direct link to Knowledge check" title="Direct link to Knowledge check" translate="no">​</a></h2>
