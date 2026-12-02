@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#122957">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.13.24/dist/katex.min.css" integrity="sha384-odtC+0UGzzFL/6PNoE8rX/SPcQDXBJ+uRepguP4QkPCm2LBxH3FA3y+fKSiJ+AmM" crossorigin="anonymous">
 <script src="/js/matomo.js" async defer="defer"></script><link rel="stylesheet" href="/zh-Hans/assets/css/styles.e8659815.css">
-<script src="/zh-Hans/assets/js/runtime~main.7d4f9e0b.js" defer="defer"></script>
+<script src="/zh-Hans/assets/js/runtime~main.814dadec.js" defer="defer"></script>
 <script src="/zh-Hans/assets/js/main.31905afe.js" defer="defer"></script>
 </head>
 <body>
@@ -49,12 +49,13 @@
 <li class="">Linux/macOS:<!-- -->
 <ul>
 <li class=""><code>tail ~/.chia/mainnet/log/debug.log | grep eligible</code></li>
+<li class=""><code>grep -E &quot;Found [1-9][0-9]* V1 proofs|[1-9][0-9]* V2 qualities&quot; ~/.chia/mainnet/log/debug.log*</code></li>
 </ul>
 </li>
 <li class="">Windows:<!-- -->
 <ul>
 <li class=""><code>Select-String -Path &quot;~\.chia\mainnet\log\debug*&quot; -Pattern &quot;eligible&quot;</code></li>
-<li class=""><code>Select-String -Path &quot;~\.chia\mainnet\log\debug*&quot; -Pattern &quot;Found [^0] proof&quot;</code></li>
+<li class=""><code>Select-String -Path &quot;~\.chia\mainnet\log\debug*&quot; -Pattern &quot;Found [1-9]\d* V1 proofs|[1-9]\d* V2 qualities&quot;</code></li>
 <li class=""><code>Select-String -Path &quot;~\.chia\mainnet\log\debug*&quot; -Pattern &quot;Farmed unfinished_block&quot;</code></li>
 <li class=""><code>Get-Content -Path &quot;~\.chia\mainnet\log\debug.log&quot; -Wait | Select-String -Pattern &quot;found&quot;</code></li>
 </ul>

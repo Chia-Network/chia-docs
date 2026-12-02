@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#122957">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.13.24/dist/katex.min.css" integrity="sha384-odtC+0UGzzFL/6PNoE8rX/SPcQDXBJ+uRepguP4QkPCm2LBxH3FA3y+fKSiJ+AmM" crossorigin="anonymous">
 <script src="/js/matomo.js" async defer="defer"></script><link rel="stylesheet" href="/assets/css/styles.5d97e9fb.css">
-<script src="/assets/js/runtime~main.e78963e9.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.cdcddf25.js" defer="defer"></script>
 <script src="/assets/js/main.d402ddf5.js" defer="defer"></script>
 </head>
 <body>
@@ -116,7 +116,7 @@ the GUI before a pool switching operation has finalized. Please click &quot;chan
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="payout-addresses">Payout addresses<a href="#payout-addresses" class="hash-link" aria-label="Direct link to Payout addresses" title="Direct link to Payout addresses" translate="no">​</a></h3>
 <p>The block reward is divided into two components, the pool portion (7/8 of the total reward) and the farmer portion (1/8).</p>
 <ul>
-<li class="">The pool portion gets paid out to the pool, which will pay you according to their payout schedule. This is configurable in the Pool tab of the GUI: Click the three dots on the upper-right corner of your plot NFT and click &quot;Edit Payout Instructions.&quot; This is also configurable in <code>config.yaml</code> in the pool_list section under payout_instructions.</li>
+<li class="">The pool portion gets paid out to the pool, which will pay you according to their payout schedule. This is configurable in the Pool tab of the GUI: Click the three dots on the upper-right corner of your plot NFT and click &quot;Edit Payout Instructions.&quot; You can also change it with <code>chia plotnft change_payout_instructions -l &lt;launcher id&gt; -a &lt;address&gt;</code>. Since version 2.7.4, these pool settings are stored in <code>~/.chia/mainnet/pooling/pooling_share_state.yaml</code> (<code>payout_instructions</code>) rather than in the pool_list section of <code>config.yaml</code>, so use the GUI or the CLI rather than editing the file.</li>
 <li class="">The farmer portion will go to your farmer target address. This is configurable in the Farm tab of the GUI, or in <code>config.yaml</code> under farmer.xch_target_address.</li>
 </ul>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="self-pooling">Self Pooling<a href="#self-pooling" class="hash-link" aria-label="Direct link to Self Pooling" title="Direct link to Self Pooling" translate="no">​</a></h3>

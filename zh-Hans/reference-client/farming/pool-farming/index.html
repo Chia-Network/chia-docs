@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#122957">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.13.24/dist/katex.min.css" integrity="sha384-odtC+0UGzzFL/6PNoE8rX/SPcQDXBJ+uRepguP4QkPCm2LBxH3FA3y+fKSiJ+AmM" crossorigin="anonymous">
 <script src="/js/matomo.js" async defer="defer"></script><link rel="stylesheet" href="/zh-Hans/assets/css/styles.e8659815.css">
-<script src="/zh-Hans/assets/js/runtime~main.7d4f9e0b.js" defer="defer"></script>
+<script src="/zh-Hans/assets/js/runtime~main.814dadec.js" defer="defer"></script>
 <script src="/zh-Hans/assets/js/main.31905afe.js" defer="defer"></script>
 </head>
 <body>
@@ -95,7 +95,7 @@ pay small a small fee to get your transaction included. (Creating a plot NFT and
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="支付地址">支付地址<a href="#支付地址" class="hash-link" aria-label="支付地址的直接链接" title="支付地址的直接链接" translate="no">​</a></h3>
 <p>区块奖励分为两部分，耕种池部分（总奖励的7/8）和农民部分（总奖励的1/8）。</p>
 <ul>
-<li class="">耕种池部分将支付给耕种池，耕种池将根据其支付计划支付给您。 在GUI的“联合耕种”选项卡中可以进行配置：点击联合耕种农田界面右上角的三个点，然后点击“编辑支付地址”。 This is also configurable in <code>config.yaml</code> in the pool_list section under payout_instructions.</li>
+<li class="">耕种池部分将支付给耕种池，耕种池将根据其支付计划支付给您。 在GUI的“联合耕种”选项卡中可以进行配置：点击联合耕种农田界面右上角的三个点，然后点击“编辑支付地址”。 You can also change it with <code>chia plotnft change_payout_instructions -l &lt;launcher id&gt; -a &lt;address&gt;</code>. Since version 2.7.4, these pool settings are stored in <code>~/.chia/mainnet/pooling/pooling_share_state.yaml</code> (<code>payout_instructions</code>) rather than in the pool_list section of <code>config.yaml</code>, so use the GUI or the CLI rather than editing the file.</li>
 <li class="">The farmer portion will go to your farmer target address. This is configurable in the Farm tab of the GUI, or in <code>config.yaml</code> under farmer.xch_target_address.</li>
 </ul>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="独自耕种">独自耕种<a href="#独自耕种" class="hash-link" aria-label="独自耕种的直接链接" title="独自耕种的直接链接" translate="no">​</a></h3>
