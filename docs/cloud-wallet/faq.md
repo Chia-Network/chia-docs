@@ -97,11 +97,19 @@ If you discover any security issues, you can file a report on our [bug bounty si
 
 Currently the only tier you can choose is the `Free` tier, which only allows you to create one vault. In the future we will enable the `Pro` and `Enterprise` tiers, which enable multiple vaults, along with several other features.
 
-### How do I change the time zone used in my emails?
+### How do I change the time zone used in the app and in my emails? {#how-do-i-change-the-time-zone-used-in-my-emails}
 
 Open your account settings and use the `Time Zone` card. Choose `Automatic` to follow the time zone of the device you are using (the card shows that zone, for example `Madrid (UTC+01:00)`), or choose `Choose a Time Zone` and pick a specific one to keep the same zone on every device. Then press `Save`; `Time zone saved` confirms it.
 
-Times in your emails, including watchtower alert and digest emails, use this zone. If a saved zone is not known to your browser, the page falls back to the browser's zone for display.
+Dates and times shown in the app, including transaction and activity lists and the date filters and date pickers (which count days in this zone), and in your emails, including watchtower alert and digest emails, use this zone. A saved change applies right away, without reloading the page.
+
+With `Automatic`, the app saves the zone of the browser you are using whenever it changes. If a saved zone is not known to your browser, the app shows times in the browser's zone instead.
+
+### How do I change the date format used in the app and in my emails?
+
+Open your account settings and use the `Date Format` card, below the `Time Zone` card. Choose `Automatic` to follow the date format of the browser you are using (the card shows an example, such as `8/19/2026` for a US English browser), or choose `Choose a Date Format` and pick one of nine formats to keep the same format on every device. Each format is shown as 19 August of the current year: `19/08/2026`, `19/8/26`, `8/19/26`, `8/19/2026`, `19.08.2026`, `19-08-2026`, `2026/8/19`, `2026.08.19` and `2026-08-19`. Then press `Save`; `Date format saved` confirms it.
+
+Dates in the app and in your emails use this format. A chosen format replaces every date in the app, including ones that would otherwise spell out the month; times keep your browser's style. With `Automatic`, emails use the date format of the browser you last used the app in.
 
 ## Recovery
 
