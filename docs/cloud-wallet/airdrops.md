@@ -20,7 +20,7 @@ You need a Cloud Wallet account and a vault that holds a token with a spendable 
 
 ## What an airdrop does
 
-An airdrop sends one token from your vault to every address in a CSV file in a single transaction. You can add a clawback expiration to any recipient, so you can return that recipient's tokens to your vault until the expiration passes. See [Send Clawback](/cloud-wallet/send-clawback) for how clawbacks work.
+An airdrop sends one token from your vault to every address in a CSV file in a single transaction. You can give any recipient a clawback window (in minutes), and you can return that recipient's tokens to your vault until the window ends. See [Send Clawback](/cloud-wallet/send-clawback) for how clawbacks work.
 
 Airdrops cannot be undone once sent, except through a clawback.
 
@@ -38,25 +38,34 @@ Click `Download Template` in the `Recipients` card to get `Airdrop_Template.csv`
 
 The file has one recipient per row with these columns:
 
-| Column                                    | Description                                                                          |
-| ----------------------------------------- | ------------------------------------------------------------------------------------ |
-| `Address`                                 | The recipient's address (or puzzle hash)                                             |
-| `Amount`                                  | The amount of the token to send, with up to 3 decimals                               |
-| `Clawback Expiration (Unix ms, optional)` | When the clawback ends, as Unix time in milliseconds. Leave it empty for no clawback |
+| Column                         | Description                                                                                                                             |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `Address`                      | The recipient's address (or puzzle hash)                                                                                                |
+| `Amount`                       | The amount of the token to send, with up to 3 decimals                                                                                  |
+| `Clawback (minutes, optional)` | How long the clawback stays open, as a whole number of minutes counted from when the airdrop is created. Leave it empty for no clawback |
 
 Example:
 
 ```text
-Address,Amount,"Clawback Expiration (Unix ms, optional)"
+Address,Amount,"Clawback (minutes, optional)"
 xch1q7…3xk,10,
-xch1z9…v4m,0.125,1893456000000
+xch1z9…v4m,0.125,1440
 ```
+
+The `Recipients` card describes the same three columns. The recipients table shows the clawback as `Clawback Window` (a duration) while you prepare the airdrop and as `Clawback Expiry` (a date) once the airdrop is created, because the app turns the minutes into an expiration time when it creates the airdrop.
 
 Notes:
 
 - The header row is optional. Blank lines are ignored.
 - Only `.csv` files can be uploaded.
 - A file supports up to about 38,000 recipients. For more, split the file into several airdrops.
+- `Address` must be an address for the vault's network (`xch` on mainnet, `txch` on testnet) or a 64-character hex puzzle hash (an `0x` prefix is fine).
+- A recipient must not be the vault you are sending from. The row shows `You can't airdrop to the vault you're sending from.` and the file is not accepted until you remove the row. A template downloaded from a snapshot already leaves out your vault's address.
+- `Amount` must be greater than 0 with up to 3 decimals.
+- The clawback is blank or a whole number of minutes. 0 is not accepted, and a value that looks like a timestamp is rejected with `Clawback looks like a timestamp. Use minutes, like 30.`
+- List each address once per clawback value. A repeat shows `Duplicate of row N. List each address once per clawback expiration.`
+
+These checks run when the file is uploaded, and each failing row is highlighted in the recipients table with its message.
 
 ## Create the airdrop
 
@@ -68,7 +77,7 @@ Notes:
 
 4. In the `Recipients` card, drop your CSV file or click `Browse Files`. Use `Replace` or the remove button to change the file.
 
-   The file is checked right away. If rows have problems, the card says how many and shows them in the recipients table. Fix them in your file and upload it again. If the total is more than the vault's spendable balance, lower the amounts or add more of the token to the vault.
+   The file is checked right away. If rows have problems, the card says how many rows have problems and highlights them with their message in the recipients table. Fix them in your file and upload it again. If the total is more than the vault's spendable balance, lower the amounts or add more of the token to the vault.
 
 5. In the `Network Fee` card, enter a fee. It is paid in XCH from the same vault.
 
