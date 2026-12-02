@@ -1090,7 +1090,8 @@ Response:
 
 | Flag                    | Type    | Required | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | :---------------------- | :------ | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| mode                    | STRING  | True     | Must be either `new` of `recovery`. However, `recovery` has not been implemented, so currently (version 1.6) it will automatically fail                                                                                                                                                                                                                                                                                                                                                                                          |
+| mode                    | STRING  | True     | Must be `new`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| plotnft_version         | INTEGER | False    | `1` (the original plot NFT) or `2` (a plot NFT for Pooling Protocol v2, [CHIP-59](https://github.com/Chia-Network/chips/pull/203), draft) [Default: `1`]. A version 2 plot NFT creates a wallet of type `PLOTNFT_2`; its pool must support the `/v2/` pool protocol endpoints, and plots for it must be created with its contract address                                                                                                                                                                                        |
 | initial_target_state    | STRING  | True     | This info should be sent from the daemon. `PoolState` is a type that is serialized to the blockchain to track the state of the user's pool singleton `target_puzzle_hash` is either the pool address, or the self-pooling address that pool rewards will be paid to. `target_puzzle_hash` is NOT the `p2_singleton` puzzle that block rewards are sent to. The `p2_singleton` address is the initial address, and the `target_puzzle_hash` is the final destination. `relative_lock_height` is zero when in `SELF_POOLING` state |
 | p2_singleton_delayed_ph | STRING  | True\*   | \*Required if `mode` is `new`. This is the puzzle hash to which payouts will go                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | p2_singleton_delay_time | INTEGER | False    | The time (in seconds) to delay payments [Default: None ]                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
@@ -1134,6 +1135,10 @@ Valid wallet types (the `type` parameter) include the following integers:
 | DATA_LAYER       |   11 |
 | DATA_LAYER_OFFER |   12 |
 | VC               |   13 |
+| CRCAT            |   57 |
+| RCAT             |  132 |
+| REMOTE           |  205 |
+| PLOTNFT_2        |  209 |
 
 More types may be added in the future. See [wallet_types.py](https://github.com/Chia-Network/chia-blockchain/blob/main/chia/wallet/util/wallet_types.py) for an up-to-date list of valid types.
 
@@ -5010,7 +5015,7 @@ Request Parameters:
 
 | Flag             | Type   | Required | Description                                                                                         |
 | :--------------- | :----- | :------- | :-------------------------------------------------------------------------------------------------- |
-| wallet_id        | NUMBER | True     | The Wallet ID to which to absorb funds (must be of type `POOLING_WALLET`)                           |
+| wallet_id        | NUMBER | True     | The Wallet ID to which to absorb funds (must be of type `POOLING_WALLET` or `PLOTNFT_2`)            |
 | max_spends_in_tx | NUMBER | False    | The maximum number of reward transactions to roll into the absorb transaction [Default: no maximum] |
 | fee              | NUMBER | False    | An optional blockchain fee, in mojos                                                                |
 
@@ -5070,13 +5075,14 @@ Options:
 
 Request Parameters:
 
-| Flag                 | Type   | Required | Description                                                                                    |
-| :------------------- | :----- | :------- | :--------------------------------------------------------------------------------------------- |
-| wallet_id            | NUMBER | True     | The Wallet ID to use to join the pool (must be of type `POOLING_WALLET`)                       |
-| target_puzzlehash    | TEXT   | True     | This is the target of where rewards will be sent to from the singleton. Controlled by the pool |
-| pool_url             | TEXT   | True     | The URL of the pool to join                                                                    |
-| relative_lock_height | NUMBER | True     | The number of blocks required to wait when attempting to leave the pool                        |
-| fee                  | NUMBER | False    | An optional blockchain fee, in mojos                                                           |
+| Flag                 | Type       | Required | Description                                                                                                                                                                   |
+| :------------------- | :--------- | :------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| wallet_id            | NUMBER     | True     | The Wallet ID to use to join the pool (must be of type `POOLING_WALLET` or `PLOTNFT_2`)                                                                                       |
+| target_puzzlehash    | TEXT       | True     | This is the target of where rewards will be sent to from the singleton. Controlled by the pool                                                                                |
+| pool_url             | TEXT       | True     | The URL of the pool to join                                                                                                                                                   |
+| relative_lock_height | NUMBER     | True     | The number of blocks required to wait when attempting to leave the pool                                                                                                       |
+| pool_memoization     | HEX STRING | True\*   | \*Required for a `PLOTNFT_2` wallet (not used for `POOLING_WALLET`). The serialized CLVM `pool_memoization` value returned by the pool at `GET /v2/pool_info` (`80` for none) |
+| fee                  | NUMBER     | False    | An optional blockchain fee, in mojos                                                                                                                                          |
 
 <details>
 <summary>Example</summary>
@@ -5220,10 +5226,13 @@ Options:
 
 Request Parameters:
 
-| Flag      | Type   | Required | Description                                                              |
-| :-------- | :----- | :------- | :----------------------------------------------------------------------- |
-| wallet_id | NUMBER | True     | The Wallet ID to use for self-pooling (must be of type `POOLING_WALLET`) |
-| fee       | NUMBER | False    | An optional blockchain fee, in mojos                                     |
+| Flag               | Type   | Required | Description                                                                                                                                                               |
+| :----------------- | :----- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| wallet_id          | NUMBER | True     | The Wallet ID to use for self-pooling (must be of type `POOLING_WALLET` or `PLOTNFT_2`)                                                                                   |
+| fee                | NUMBER | False    | An optional blockchain fee, in mojos                                                                                                                                      |
+| finish_leaving_fee | NUMBER | False    | For a `PLOTNFT_2` wallet: the fee, in mojos, for the second transaction, which finishes leaving the pool after `relative_lock_height` blocks [Default: the same as `fee`] |
+
+Leaving a pool takes two transactions: the first moves the plot NFT into a waiting state, and the second finishes leaving once `relative_lock_height` blocks have passed.
 
 :::info
 
@@ -5373,9 +5382,11 @@ Options:
 
 Request Parameters:
 
-| Flag      | Type   | Required | Description                                                                     |
-| :-------- | :----- | :------- | :------------------------------------------------------------------------------ |
-| wallet_id | NUMBER | True     | The Wallet ID for which to obtain the status (must be of type `POOLING_WALLET`) |
+| Flag      | Type   | Required | Description                                                                                    |
+| :-------- | :----- | :------- | :--------------------------------------------------------------------------------------------- |
+| wallet_id | NUMBER | True     | The Wallet ID for which to obtain the status (must be of type `POOLING_WALLET` or `PLOTNFT_2`) |
+
+In the response, `state.current.version` (and `state.target.version`) is `1` for an original plot NFT and `2` for a version 2 plot NFT (Pooling Protocol v2).
 
 <details>
 <summary>Example</summary>

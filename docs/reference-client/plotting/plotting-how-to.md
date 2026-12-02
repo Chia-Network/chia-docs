@@ -110,14 +110,14 @@ First, you will need to decide whether to join a pool. For this example, we will
 
 If you choose to join a pool, you will need to add the URL by adding the `-u` flag. For this example, we will join OpenChia, but there are many great pools to choose from. For a list of reputable pools, see [Chialinks.com](https://chialinks.com/pools/). (Chia Network Inc. does not run a pool, and is not affiliated with OpenChia or Chialinks).
 
-Finally, you have the option of adding a blockchain fee with the `-m` flag. We will add a one-mojo fee for this example, which typically is sufficient to complete your transaction within a few minutes.
+Finally, you have the option of adding a blockchain fee with the `-m` flag. We will add a fee of 0.0001 XCH (100,000,000 mojos) for this example. Creating a plot NFT costs about 17,700,000 (see [Estimated Transaction Costs](/chia-blockchain/coin-set-model/costs/#estimated-transaction-costs)), so this fee pays more than 5 mojos per cost, which is typically sufficient to complete your transaction within a few minutes. Starting with version 2.7.6, farmers by default don't include transactions paying less than 4 mojos per cost in the blocks they create, so a fee of one mojo isn't enough (see [Minimum Fee for Block Inclusion](/chia-blockchain/architecture/mempool/fees/#minimum-block-fee)).
 
-In order to run this command, you will need to have one mojo in your wallet for the plot NFT, and one mojo for the blockchain fee.
+In order to run this command, you will need to have one mojo in your wallet for the plot NFT, and 0.0001 XCH for the blockchain fee.
 
 For example:
 
 ```bash
-chia plotnft create -s pool -u https://pool.openchia.io -m 0.000000000001
+chia plotnft create -s pool -u https://pool.openchia.io -m 0.0001
 ```
 
 Response:
@@ -186,7 +186,7 @@ Later, you can change pools, using the plot NFT you are about to create.
 
 :::
 
-Creating a plot NFT requires an on-chain transaction that will cost one mojo. You are also recommended to enter a blockchain fee. Depending on how busy the network is, a one-mojo fee is typically enough to complete your transaction within a few minutes.
+Creating a plot NFT requires an on-chain transaction that will cost one mojo. You are also recommended to enter a blockchain fee. A fee of 0.0001 XCH (100,000,000 mojos) is typically enough to complete your transaction within a few minutes. Starting with version 2.7.6, farmers by default don't include transactions paying less than 4 mojos per cost in the blocks they create, so a fee of one mojo isn't enough (see [Minimum Fee for Block Inclusion](/chia-blockchain/architecture/mempool/fees/#minimum-block-fee)).
 
 <div style={{ textAlign: 'left' }}>
   <img src="/img/how_to_plot/07.png" alt="Create a plot NFT" />

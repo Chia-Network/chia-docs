@@ -19,9 +19,21 @@ To view the current status of the mempool, see the dashboard for [mainnet](https
 
 :::
 
+### Minimum Fee for Block Inclusion {#minimum-block-fee}
+
+Starting with version 2.7.6, full nodes by default only include transactions paying at least 4 mojos per unit of CLVM cost in the blocks they create. This applies whether or not the mempool is busy. A transaction paying less is still accepted into the mempool and relayed to other nodes, but a node using the default setting doesn't add it to a block. It stays in the mempool, where a farmer with a lower minimum can still include it, or you can replace it with a higher fee using [Replace by Fee](/chia-blockchain/architecture/mempool/replace-by-fee/).
+
+The minimum is checked against each transaction's total cost, so the fee it requires depends on the transaction. For example, a [standard transaction](/chia-blockchain/coin-set-model/costs/#estimated-transaction-costs) costs about 10,200,000, so it needs a fee of at least 40,800,000 mojos (0.0000408 XCH) to meet the 4 mojo per cost minimum. A fee of 5 mojos per cost (about 51,000,000 mojos, or 0.000051 XCH, for a standard transaction) meets both this minimum and the one that applies when the mempool is full (see [Scenario 3](#scenario-3-mempool-full)). For the cost of other common transactions, see the [costs](/chia-blockchain/coin-set-model/costs/#estimated-transaction-costs) page.
+
+This is each farmer's local policy for the blocks it creates, not a consensus rule: a block that includes lower-fee transactions is still valid. Farmers set it with `minimum_block_fee_per_cost` in the `full_node` section of `config.yaml`, in mojos per cost. The default is `4` when the setting is missing, and `0` disables it. Restart the full node after changing it. The minimum stops applying on November 3, 2027 (00:00 UTC): once the node's peak block is timestamped at or after that time, it ignores the setting, whatever its value.
+
+Fee estimates follow the same policy. Until November 3, 2027 (00:00 UTC), the full node's fee estimator (for example the [get_fee_estimate](/reference-client/rpc-reference/full-node-rpc/#get_fee_estimate) RPC) never estimates less than 5 mojos per cost, and it returns 5 mojos per cost when it doesn't have enough data to estimate.
+
+The simulator (`chia dev sim`) sets `minimum_block_fee_per_cost` to `0`, so it includes transactions without a fee.
+
 ### Scenario 1: Mempool Not Busy
 
-If the transaction you just submitted -- plus the entire contents of the mempool -- can fit into one block, then your transaction will be added to the next block. This is true even if you don't include a transaction fee.
+If the transaction you just submitted -- plus the entire contents of the mempool -- can fit into one block, then your transaction will be added to the next block, as long as its fee meets the farmer's [minimum fee for block inclusion](#minimum-block-fee). Starting with version 2.7.6, farmers using the default setting don't include transactions paying less than 4 mojos per cost, even in this scenario. Farmers who disable the minimum (or run an older version) will include transactions that pay no fee at all.
 
 :::info
 
@@ -29,7 +41,7 @@ The mempool currently doesn't currently use compression. This calculation could 
 
 :::
 
-The reason for this is straightforward -- the farmer has nothing to gain by excluding certain transactions, so it will include everything. Note that some proprietary software takes the opposite approach: the farmer will _only_ include transactions that pay a fee, regardless of mempool size.
+Apart from the minimum fee, the farmer has nothing to gain by excluding certain transactions, so it will include everything that fits. Note that some proprietary software takes the opposite approach: the farmer will _only_ include transactions that pay a fee, regardless of mempool size.
 
 The mempool for Chia's mainnet is often in this state. This does not mean that no transactions are being submitted. It simply means that the network's speed of around 20 transactions per second is sufficient to keep up with demand.
 
@@ -37,12 +49,12 @@ The mempool for Chia's mainnet is often in this state. This does not mean that n
 
 If the mempool's contents will occupy more than one block, but the mempool is not full, then it is considered _busy_. In this case:
 
-- Transactions that don't include fees will be added to the mempool, but they won't make it into the next block. Instead, they will have to "wait in line" for higher-priority transactions to be cleared. They likely will eventually be included in a block, but this is not guaranteed.
-- Transactions with fees will be added to the mempool and prioritized according to the size of their fee-per-cost. For example, a transaction with a 1-mojo fee will enter the queue ahead of zero-fee transactions. (As stated previously, this is the default behavior. Some custom mempools require a larger fee for inclusion in this scenario.)
+- Transactions with fees will be added to the mempool and prioritized according to the size of their fee-per-cost. Transactions that meet the farmers' [minimum fee for block inclusion](#minimum-block-fee) (4 mojos per cost by default, starting with version 2.7.6) will be included as space allows, highest fee-per-cost first.
+- Transactions paying less than that minimum, including those that don't include a fee, will be added to the mempool, but farmers using the default setting won't include them in a block. They will have to wait for a farmer with a lower minimum, and this is not guaranteed. (As stated previously, this is the default behavior. Some custom mempools require a larger fee for inclusion in this scenario.)
 
 :::info Testnet11 info
 
-Testnet11 is often being "dusted" (thousands of small transactions are being included) in order to simulate a busy network, which can be useful for testing. The dust transactions do not include any fees, so in order for your transaction to be prioritized ahead of the dust, you simply have to include a 1-mojo fee. In this case, your transaction will likely be included in the next transaction block. However, if you don't include a fee, it will likely need to wait ~40-60 minutes before being included.
+Testnet11 is often being "dusted" (thousands of small transactions are being included) in order to simulate a busy network, which can be useful for testing. The dust transactions do not include any fees, so in order for your transaction to be prioritized ahead of the dust, include a fee of at least 5 mojos per cost (about 51,000,000 mojos for a standard transaction). In this case, your transaction will likely be included in the next transaction block. Starting with version 2.7.6, farmers using the default setting don't include transactions paying less than 4 mojos per cost, so a transaction without a fee might not be included at all.
 
 :::
 

@@ -672,7 +672,7 @@ Now, the good news. You can join a pool and collect regular rewards, no matter y
 
 ### What is the plot filter and why didn't my plot pass it?
 
-Farmers compute a plot filter based on the signage point, their plot id, and the sub-slot challenge - which are hashed together to create the plot filter bits. If the plot filter bits start with 9 zeroes, that plot passes the filter for that signage point, and can proceed. This disqualifies around 511/512 of all proofs of space on the network, for each signage point. There are 4608 \* 2 or 9216 signage points per day so the average plot should pass the filter 18 times per 24 hours on average. Once a plot passes the plot filter it then competes for the best proof of space with every other plot that also passed that plot filter for that signage point. For reasons that aren't super simple to intuit, the only thing each plot is competing on is to have the best proof of space and thus the chances of getting a reward depend on total size of plots on the farm - even with the plot filter in place.
+Farmers compute a plot filter based on the signage point, their plot id, and the sub-slot challenge - which are hashed together to create the plot filter bits. If the plot filter bits start with 8 zeroes, that plot passes the filter for that signage point, and can proceed. This disqualifies around 255/256 of all proofs of space on the network, for each signage point. There are 4608 \* 2 or 9216 signage points per day so the average plot should pass the filter 36 times per 24 hours on average. (Before the June 2024 hard fork at block height 5,496,000, plots needed 9 zeroes, a filter of 512. The filter is scheduled to halve again at block heights 10,542,000 (around June 2027), 15,592,000 (around June 2030) and 20,643,000 (around June 2033).) Once a plot passes the plot filter it then competes for the best proof of space with every other plot that also passed that plot filter for that signage point. For reasons that aren't super simple to intuit, the only thing each plot is competing on is to have the best proof of space and thus the chances of getting a reward depend on total size of plots on the farm - even with the plot filter in place.
 
 As long as the plot passes the filter, and do not have any internal file errors, the plot will always be eligible to compete for the best proof of space. Moving the plot to another directory or server will not change its eligibility.
 
@@ -1025,10 +1025,10 @@ To verify that the same address is being reused:
 1. Run `chia wallet get_address -f <fingerprint>`.
    - Replace `<fingerprint>` with the fingerprint you would like to test
    - This command will give you the latest address for that fingerprint
-2. Run `chia wallet send -f <fingerprint> -t <address> -a 0.000000000001 -m 0.000000000001 --override`. Some notes:
+2. Run `chia wallet send -f <fingerprint> -t <address> -a 0.000000000001 -m 0.000051 --override`. Some notes:
    - Replace `<fingerprint>` with fingerprint you used in step 1
    - Replace `<address>` with the address you retrieved from step 1
-   - This command will send 1 mojo to your latest address, and attach a 1 mojo fee. Feel free to adjust these amounts accordingly. (You can also send money from the GUI.)
+   - This command will send 1 mojo to your latest address, and attach a fee of 0.000051 XCH (5 mojos per cost for a [standard transaction](/chia-blockchain/coin-set-model/costs/#estimated-transaction-costs)). Starting with version 2.7.6, farmers by default don't include transactions paying less than 4 mojos per cost in their blocks, so don't use a fee that's much lower (see [Minimum Fee for Block Inclusion](/chia-blockchain/architecture/mempool/fees/#minimum-block-fee)). Feel free to adjust these amounts accordingly. (You can also send money from the GUI.)
    - The `--override` flag is needed because the amounts to send are considered unusual
 3. After the transaction has completed, run `chia wallet get_address -f <fingerprint>`. You should receive the same address as you received in step 1. If you received a different address, `reuse_public_key_for_change` was not set to `true` for the specified fingerprint.
 
@@ -1306,14 +1306,16 @@ You cannot modify or remove any existing URIs, or their corresponding hashes. Th
 
 ### Does an NFT transaction take longer than an XCH (or CAT) transaction?
 
-In Chia, all transactions within a single block are processed simultaneously. As long as your NFT makes it into a block, it will take the same amount of time as any other transaction to process. The only caveat is that NFTs have a higher CLVM cost than XCH transactions. Therefore, if the mempool is full, a higher fee will be required in order for an NFT to be included in a block. However, if the mempool is not full, then this caveat does not apply.
+In Chia, all transactions within a single block are processed simultaneously. As long as your NFT makes it into a block, it will take the same amount of time as any other transaction to process. The only caveat is that NFTs have a higher CLVM cost than XCH transactions. Therefore, an NFT transaction needs a higher fee than an XCH transaction to meet the same fee per cost, both for the farmers' minimum fee for block inclusion and when the mempool is full.
 
 ### How much is the fee for minting/selling an NFT?
 
-If the mempool is not full, then no fee is needed. If the mempool is full, then in order for your transaction to be included into the next block, you'll need to add a fee of at least 5 mojos per cost. The recommended minimum fee in this scenario is:
+Starting with version 2.7.6, farmers by default only include transactions paying at least 4 mojos per cost in the blocks they create, even when the mempool isn't full (see [Minimum Fee for Block Inclusion](/chia-blockchain/architecture/mempool/fees/#minimum-block-fee)). If the mempool is full, you'll need a fee of at least 5 mojos per cost for your transaction to be included in the next block. A fee of 5 mojos per cost meets both. For example:
 
-- Minting an NFT with a DID: 615 million mojos
-- Transferring/selling an NFT: 335 million mojos
+- Minting an NFT with a DID: 582.5 million mojos
+- Transferring/selling an NFT with a DID: 348 million mojos
+
+For the cost of other transactions, see [Estimated Transaction Costs](/chia-blockchain/coin-set-model/costs/#estimated-transaction-costs).
 
 For other scenarios, see [our NFT developer documentation](/guides/nft-intro).
 

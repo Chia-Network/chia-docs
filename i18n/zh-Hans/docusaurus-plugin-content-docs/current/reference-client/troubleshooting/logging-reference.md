@@ -79,14 +79,14 @@ Your options for log levels are `ERROR`, `WARN`, `INFO`, and `DEBUG`.
 ## Log Messages Confirming Node Health:
 
 ```
-09:55:43.847 harvester src.harvester.harvester : INFO     1 plots were eligible for farming 2d8b1c58a0... Found 0 proofs. Time: 0.13772 s. Total 100 plots
-09:55:52.737 harvester src.harvester.harvester : INFO     3 plots were eligible for farming 2d8b1c58a0... Found 0 proofs. Time: 0.43679 s. Total 100 plots
-09:56:01.646 harvester src.harvester.harvester : INFO     2 plots were eligible for farming 2d8b1c58a0... Found 0 proofs. Time: 0.14055 s. Total 100 plots
+2026-11-20T09:55:43.847 2.7.5 harvester chia.harvester.harvester: INFO     challenge_hash: 2d8b1c58a0 ...1 plots were eligible for farming challengeFound 0 V1 proofs and 0 V2 qualities. Time: 0.13772 s. Total 100 plots
+2026-11-20T09:55:52.737 2.7.5 harvester chia.harvester.harvester: INFO     challenge_hash: 2d8b1c58a0 ...3 plots were eligible for farming challengeFound 0 V1 proofs and 0 V2 qualities. Time: 0.43679 s. Total 100 plots
+2026-11-20T09:56:01.646 2.7.5 harvester chia.harvester.harvester: INFO     challenge_hash: 2d8b1c58a0 ...2 plots were eligible for farming challengeFound 0 V1 proofs and 0 V2 qualities. Time: 0.14055 s. Total 100 plots
 ```
 
 `x plots were eligible for farming` – This message from the harvester shows how the node responds to challenges. The `x` value shows how many plots passed the initial filter, [more on filters here](/chia-blockchain/resources/faq#what-is-the-plot-filter-and-why-didnt-my-plot-pass-it).
 
-- The block prefix is shown, and the `Found y proofs.` The `y` value shows how many plots were accepted as proofs, and usually the value is zero. Most of the time if there is a proof you win, but not always as described in the [FAQ page](/chia-blockchain/resources/faq#is-it-possible-to-have-a-proof-but-not-get-a-reward).
+- The challenge hash prefix is shown, and the `Found y V1 proofs and z V2 qualities.` The `y` value shows how many plots were accepted as proofs, and usually the value is zero. Most of the time if there is a proof you win, but not always as described in the [FAQ page](/chia-blockchain/resources/faq#is-it-possible-to-have-a-proof-but-not-get-a-reward). The `z` value counts candidates from plots in the new (v2) proof format, which can only win blocks after the Chia 3.0 hard fork; the farmer still has to turn each one into a full proof.
 - Next is `Time: x.xxx s` which shows how long the node took to respond to the challenge. A recommended response time is less than 5 seconds. If this value is greater than 3 seconds a warning will be displayed in the GUI.
 - Finally `Total x plots` shows the number of plots recognized by the node. If this doesn't look right [check your plots are valid](/chia-blockchain/resources/faq#how-do-i-know-if-my-plots-are-ok).
 
@@ -159,7 +159,7 @@ Another log message you will see is `Updated Wallet peak to height x, weight y` 
 | full_node src.full_node.full_node   | INFO    | Added unfinished_block `hex`, not farmed                                                                                                                                                           |                                                                                                                                                                             |
 | harvester src.plotting.plot_tools   | INFO    | Searching directories [`Dir1`,`Dir2`]                                                                                                                                                              |                                                                                                                                                                             |
 | harvester src.plotting.plot_tools   | INFO    | Loaded a total of `N` plots of size `size` TiB, in `time` seconds                                                                                                                                  |                                                                                                                                                                             |
-| harvester src.harvester.harvester   | INFO    | `X` plots were eligible for farming `hex`... Found `Y` proofs. Time: `Time` s. Total `Z` plots                                                                                                     | This is a vital message and should be seen at regular intervals. Note that `Time` is ideally < 1s. If drive is in sleep mode, may show ~10 seconds, and should be prevented |
+| harvester chia.harvester.harvester  | INFO    | challenge_hash: `hex` ...`X` plots were eligible for farming challengeFound `Y` V1 proofs and `V` V2 qualities. Time: `Time` s. Total `Z` plots                                                    | This is a vital message and should be seen at regular intervals. Note that `Time` is ideally < 1s. If drive is in sleep mode, may show ~10 seconds, and should be prevented |
 | wallet src.wallet.wallet_blockchain | INFO    | 💰 Updated wallet peak to height `HEIGHT`, weight `WEIGHT`,                                                                                                                                        |                                                                                                                                                                             |
 
 ## Log Search Commands
@@ -185,12 +185,12 @@ Usage: `find "\$HOME/.chia/mainnet/log" -type f -exec grep -Hn "[STRING]" {} \;`
 
 Options:
 
-| String          | Minimum Required Log Level | Description                                          |
-| --------------- | -------------------------- | ---------------------------------------------------- |
-| `ing service`   | INFO                       | Outputs all starting and stopping services log lines |
-| `: ERROR`       | ERROR                      | Outputs all error log lines                          |
-| `: WARNING`     | WARNING                    | Outputs all warning log lines                        |
-| `proofs. Time:` | INFO                       | Outputs all proof check log lines                    |
+| String                            | Minimum Required Log Level | Description                                          |
+| --------------------------------- | -------------------------- | ---------------------------------------------------- |
+| `ing service`                     | INFO                       | Outputs all starting and stopping services log lines |
+| `: ERROR`                         | ERROR                      | Outputs all error log lines                          |
+| `: WARNING`                       | WARNING                    | Outputs all warning log lines                        |
+| `plots were eligible for farming` | INFO                       | Outputs all proof check log lines                    |
 
 <details>
 <summary>Example</summary>
@@ -234,12 +234,12 @@ Usage: `Get-ChildItem -Path \$env:USERPROFILE\.chia\mainnet\log\ -recurse |  Sel
 
 Options:
 
-| String          | Minimum Required Log Level | Description                                          |
-| --------------- | -------------------------- | ---------------------------------------------------- |
-| `ing service`   | INFO                       | Outputs all starting and stopping services log lines |
-| `: ERROR`       | ERROR                      | Outputs all error log lines                          |
-| `: WARNING`     | WARNING                    | Outputs all warning log lines                        |
-| `proofs. Time:` | INFO                       | Outputs all proof check log lines                    |
+| String                            | Minimum Required Log Level | Description                                          |
+| --------------------------------- | -------------------------- | ---------------------------------------------------- |
+| `ing service`                     | INFO                       | Outputs all starting and stopping services log lines |
+| `: ERROR`                         | ERROR                      | Outputs all error log lines                          |
+| `: WARNING`                       | WARNING                    | Outputs all warning log lines                        |
+| `plots were eligible for farming` | INFO                       | Outputs all proof check log lines                    |
 
 <details>
 <summary>Example</summary>

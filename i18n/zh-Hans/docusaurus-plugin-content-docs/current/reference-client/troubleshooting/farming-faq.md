@@ -22,7 +22,7 @@ The location of the `.chia` folder varies, On windows you'll want to look in `C:
 Inside what you are looking for are these lines:
 
 ```
-_07:02:41.663 harvester src.harvester.harvester : INFO 1 plots were eligible for farming f53c496e80... Found 0 proofs. Time: 0.00500 s. Total 8 plots_
+_2026-11-20T07:02:41.663 2.7.5 harvester chia.harvester.harvester: INFO challenge_hash: f53c496e80 ...1 plots were eligible for farming challengeFound 0 V1 proofs and 0 V2 qualities. Time: 0.00500 s. Total 8 plots_
 ```
 
 这表示 Chia 正在工作。 初筛系统有2个部分。 Chia 发现1个地块通过了第一部分，现在它会查看内部是否有一个预先计算的“证明”，可以在最快的时间内进行交易（2-3秒）。 如果它在您的地块中保留了一个证明，那么您就赢了。 许多时候它会显示 0 个证明。 但是它意味着已经在正常工作了。 这是运气和时间的因素。 在该行的末尾，它将指示软件包含了多少地块。
@@ -57,7 +57,7 @@ _09:32:08.202 harvester harvester_server : INFO \<- new_signage_point_harvester 
 
 ---
 
-_09:32:08.211 harvester src.harvester.harvester : INFO 0 plots were eligible for farming fec1fff66e... Found 0 proofs. Time: 0.00200 s. Total 8 plots._
+_2026-11-20T09:32:08.211 2.7.5 harvester chia.harvester.harvester: INFO challenge_hash: fec1fff66e ...0 plots were eligible for farming challengeFound 0 V1 proofs and 0 V2 qualities. Time: 0.00200 s. Total 8 plots._
 
 ---
 

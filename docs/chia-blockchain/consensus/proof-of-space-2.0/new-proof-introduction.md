@@ -9,7 +9,7 @@ import TabItem from '@theme/TabItem';
 
 :::note
 
-This information was updated on March 3, 2026.
+This information was updated on December 2, 2026.
 
 :::
 
@@ -30,7 +30,8 @@ While the development of this technology is ongoing, we have put together severa
 The best place to start learning about the new Proof of Space is our [latest blog post](https://www.chia.net/blog/changes-coming-to-3-0/) on the topic. To dive more into the specifications and provide your feedback, please refer to the appropriate CHIPs:
 
 - The new Proof of Space [CHIP-48](https://github.com/Chia-Network/chips/pull/160)
-- The timelines for the new Proof of Space [CHIP-49](https://github.com/Chia-Network/chips/pull/161)
+- The 3.0 fork info [CHIP-49](https://github.com/Chia-Network/chips/pull/161): activation, the phase-out of old plots, plot strength, filters, plot groups and collections, and the other hard-fork changes
+- Pooling Protocol v2 [CHIP-59](https://github.com/Chia-Network/chips/pull/203) (draft): a new plot NFT standard and an updated pool protocol, proposed alongside the hard fork
 
 :::note
 All the latest information regarding the new Proof of Space and its associated timelines can be found in those CHIPs. If you have questions that you do not feel are appropriate for the CHIPs they can be asked in our [Discord server's](https://discord.gg/chia) "Plot format discussion" thread.
@@ -47,7 +48,7 @@ We have consolidated the high level information from the CHIPs into the below do
 
 ## Blog Archive
 
-These blog poss are listed in reverse chronological order. The newest posts will contain the most up-to-date information.
+These blog posts are listed in reverse chronological order. The newest posts will contain the most up-to-date information.
 
 - [Changes Coming to 3.0](https://www.chia.net/blog/changes-coming-to-3-0/) -- 2026-02-27
 - [Understanding the Next Generation of Proof of Space](https://www.chia.net/blog/understanding-the-next-generation-proof-of-space/) -- 2025-05-19
