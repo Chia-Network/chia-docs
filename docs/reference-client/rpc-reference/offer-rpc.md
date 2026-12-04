@@ -224,7 +224,7 @@ Request Parameters:
 | offer           | OBJECT  | True     | A dictionary `[str, int]` of the Offer to create (see the examples below for specifics)                                                                                                                                                                                                                  |
 | fee             | NUMBER  | False    | An optional fee (in mojos) to include with the Offer [Default: `0`]                                                                                                                                                                                                                                      |
 | validate_only   | BOOLEAN | False    | Set to `true` to verify the validity of a potential Offer, rather than actually creating an Offer [Default: `false`]                                                                                                                                                                                     |
-| driver_dict     | OBJECT  | False    | A dictionary `[str, Any]` containing metadata of the asset being requested, for example an NFT's on-chain metadata                                                                                                                                                                                       |
+| driver_dict     | OBJECT  | False    | A dictionary `[str, Any]` describing each non-XCH asset being requested, for example an NFT's layers (see [driver_dict](#driver_dict) below)                                                                                                                                                             |
 | min_coin_amount | NUMBER  | False    | The minimum coin size to be included in the Offer [Default: `0`]                                                                                                                                                                                                                                         |
 | max_coin_amount | NUMBER  | False    | The maximum coin size to be included in the Offer [Default: `0`]                                                                                                                                                                                                                                         |
 | solver          |         | False    | Default: None                                                                                                                                                                                                                                                                                            |
@@ -397,7 +397,7 @@ It does not contain any sensitive information. A "thief" only has two options: a
 
 </details>
 
-<details>
+<details id="example-2-buy-an-nft">
 <summary>Example 2: buy an NFT</summary>
 
 This example will create an Offer to buy an NFT. By definition, the NFT cannot be in your wallet,
@@ -716,6 +716,79 @@ Response:
     }
 }
 ```
+
+</details>
+
+#### `driver_dict` {#driver_dict}
+
+The `driver_dict` tells the wallet how to recognize each non-XCH asset in the `offer` parameter, so it can build and validate the puzzles for that asset.
+Each key is the asset ID used in `offer` (without the `0x` prefix), and each value is a puzzle info object that describes the asset.
+Every puzzle info object has a `type` field. Other fields depend on the type, and some types nest another puzzle info object under `also`.
+XCH needs no entry.
+
+If `driver_dict` is omitted, the wallet assumes every requested asset (a positive amount) whose key is an asset ID is a CAT, and builds a `CAT` entry for it from that ID.
+You must provide `driver_dict` to request any other asset, such as an NFT.
+Assets that you offer (a negative amount) are already in your wallet, so they don't need an entry.
+
+The following types are available:
+
+- `CAT`: a Chia Asset Token
+- `singleton`: a singleton, such as an NFT
+- `metadata`: the metadata layer of an NFT (nested under `also`)
+- `ownership`: the ownership layer of an NFT (nested under `also`)
+- `royalty transfer program`: the royalty rules of an NFT (nested under the ownership layer)
+- `credential restricted`: a credential restricted CAT
+- `revocation layer`: a revocable CAT
+
+<details>
+<summary>driver_dict for a CAT</summary>
+
+The key is the CAT's asset ID (its TAIL hash), and `tail` is the same value with a `0x` prefix:
+
+````mdx-code-block
+```json
+"driver_dict": {
+  "91aa49303fd325cf8029cc0ee5e19ac78ec33d641d63b50d0ba859309a73004d": {
+    "type": "CAT",
+    "tail": "0x91aa49303fd325cf8029cc0ee5e19ac78ec33d641d63b50d0ba859309a73004d"
+  }
+}
+```
+````
+
+</details>
+
+<details>
+<summary>driver_dict for an NFT</summary>
+
+The key is the NFT's `launcher_id` (without `0x`). The nested `also` objects describe the metadata, ownership and royalty layers. The `metadata` value is abbreviated here: the `<data URI>` and `…` placeholders are not valid input, so copy the real value from your NFT. [Example 2](#example-2-buy-an-nft) above shows a full request.
+
+````mdx-code-block
+```json
+"driver_dict": {
+  "b4158076fee6af25c9403b3b9d97a7c967a61c6b37c4614a1a16587345b2cb16": {
+    "type": "singleton",
+    "launcher_id": "0xb4158076fee6af25c9403b3b9d97a7c967a61c6b37c4614a1a16587345b2cb16",
+    "launcher_ph": "0xeff07522495060c066f66f32acc2a77e3a3e737aca8baea4d1a64ea4cdc13da9",
+    "also": {
+      "type": "metadata",
+      "metadata": "((117 \"<data URI>\") (104 . 0x7a6eedd652d0e6d315e691e87f5098e858bfe646122d1a8759a40fcf3efb024b) …)",
+      "updater_hash": "0xfe8a4b4e27a2e29a4d3fc7ce9d527adbcaccbab6ada3903ccf3ba9a769d2d78b",
+      "also": {
+        "type": "ownership",
+        "owner": "()",
+        "transfer_program": {
+          "type": "royalty transfer program",
+          "launcher_id": "0xb4158076fee6af25c9403b3b9d97a7c967a61c6b37c4614a1a16587345b2cb16",
+          "royalty_address": "0x53c8e63bb7e61215db3c109a168a8c7ce7d1828c438b542abe9368c83ad3f0ff",
+          "royalty_percentage": "300"
+        }
+      }
+    }
+  }
+}
+```
+````
 
 </details>
 
