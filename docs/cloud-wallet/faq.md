@@ -178,7 +178,7 @@ Recovery alerts (recovery initiated, completed, aborted or rolled back, and reco
 
 For a large spend alert, you set one or more limits (up to 20). Each limit is an amount above zero in XCH, USD or a token. The alert stays off until you save at least one valid limit. It is always sent immediately and is never batched into a digest.
 
-A vault with no saved notification settings has these alerts off, except for tokens revoked. The vault setup wizard turns on every activity alert on its **Notification Preferences** step, with immediate delivery, except for large spend, which starts off. You can change each one later in your vault's notification settings. Transfers received, outgoing spends, clawbacks finalized, NFT royalties received, farming rewards received, and offers accepted, canceled or expired can be sent as they happen, or batched into a daily, weekly or monthly digest email. Recovery alerts, received clawbacks, large spend alerts and tokens revoked alerts are always sent as they happen.
+Recovery alerts reach every vault, including one with no saved notification settings or with its **Watchtower Notifications** switch turned off. The other alerts depend on the vault's settings. While the switch is on, an alert you have never saved a choice for is off, except for tokens revoked, which is on. Turning the switch off stops every alert except recovery alerts. The vault setup wizard turns on every activity alert on its **Notification Preferences** step, with immediate delivery, except for large spend, which starts off. You can change each one later under **Watchtower Notifications** in your vault's settings. Transfers received, outgoing spends, clawbacks finalized, NFT royalties received, farming rewards received, and offers accepted, canceled or expired can be sent as they happen, or batched into a daily, weekly or monthly digest email. Recovery alerts, received clawbacks, large spend alerts and tokens revoked alerts are always sent as they happen, never in a digest.
 
 A digest email lists the activity for each vault in the period. The vault's name appears in the email body, and in the subject when the digest covers a single vault, so you can tell which vault an alert is about if you have more than one.
 
@@ -190,7 +190,7 @@ We plan to deploy watchtowers to notify users of transactions that were affected
 
 Yes. If the issuer of a revocable token revokes tokens held in your vault, the watchtower emails you right away. The email names the vault, the asset and amount, the issuer's address, the time, and the reason the issuer gave, if any. Contact the issuer for more information about the revocation.
 
-This alert is on by default. You can turn it off with the `Tokens Revoked` switch in the vault's watchtower notification settings. It is always sent immediately and is never batched into a digest. See [Tokens](/cloud-wallet/tokens) for how revocable tokens work.
+This alert is on by default while the vault's **Watchtower Notifications** switch is on. You can turn it off with the `Tokens Revoked` switch in the vault's watchtower notification settings. It is always sent immediately and is never batched into a digest. See [Tokens](/cloud-wallet/tokens) for how revocable tokens work.
 
 ### Can I develop my own watchtower?
 
