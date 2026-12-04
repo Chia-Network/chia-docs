@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#122957">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.13.24/dist/katex.min.css" integrity="sha384-odtC+0UGzzFL/6PNoE8rX/SPcQDXBJ+uRepguP4QkPCm2LBxH3FA3y+fKSiJ+AmM" crossorigin="anonymous">
 <script src="/js/matomo.js" async defer="defer"></script><link rel="stylesheet" href="/assets/css/styles.5d97e9fb.css">
-<script src="/assets/js/runtime~main.0bbec8f6.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.3bd05218.js" defer="defer"></script>
 <script src="/assets/js/main.d402ddf5.js" defer="defer"></script>
 </head>
 <body>
@@ -39,22 +39,22 @@
 <div style="text-align:left;margin-bottom:1rem"><img src="/img/cloud-wallet/getting-started-05_add_vault_light.png" alt="Add your first vault" width="100%" class="theme-image-light"><img src="/img/cloud-wallet/getting-started-05_add_vault_dark.png" alt="Add your first vault" width="100%" class="theme-image-dark"></div>
 <ol start="2">
 <li class="">
-<p>On <strong>Setup Keys</strong>, name the vault.</p>
+<p>On <strong>Setup Keys</strong>, name the vault. This one step holds the spend key, the recovery key and the <strong>Recovery Clawback</strong> as separate cards, so you set all of them before you click <strong>Next</strong>.</p>
 </li>
 <li class="">
-<p>Choose a spend key. <strong>App (Hardware Key)</strong> is the usual choice. On the same device, use <strong>Link via Chia Signer App</strong>. On another device, scan the QR code. Create the key in the Signer app first. See <a class="" href="/chia-signer/getting-started/">Chia Signer</a>.</p>
+<p>In the spend key card, choose a spend key. <strong>App (Hardware Key)</strong> is the usual choice. On the same device, use <strong>Link via Chia Signer App</strong>. On another device, scan the QR code. Create the key in the Signer app first. See <a class="" href="/chia-signer/getting-started/">Chia Signer</a>.</p>
 </li>
 </ol>
 <div style="text-align:left;margin-bottom:1rem"><img src="/img/cloud-wallet/getting-started-06_create_vault_light.png" alt="Name the vault and link a Chia Signer spend key" width="100%" class="theme-image-light"><img src="/img/cloud-wallet/getting-started-06_create_vault_dark.png" alt="Name the vault and link a Chia Signer spend key" width="100%" class="theme-image-dark"></div>
 <p>Use <strong>Passkey</strong> only if you do not have an iPhone or Android phone. Choose an existing passkey on this device or <strong>Add a New Passkey</strong>. If you pick your login passkey, losing it affects both signing in and signing transactions.</p>
 <div style="text-align:left;margin-bottom:1rem"><img src="/img/cloud-wallet/getting-started-06_passkey_spend_light.png" alt="Passkey selected as the vault spend key" width="100%" class="theme-image-light"><img src="/img/cloud-wallet/getting-started-06_passkey_spend_dark.png" alt="Passkey selected as the vault spend key" width="100%" class="theme-image-dark"></div>
 <ol start="4">
-<li class="">Choose a recovery key. <strong>App (Software key)</strong> keeps it in the Chia Signer app; its QR code appears once the spend key is linked. With <strong>Recovery Phrase</strong>, write down the 24 words, in order, and store them somewhere safe. Chia does not keep a copy, and the words are only shown once. You need them to recover the vault. See <a class="" href="/cloud-wallet/recovery/">Recovery</a>.</li>
+<li class="">In the <strong>Recovery Key</strong> card, choose the key used to recover the vault if you lose your spend key. The tab starts as <strong>App (Software key)</strong> when you chose a Chia Signer spend key and that option is available, and as <strong>Recovery Phrase</strong> otherwise. Once you pick a tab or link a recovery key yourself, changing the spend key no longer changes it. <strong>App (Software key)</strong> keeps it in the Chia Signer app; its QR code appears once the spend key is linked. With <strong>Recovery Phrase</strong>, write down the 24 words, in order, and store them somewhere safe. Chia does not keep a copy, and the words are only shown once. You need them to recover the vault. See <a class="" href="/cloud-wallet/recovery/">Recovery</a>.</li>
 </ol>
 <div style="text-align:left;margin-bottom:1rem"><img src="/img/cloud-wallet/getting-started-08_recovery_phrase_light.png" alt="24-word recovery phrase and the recovery clawback" width="100%" class="theme-image-light"><img src="/img/cloud-wallet/getting-started-08_recovery_phrase_dark.png" alt="24-word recovery phrase and the recovery clawback" width="100%" class="theme-image-dark"></div>
 <ol start="5">
 <li class="">
-<p>Set the <strong>Recovery Clawback</strong>: how long you have to cancel a recovery if your recovery key is stolen. The default, 12 hours, is fine for most people. Details are in <a class="" href="/cloud-wallet/recovery/">Recovery</a>. Click <strong>Next</strong>.</p>
+<p>In the <strong>Recovery Clawback</strong> card below it, set how long you have to cancel a recovery if your recovery key is stolen. The default, 12 hours, is fine for most people. Details are in <a class="" href="/cloud-wallet/recovery/">Recovery</a>. Click <strong>Next</strong> below the cards. If a key is not linked yet, a message tells you which one to finish first.</p>
 </li>
 <li class="">
 <p>If you chose a recovery phrase, enter the highlighted words to confirm it, check the box, and click <strong>Next</strong>.</p>
