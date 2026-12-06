@@ -9,8 +9,7 @@ import TabItem from '@theme/TabItem';
 
 This document provides a comprehensive reference to Chia's Harvester RPC API.
 
-<details>
-<summary>Note about Windows command escaping</summary>
+<details><summary>Note about Windows command escaping</summary>
 
 This document will use Linux/MacOS RPC syntax. When running rpc commands on Windows, you'll need to escape all quotes with backslashes.
 
@@ -55,8 +54,7 @@ Note that the new directory must already exist on the system
 
 :::
 
-<details>
-<summary>Example</summary>
+<details><summary>Example</summary>
 
 First, add the directory to the local file system:
 
@@ -107,8 +105,7 @@ As long as this command includes the required `filename` flag, it will always ou
 
 :::
 
-<details>
-<summary>Example</summary>
+<details><summary>Example</summary>
 
 ```json
 chia rpc harvester delete_plot '{"filename": "/plots/plot-k25-2022-07-11-19-22-a2ece0fd13e017f7b88911be5f91aa1e1866c89964c863f743f5c92e07118805.plot"}'
@@ -151,24 +148,23 @@ The plots will be grouped into three categories:
 
 Each entry in `plots` has these fields:
 
-| Field                     | Description                                                                                                          |
-| :------------------------ | :------------------------------------------------------------------------------------------------------------------- |
-| filename                  | The plot file's path                                                                                                 |
-| size                      | The k size for an original-format plot; for a plot in the new (v2) proof format, its strength plus 128 (top bit set) |
-| plot_id                   | The plot's ID                                                                                                        |
-| pool_public_key           | The pool public key, for plots created for solo farming (`null` otherwise)                                           |
+| Field                                                                                    | Description                                                                                                                                                |
+| :--------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| filename                                                                                 | The plot file's path                                                                                                                                       |
+| size                                                                                     | The k size for an original-format plot; for a plot in the new (v2) proof format, its strength plus 128 (top bit set) |
+| plot_id                                                             | The plot's ID                                                                                                                                              |
+| pool_public_key                                | The pool public key, for plots created for solo farming (`null` otherwise)                                                              |
 | pool_contract_puzzle_hash | The pool contract address (puzzle hash) of the plot NFT, for plots created for pooling (`null` otherwise)            |
-| plot_public_key           | The plot public key                                                                                                  |
-| file_size                 | The file size in bytes                                                                                               |
-| time_modified             | The file's last modified time (Unix timestamp)                                                                       |
-| compression_level         | The plot's compression level (`0` for an uncompressed plot)                                                          |
-| plot_index                | For a v2 plot, its index in its plot group; `0` for an original-format plot                                          |
-| meta_group                | For a v2 plot, its meta group; `0` for an original-format plot                                                       |
+| plot_public_key                                | The plot public key                                                                                                                                        |
+| file_size                                                           | The file size in bytes                                                                                                                                     |
+| time_modified                                                       | The file's last modified time (Unix timestamp)                                                                                          |
+| compression_level                                                   | The plot's compression level (`0` for an uncompressed plot)                                                                             |
+| plot_index                                                          | For a v2 plot, its index in its plot group; `0` for an original-format plot                                                                                |
+| meta_group                                                          | For a v2 plot, its meta group; `0` for an original-format plot                                                                                             |
 
 :::
 
-<details>
-<summary>Example</summary>
+<details><summary>Example</summary>
 
 ```json
 chia rpc harvester get_plots
@@ -233,8 +229,7 @@ Options:
 
 Request Parameters: None
 
-<details>
-<summary>Example</summary>
+<details><summary>Example</summary>
 
 ```json
 chia rpc harvester get_plot_directories
@@ -271,8 +266,7 @@ Options:
 
 Request Parameters: None
 
-<details>
-<summary>Example</summary>
+<details><summary>Example</summary>
 
 ```json
 {
@@ -325,8 +319,7 @@ If successful, this command will output `"success": true`
 
 :::
 
-<details>
-<summary>Example</summary>
+<details><summary>Example</summary>
 
 ```json
 chia rpc harvester refresh_plots
@@ -369,8 +362,7 @@ As long as this command includes the required `dirname` flag, it will always out
 
 :::
 
-<details>
-<summary>Example</summary>
+<details><summary>Example</summary>
 
 ```json
 chia rpc harvester remove_plot_directory '{"dirname": "/plots_new"}'

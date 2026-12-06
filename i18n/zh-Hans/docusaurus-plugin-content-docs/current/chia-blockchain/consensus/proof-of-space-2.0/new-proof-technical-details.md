@@ -30,12 +30,12 @@ Proof 16 = x121, x122, ..., x128
 
 Together with the plot's parameters, a proof is made up of:
 
-| Field            | Size                   |
-| :--------------- | :--------------------- |
-| x-values         | 128 values of 28 bits  |
-| Strength         | 8 bits                 |
-| Plot index       | 16 bits                |
-| Collection index | 8 bits                 |
+| Field            | Size                                      |
+| :--------------- | :---------------------------------------- |
+| x-values         | 128 values of 28 bits                     |
+| Strength         | 8 bits                                    |
+| Plot index       | 16 bits                                   |
+| Collection index | 8 bits                                    |
 | Total            | 3,616 bits (452 bytes) |
 
 For the full specification, see the ProofValidator in the reference implementation, [pos2-chip](https://github.com/Chia-Network/pos2-chip).
