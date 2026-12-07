@@ -645,6 +645,7 @@ Response (paths merged from `FullNodeRpcApi`, `RpcServer`, and `SimulatorFullNod
     "/get_coin_records_by_puzzle_hash",
     "/get_coin_records_by_puzzle_hashes",
     "/get_connections",
+    "/get_constants",
     "/get_farming_ph",
     "/get_fee_estimate",
     "/get_log_level",
