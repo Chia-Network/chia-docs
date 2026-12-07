@@ -18,13 +18,13 @@ Usage: `chia solver get_state [OPTIONS]`
 
 Options:
 
-| Short Command | Long Command        | Type    | Required | Description                                               |
-| :------------ | :------------------ | :------ | :------- | :-------------------------------------------------------- |
-| `-sp`         | `--solver-rpc-port` | INTEGER | False    | Solver RPC port (see `solver.rpc_port` in `config.yaml`). |
-| `-h`          | `--help`            | None    | False    | Show a help message and exit.                             |
+| Short Command | Long Command        | Type    | Required | Description                                                                                                                |
+| :------------ | :------------------ | :------ | :------- | :------------------------------------------------------------------------------------------------------------------------- |
+| `-sp`         | `--solver-rpc-port` | INTEGER | False    | Set the port where the Solver is hosting the RPC interface. See `rpc_port` under `solver` in `config.yaml` (default 8667). |
+| `-h`          | `--help`            | None    | False    | Show a help message and exit.                                                                                              |
 
 <details>
-<summary>Example (CLI)</summary>
+<summary>Example</summary>
 
 ````mdx-code-block
 ```bash
@@ -35,48 +35,22 @@ chia solver get_state -sp 8667
 
 Response:
 
-[`get_state`](https://github.com/Chia-Network/chia-blockchain/blob/main/chia/cmds/solver_funcs.py) prints `json.dumps(..., indent=2)` from the RPC client. Payload matches [`SolverRpcApi.get_state`](https://github.com/Chia-Network/chia-blockchain/blob/main/chia/solver/solver_rpc_api.py):
-
-````mdx-code-block
-```text
-{
-  "started": true
-}
-```
-````
-
-On failure the same function prints `Failed to get solver state: …` with the exception message (for example TLS connection errors).
-
-</details>
-
-<details>
-<summary>Example (`chia rpc`)</summary>
-
-See also Windows quoting notes on [RPC overview](/reference-client/rpc-reference/rpc).
-
-````mdx-code-block
-```bash
-chia rpc solver get_state '{}'
-```
-````
-
-Response:
-
-HTTP JSON body matches the solver RPC handler (same keys as above):
+[`get_state`](https://github.com/Chia-Network/chia-blockchain/blob/main/chia/cmds/solver_funcs.py) prints the RPC client's response with `json.dumps(response, indent=2)`. The keys come from [`SolverRpcApi.get_state`](https://github.com/Chia-Network/chia-blockchain/blob/main/chia/solver/solver_rpc_api.py) plus the `success` flag the RPC server adds to every response:
 
 ````mdx-code-block
 ```json
 {
-  "started": true
+  "started": true,
+  "success": true
 }
 ```
 ````
 
-(Service JSON matches [`SolverRpcApi.get_state`](https://github.com/Chia-Network/chia-blockchain/blob/main/chia/solver/solver_rpc_api.py); the `chia rpc` CLI may add transport metadata depending on version.)
-
-When TLS services are down, the client prints a connection error instead of JSON.
+On failure (for example when the Solver is not running or the TLS connection fails) the command prints `Failed to get solver state: <error>` with the exception message instead of JSON.
 
 </details>
+
+The same data is available over raw RPC with `chia rpc solver get_state '{}'`; see [`get_state`](/reference-client/rpc-reference/solver-rpc#get_state) on the Solver RPC page and the Windows quoting notes on the [RPC overview](/reference-client/rpc-reference/rpc).
 
 ## Farmer integration
 
