@@ -112,6 +112,23 @@ The current resolution is to restart the chia processes with something like `chi
 `Warning: too much work for VDF aux threads` - This generally means that the frequency is set too high, it is recommended to use the auto-frequency flag for the software to self adjust and resolve this error `--auto-freq 60` updates the frequency every 60 seconds.  
 `Bad data size after stop: -1` - This is a known logging error related to how the chia client and ASIC disconnect after a stop. There is no concern with having this error in your logs.
 
+## Timelord Inactivity Reset
+
+The timelord resets all of its VDF chains when it has not finished a signage point, infusion point, or end of sub-slot for a set number of seconds. Signage points normally arrive about every 9 seconds, but finishing a sub-slot can take around 10 minutes when the sub-slot iterations (SSI) are high or blocks are sparse. On those networks the default timeout can reset the chains before a slow end of sub-slot finishes.
+
+The `max_allowed_inactivity_time` setting in the `timelord:` section of `config.yaml` controls this timeout. Its value is in seconds, and the default is `60`.
+
+```yaml
+timelord:
+  max_allowed_inactivity_time: 60
+```
+
+- Raise the value if your timelord keeps resetting its chains while waiting for a slow end of sub-slot.
+- Set it to `0` to disable the inactivity reset. VDF client failure handling is not affected.
+- After each inactivity reset, the timelord doubles the timeout, up to a maximum of `1800` seconds. When a new peak arrives, it goes back to the configured value.
+
+Restart the timelord after changing `config.yaml`. This setting was added in chia-blockchain 2.7.5.
+
 ---
 
 ## Timelord support
