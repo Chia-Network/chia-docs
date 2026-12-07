@@ -534,21 +534,40 @@ Exports current mempool data to a file. This can be used for analysis or to shar
 chia dev mempool export -f mempool_export.json
 ```
 
-### benchmark
+### create_block
 
-Command: `chia dev mempool benchmark [OPTIONS]`
+<!-- Legacy anchors preserved for external links -->
 
-Benchmarks mempool performance and provides metrics for optimization analysis.
+<span id="benchmark"></span>
+
+Command: `chia dev mempool create_block [OPTIONS]`
+
+Creates a block bundle from the current mempool, as if your node had farmed it. It asks the full node to build a block generator from the mempool items and prints how long that took and how large the generator is. Nothing is submitted to the network.
 
 **Flags**
 
-`-n, --num-iterations INTEGER`: Number of benchmark iterations to run. [default: 100]
+`-p, --rpc-port INTEGER`: Set the port where the Full Node is hosting the RPC interface. See the `rpc_port` under `full_node` in `config.yaml`. Defaults to the port in your config.
 
-**Example**
+<details>
+<summary>Example</summary>
 
+````mdx-code-block
 ```bash
-chia dev mempool benchmark -n 1000
+chia dev mempool create_block
 ```
+````
+
+Response:
+
+[`create_block_async`](https://github.com/Chia-Network/chia-blockchain/blob/main/chia/cmds/dev/mempool_funcs.py) prints one line with the time taken and the generator size:
+
+````mdx-code-block
+```text
+Successfully created block generator in 0.0123 seconds of 4567 bytes
+```
+````
+
+</details>
 
 **Note**: These commands are primarily intended for developers and advanced users. Use with caution in production environments.
 

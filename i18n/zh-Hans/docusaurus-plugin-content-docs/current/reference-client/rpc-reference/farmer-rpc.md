@@ -367,6 +367,12 @@ Request Parameters:
 | :---------- | :--------- | :------- | :---------------------------------------------------------------------------------------- |
 | launcher_id | HEX STRING | True     | The launcher_id from your pool, obtainable from the [get_pool_state](#get_pool_state) RPC |
 
+:::note
+
+For a version 2 plot NFT (Pooling Protocol v2, [CHIP-59](https://github.com/Chia-Network/chips/pull/203), draft), the link points to the pool's `/v2/login` endpoint instead of `/login`, and it is signed with the plot NFT's v2 authentication key. The query string is otherwise the same.
+
+:::
+
 <details>
 <summary>Example</summary>
 

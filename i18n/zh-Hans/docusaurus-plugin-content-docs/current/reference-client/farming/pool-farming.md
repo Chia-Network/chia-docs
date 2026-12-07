@@ -75,7 +75,7 @@ Click the `Pooling` icon on the left side of your wallet, and click `JOIN A POOL
 
 Select `Connect to pool`. You will need to enter a valid pool URL. For a list of Chia pools, see [chialinks.com](https://chialinks.com/pools).
 
-Creating a plot NFT requires an on-chain transaction that will cost one mojo. You are also recommended to enter a blockchain fee. Depending on how busy the network is, a one-mojo fee is typically enough to complete your transaction within a few minutes. You are also recommended to enter a blockchain fee. Depending on how busy the network is, a one-mojo fee is typically enough to complete your transaction within a few minutes.
+Creating a plot NFT requires an on-chain transaction that will cost one mojo. You are also recommended to enter a blockchain fee. A fee of 0.0001 XCH (100,000,000 mojos) is typically enough to complete your transaction within a few minutes. Starting with version 2.7.6, farmers by default don't include transactions paying less than 4 mojos per cost in the blocks they create, so a fee of one mojo isn't enough (see [Minimum Fee for Block Inclusion](/chia-blockchain/architecture/mempool/fees/#minimum-block-fee)).
 
 <div style={{ textAlign: 'left' }}>
   <img src="/img/pooling/03.png" alt="Create a plot NFT" />
@@ -151,8 +151,9 @@ You can take your 24-word seed phrase and enter it into a different computer, an
 
 ### 区块链手续费
 
-Blockchain fees are paid to the creator of the block (farmers), to incentivize them to include your transaction. If the blockchain is busy, you might have to pay small a small fee to get your transaction included. (Creating a plot NFT and changing pools both require an on-chain transaction.) If the blockchain is busy, you might have to
-pay small a small fee to get your transaction included. (Creating a plot NFT and changing pools both require an on-chain transaction.)
+Blockchain fees are paid to the creator of the block (farmers), to incentivize them to include your transaction. (Creating a plot NFT and changing pools both require an on-chain transaction.) Starting with version 2.7.6, full nodes by default only include transactions paying at least 4 mojos per unit of CLVM cost in the blocks they create. A transaction paying less stays in the mempool but isn't added to a block by a farmer using the default setting. If the blockchain is busy, you might have to pay more to get your transaction included.
+
+As a farmer, you set this minimum for the blocks you create with `minimum_block_fee_per_cost` in the `full_node` section of `config.yaml` (`4` by default, `0` disables it). The minimum stops applying on November 3, 2027 (00:00 UTC). For details, see [Minimum Fee for Block Inclusion](/chia-blockchain/architecture/mempool/fees/#minimum-block-fee).
 
 ### 无效状态
 
@@ -162,7 +163,7 @@ pay small a small fee to get your transaction included. (Creating a plot NFT and
 
 区块奖励分为两部分，耕种池部分（总奖励的7/8）和农民部分（总奖励的1/8）。
 
-- 耕种池部分将支付给耕种池，耕种池将根据其支付计划支付给您。 在GUI的“联合耕种”选项卡中可以进行配置：点击联合耕种农田界面右上角的三个点，然后点击“编辑支付地址”。 This is also configurable in `config.yaml` in the pool_list section under payout_instructions.
+- 耕种池部分将支付给耕种池，耕种池将根据其支付计划支付给您。 在GUI的“联合耕种”选项卡中可以进行配置：点击联合耕种农田界面右上角的三个点，然后点击“编辑支付地址”。 You can also change it with `chia plotnft change_payout_instructions -l <launcher id> -a <address>`. Since version 2.7.4, these pool settings are stored in `~/.chia/mainnet/pooling/pooling_share_state.yaml` (`payout_instructions`) rather than in the pool_list section of `config.yaml`, so use the GUI or the CLI rather than editing the file.
 - The farmer portion will go to your farmer target address. This is configurable in the Farm tab of the GUI, or in `config.yaml` under farmer.xch_target_address.
 
 ### 独自耕种

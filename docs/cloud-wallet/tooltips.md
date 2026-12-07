@@ -1,6 +1,7 @@
 ---
 title: Tooltips
 slug: /cloud-wallet/tooltips
+sidebar_label: Glossary
 ---
 
 import Tabs from '@theme/Tabs';
@@ -62,7 +63,7 @@ A smartphone app for **iOS** and **Android** (Android is in **beta**). The app s
 
 ## Clawback
 
-You can optionally add a time span to an XCH send during which you can claw it back. During this time, the recipient can see the incoming transaction, but cannot access the funds. Clawback is primarily useful to prevent sending funds to the wrong address. Step-by-step instructions are in the [Send Clawback](/cloud-wallet/send-clawback) guide.
+You can optionally add a time span to an XCH, token (CAT), or NFT send during which you can claw it back. During this time, the recipient can see the incoming transaction, but cannot access the funds. Clawback is primarily useful to prevent sending funds to the wrong address. Step-by-step instructions are in the [Send Clawback](/cloud-wallet/send-clawback) guide.
 
 For example, Alice sends 1 XCH to Bob, and she adds a 1-hour clawback.
 

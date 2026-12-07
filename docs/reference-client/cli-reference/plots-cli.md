@@ -77,7 +77,17 @@ Successfully added: /mnt/chia/plots
 ```
 ````
 
-Invalid paths raise before printing (`Path doesn't exist`, etc., from [`add_plot_directory`](https://github.com/Chia-Network/chia-blockchain/blob/main/chia/util/harvester_config.py)).
+An invalid or already-added path prints an error message instead and adds nothing; the command still exits with status 0. The messages come from [`add_plot_directory`](https://github.com/Chia-Network/chia-blockchain/blob/main/chia/util/harvester_config.py):
+
+````mdx-code-block
+```text
+Path doesn't exist: /mnt/chia/plots
+Path is not a directory: /mnt/chia/plots
+Path already added: /mnt/chia/plots
+```
+````
+
+Only one of these lines appears per run, with the resolved absolute path.
 
 </details>
 

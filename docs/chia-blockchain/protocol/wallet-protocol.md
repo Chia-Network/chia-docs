@@ -34,9 +34,15 @@ should be very fast for users who don't have many transactions.
 
 # Protocol Messages
 
+Each heading below is the message name as it appears in
+[`protocol_message_types.py`](https://github.com/Chia-Network/chia-blockchain/blob/main/chia/protocols/protocol_message_types.py),
+followed by its numeric message type. The code block under each heading shows the payload class from
+`wallet_protocol.py`. The class name usually mirrors the message name, but not always (for example,
+`request_ses_hashes` carries a `RequestSESInfo`).
+
 ## request_puzzle_solution
 
-A request from the wallet to the full node for the puzzle and solution of a certain spent coin ID.
+Message type 45. A request from the wallet to the full node for the puzzle and solution of a certain spent coin ID.
 
 ```python
 class RequestPuzzleSolution(Streamable):
@@ -46,7 +52,7 @@ class RequestPuzzleSolution(Streamable):
 
 ## respond_puzzle_solution
 
-A response to a `request_puzzle_solution` request.
+Message type 46. A response to a `request_puzzle_solution` request.
 
 ```python
 
@@ -62,7 +68,7 @@ class PuzzleSolutionResponse(Streamable):
 
 ## reject_puzzle_solution
 
-A rejection to a `request_puzzle_solution` request.
+Message type 47. A rejection to a `request_puzzle_solution` request.
 
 ```python
 class RejectPuzzleSolution(Streamable):
@@ -72,7 +78,7 @@ class RejectPuzzleSolution(Streamable):
 
 ## send_transaction
 
-A message by which a wallet can send a transaction to the mempool and broadcast it to the network. The full node
+Message type 48. A message by which a wallet can send a transaction to the mempool and broadcast it to the network. The full node
 will attempt to include it into the mempool.
 
 ```python
@@ -82,7 +88,7 @@ class SendTransaction(Streamable):
 
 ## transaction_ack
 
-A response to a `send_transaction` message. After attempting to include the transaction, the mempool inclusion status
+Message type 49. A response to a `send_transaction` message. After attempting to include the transaction, the mempool inclusion status
 is returned, with an optional english error string in case it did not succeed.
 
 ```python
@@ -99,7 +105,7 @@ class TransactionAck(Streamable):
 
 ## new_peak_wallet
 
-A notification from the full node to the wallet that the blockchain's peak has changed.
+Message type 50. A notification from the full node to the wallet that the blockchain's peak has changed.
 
 ```python
 class NewPeakWallet(Streamable):
@@ -111,7 +117,7 @@ class NewPeakWallet(Streamable):
 
 ## request_block_header
 
-A request from the wallet to the full node for a HeaderBlock at a specific height.
+Message type 51. A request from the wallet to the full node for a HeaderBlock at a specific height.
 
 ```python
 class RequestBlockHeader(Streamable):
@@ -120,7 +126,7 @@ class RequestBlockHeader(Streamable):
 
 ## respond_block_header
 
-A response to a `request_block_header` request.
+Message type 52. A response to a `request_block_header` request.
 
 ```python
 class RespondBlockHeader(Streamable):
@@ -129,27 +135,33 @@ class RespondBlockHeader(Streamable):
 
 ## request_block_headers
 
-A request from the wallet to the full node for a HeaderBlock at a specific height.  
+Message type 86. A request from the wallet to the full node for a list of consecutive header blocks, inclusive.
+The full node rejects the request if `end_height` is below `start_height` or exceeds `start_height` by more than 128, so a single request returns at most 129 header blocks.
+When `return_filter` is True, each returned header block includes its transactions filter.  
 NOTE: this message deprecates and replaces `request_header_blocks` (flip block and header).
 
 ```python
 class RequestBlockHeaders(Streamable):
-    height: uint32  # Height of the header block
+    start_height: uint32
+    end_height: uint32
+    return_filter: bool
 ```
 
 ## respond_block_headers
 
-A response to a `request_block_headers` request.  
+Message type 88. A response to a `request_block_headers` request.  
 NOTE: this message deprecates and replaces `respond_header_blocks` (flip block and header).
 
 ```python
 class RespondBlockHeaders(Streamable):
-    header_block: HeaderBlock
+    start_height: uint32
+    end_height: uint32
+    header_blocks: List[HeaderBlock]
 ```
 
 ## reject_block_headers
 
-A rejection to a `request_block_headers` request.  
+Message type 87. A rejection to a `request_block_headers` request.  
 NOTE: this message deprecates and replaces `reject_header_blocks` (flip block and header).
 
 ```python
@@ -160,7 +172,7 @@ class RejectBlockHeaders(Streamable):
 
 ## reject_header_request
 
-A rejection to a `request_block_header` request.
+Message type 53. A rejection to a `request_block_header` request.
 
 ```python
 class RejectHeaderRequest(Streamable):
@@ -169,7 +181,7 @@ class RejectHeaderRequest(Streamable):
 
 ## request_removals
 
-A request from the wallet to the full node for the removals (removed coins) of a certain block. If `coin_names` is None,
+Message type 54. A request from the wallet to the full node for the removals (removed coins) of a certain block. If `coin_names` is None,
 we are requesting all removals in the block. Otherwise, we are requesting only these specific removal coin IDs.
 
 ```python
@@ -181,7 +193,7 @@ class RequestRemovals(Streamable):
 
 ## respond_removals
 
-A response to a `request_removals` request. If `coin_names` is None, all removals are returned, and `proofs` is set
+Message type 55. A response to a `request_removals` request. If `coin_names` is None, all removals are returned, and `proofs` is set
 to None. Otherwise, only the requested coins are returned, (id to coin tuples) and a proof is returned for each
 coin id (id to proof tuples). The proofs are merkle set inclusion proofs. See `merkle_set.py` in chia-blockchain
 for more info on how to verify these proofs.
@@ -196,7 +208,7 @@ class RespondRemovals(Streamable):
 
 ## reject_removals_request
 
-A rejection to a `request_removals` request.
+Message type 56. A rejection to a `request_removals` request.
 
 ```python
 class RejectRemovalsRequest(Streamable):
@@ -206,7 +218,7 @@ class RejectRemovalsRequest(Streamable):
 
 ## request_additions
 
-A request from the wallet to the full node for the additions (added coins) of a certain block. If `puzzle_hashes` is
+Message type 57. A request from the wallet to the full node for the additions (added coins) of a certain block. If `puzzle_hashes` is
 None, we are requesting all additions in the block. Otherwise, we are requesting only additions which have this puzzle hash.
 
 ```python
@@ -218,7 +230,7 @@ class RequestAdditions(Streamable):
 
 ## respond_additions
 
-A response to a `request_additions` request. If `puzzle_hashes` is None, all additions are returned, and `proofs` is set
+Message type 58. A response to a `request_additions` request. If `puzzle_hashes` is None, all additions are returned, and `proofs` is set
 to None. Otherwise, only the requested coins are returned, (puzzle_hash to list of coin tuples, since multiple coins
 can have the same puzzle hash) and a proof is returned for each
 coin (puzzle_hash, proof, proof2 tuples). The proofs are merkle set inclusion proofs. See `merkle_set.py` in chia-blockchain
@@ -236,7 +248,7 @@ class RespondAdditions(Streamable):
 
 ## reject_additions_request
 
-A rejection to a `request_additions` request
+Message type 59. A rejection to a `request_additions` request
 
 ```python
 class RejectAdditionsRequest(Streamable):
@@ -246,7 +258,7 @@ class RejectAdditionsRequest(Streamable):
 
 ## request_header_blocks
 
-DEPRECATED: this message has been deprecated and replaced with `request_block_headers` (flip block and header).  
+Message type 60. DEPRECATED: this message has been deprecated and replaced with `request_block_headers` (flip block and header).  
 A request from the wallet to the full node for a list of consecutive header blocks, inclusive.
 
 ```python
@@ -257,7 +269,7 @@ class RequestHeaderBlocks(Streamable):
 
 ## reject_header_blocks
 
-DEPRECATED: this message has been deprecated and replaced with `reject_block_headers` (flip block and header).  
+Message type 61. DEPRECATED: this message has been deprecated and replaced with `reject_block_headers` (flip block and header).  
 A rejection for a `request_header_blocks` request.
 
 ```python
@@ -268,7 +280,7 @@ class RejectHeaderBlocks(Streamable):
 
 ## respond_header_blocks
 
-DEPRECATED: this message has been deprecated and replaced with `respond_block_headers` (flip block and header).  
+Message type 62. DEPRECATED: this message has been deprecated and replaced with `respond_block_headers` (flip block and header).  
 A response to a `request_header_blocks` request.
 
 ```python
@@ -280,7 +292,7 @@ class RespondHeaderBlocks(Streamable):
 
 ## register_for_ph_updates
 
-A request from the wallet to the full node to register for updates to a puzzle hash. This is part of the fast sync
+Message type 70. A request from the wallet to the full node to register for updates to a puzzle hash. This is part of the fast sync
 protocol. Whenever a new coin with one of these puzzle hashes (or hint) is created or spent, the full node will send a notification
 to the wallet (`coin_state_update`). Also, a one time notification is sent back with all the updates (`respond_to_ph_updates`).
 
@@ -292,7 +304,7 @@ class RegisterForPhUpdates(Streamable):
 
 ## respond_to_ph_updates
 
-A one-time response to `register_for_ph_updates` with all the confirmation or spent heights, and all the CoinStates.
+Message type 71. A one-time response to `register_for_ph_updates` with all the confirmation or spent heights, and all the CoinStates.
 CoinState is an object that shows a change in a coin. if `spent_height` is not None, that means the coin was spent.
 If `created_height` is not None, that means the coin was created but not spent. If both are None, it means the
 coin was reverted (reorged out of the chain) and no longer exists.
@@ -307,12 +319,11 @@ class CoinState(Streamable):
     coin: Coin
     spent_height: Optional[uint32]
     created_height: Optional[uint32]
-`
 ```
 
 ## register_for_coin_updates
 
-A request from the wallet to the full node to register for updates to a coin ID. This is part of the fast sync
+Message type 72. A request from the wallet to the full node to register for updates to a coin ID. This is part of the fast sync
 protocol. Whenever a new coin with one of these coin IDs is created or spent, the full node will send a notification
 to the wallet (`coin_state_update`). Also, a one time notification is sent back with all the updates (`respond_to_coin_updates`).
 
@@ -324,7 +335,7 @@ class RegisterForCoinUpdates(Streamable):
 
 ## respond_to_coin_updates
 
-A one-time response to `register_for_coin_updates` with all the confirmation or spent heights, and all the CoinStates.
+Message type 73. A one-time response to `register_for_coin_updates` with all the confirmation or spent heights, and all the CoinStates.
 
 ```python
 class RespondToCoinUpdates(Streamable):
@@ -335,7 +346,7 @@ class RespondToCoinUpdates(Streamable):
 
 ## coin_state_update
 
-This is an update but not in response to a request. The full node will send the update whenever a new block
+Message type 69. This is an update but not in response to a request. The full node will send the update whenever a new block
 is confirmed which contains removals or additions that are interesting to the wallet.
 
 ```python
@@ -348,7 +359,7 @@ class CoinStateUpdate(Streamable):
 
 ## request_children
 
-A request from the wallet to the node for the children of a certain (spent) coin ID.
+Message type 74. A request from the wallet to the node for the children of a certain (spent) coin ID.
 
 ```python
 class RequestChildren(Streamable):
@@ -357,17 +368,17 @@ class RequestChildren(Streamable):
 
 ## respond_children
 
-A response to a `request_children` request.
+Message type 75. A response to a `request_children` request.
 
 ```python
 class RespondChildren(Streamable):
     coin_states: List[CoinState]
 ```
 
-## request_ses_info
+## request_ses_hashes {#request_ses_info}
 
-A request from the wallet to the full node for SubEpochSummary heights. This is used for the fast sync protocol,
-to know where sub epochs start and end.
+Message type 76. A request from the wallet to the full node for SubEpochSummary heights. This is used for the fast sync protocol,
+to know where sub epochs start and end. The payload class is named `RequestSESInfo`.
 
 ```python
 class RequestSESInfo(Streamable):
@@ -375,9 +386,9 @@ class RequestSESInfo(Streamable):
     end_height: uint32
 ```
 
-## respond_ses_info
+## respond_ses_hashes {#respond_ses_info}
 
-A response to a `request_ses_info` request.
+Message type 77. A response to a `request_ses_hashes` request. The payload class is named `RespondSESInfo`.
 
 ```python
 class RespondSESInfo(Streamable):
@@ -387,12 +398,12 @@ class RespondSESInfo(Streamable):
 
 :::note
 The below messages have been added via [Chip 26](https://github.com/Chia-Network/chips/blob/8a597d06988eb308aa13488c5916ec041f39bc74/CHIPs/chip-0026.md).
-These have been added to the reference [node codebase](https://github.com/Chia-Network/chia-blockchain/blob/main/chia/protocols/wallet_protocol.py) but have not been implemented in the reference wallet as of January 2025.
+These have been added to the reference [node codebase](https://github.com/Chia-Network/chia-blockchain/blob/main/chia/protocols/wallet_protocol.py) but have not been implemented in the reference wallet as of December 2026.
 :::
 
 ## request_remove_puzzle_subscriptions
 
-Removes puzzle hashes from the subscription list (or all of them if None).
+Message type 94. Removes puzzle hashes from the subscription list (or all of them if None).
 
 ```python
 class RequestRemovePuzzleSubscriptions:
@@ -401,7 +412,7 @@ class RequestRemovePuzzleSubscriptions:
 
 ## respond_remove_puzzle_subscriptions
 
-Returns the hashes that were actually removed.
+Message type 95. Returns the hashes that were actually removed.
 
 ```python
 class RespondRemovePuzzleSubscriptions:
@@ -410,7 +421,7 @@ class RespondRemovePuzzleSubscriptions:
 
 ## request_remove_coin_subscriptions
 
-Removes coin ids from the subscription list (or all of them if None)
+Message type 96. Removes coin ids from the subscription list (or all of them if None)
 
 ```python
 class RequestRemoveCoinSubscriptions:
@@ -419,7 +430,7 @@ class RequestRemoveCoinSubscriptions:
 
 ## respond_remove_coin_subscriptions
 
-Returns the ids that were actually removed.
+Message type 97. Returns the ids that were actually removed.
 
 ```python
 class RespondRemoveCoinSubscriptions:
@@ -428,7 +439,7 @@ class RespondRemoveCoinSubscriptions:
 
 ## request_puzzle_state
 
-Requests coin states that match the given puzzle hashes (or hints).  
+Message type 98. Requests coin states that match the given puzzle hashes (or hints).  
 When subscribe is set to True, it will add and return as many coin ids to the subscriptions list as possible.  
 When subscribe is set to True and mempool updates are enabled (can be done during the handshake) mempool update messages will be sent (including an initial MempoolItemsAdded message when you subscribe for the first time).
 Filter out spent, unspent, or hinted coins, as well as coins below a minimum amount.
@@ -450,7 +461,7 @@ class CoinStateFilters:
 
 ## respond_puzzle_state
 
-Responds with coin states that match the given puzzle hashes (or hints).
+Message type 99. Responds with coin states that match the given puzzle hashes (or hints).
 
 ```python
 class RespondPuzzleState:
@@ -463,7 +474,7 @@ class RespondPuzzleState:
 
 ## reject_puzzle_state
 
-Reject request_puzzle_state in the event that a reorg is detected by a node, this is the only scenario it will be rejected like this.
+Message type 100. Reject request_puzzle_state in the event that a reorg is detected by a node, this is the only scenario it will be rejected like this.
 
 ```python
 class RejectPuzzleState:
@@ -477,7 +488,7 @@ class RejectStateReason(IntEnum):
 
 ## request_coin_state
 
-Request coin states that match the given coin ids.  
+Message type 101. Request coin states that match the given coin ids.  
 When subscribe is set to True, it will add and return as many coin ids to the subscriptions list as possible.  
 When subscribe is set to True and mempool updates are enabled (can be done during the handshake) mempool update messages will be sent (including an initial MempoolItemsAdded message when you subscribe for the first time).
 
@@ -491,7 +502,7 @@ class RequestCoinState:
 
 ## respond_coin_state
 
-Respond with coin states that match the given coin ids.  
+Message type 102. Respond with coin states that match the given coin ids.  
 This does not implement batching for simplicity. The order is also not guaranteed. However, you can still specify the previous_height and header_hash to start.
 
 ```python
@@ -502,7 +513,7 @@ class RespondCoinState:
 
 ## reject_coin_state
 
-Reject request_coin_state in the event that a reorg is detected by a node, this is the only scenario it will be rejected like this.
+Message type 103. Reject request_coin_state in the event that a reorg is detected by a node, this is the only scenario it will be rejected like this.
 
 ```python
 class RejectCoinState:
@@ -515,7 +526,7 @@ class RejectStateReason(IntEnum):
 
 ## mempool_items_added
 
-The below mempool update messages (including an initial MempoolItemsAdded message when you subscribe for the first time) are received when:
+Message type 104. The below mempool update messages (including an initial MempoolItemsAdded message when you subscribe for the first time) are received when:
 
 - `request_coin_state` or `request_puzzle_state` messages are sent,
 - AND subscribe is set to True in the request,
@@ -528,7 +539,7 @@ class MempoolItemsAdded:
 
 ## mempool_items_removed
 
-The below mempool update messages (including an initial MempoolItemsAdded message when you subscribe for the first time) are received when:
+Message type 105. The below mempool update messages (including an initial MempoolItemsAdded message when you subscribe for the first time) are received when:
 
 - `request_coin_state` or `request_puzzle_state` messages are sent,
 - AND subscribe is set to True in the request,
@@ -551,7 +562,7 @@ class MempoolRemoveReason(Enum):
 
 ## request_cost_info
 
-Request various information about the costs of transactions, blocks, and the mempool.
+Message type 106. Request various information about the costs of transactions, blocks, and the mempool.
 
 ```python
 class RequestCostInfo:
@@ -560,7 +571,7 @@ class RequestCostInfo:
 
 ## respond_cost_info
 
-Respond with various information about the costs of transactions, blocks, and the mempool.
+Message type 107. Respond with various information about the costs of transactions, blocks, and the mempool.
 
 ```python
 class RespondCostInfo:

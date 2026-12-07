@@ -22,6 +22,10 @@ In this lesson, we discuss how the plot filter works, and what the benefits are 
 
 ## Script
 
+:::note
+This video was recorded when the plot filter required 9 zeroes (1 in 512 plots). Since block 5,496,000 (June 2024), the filter requires 8 zeroes (1 in 256 plots), and under [CHIP-12](https://github.com/Chia-Network/chips/blob/main/CHIPs/chip-0012.md) it is scheduled to drop further, to 7 zeroes (1 in 128) at block 10,542,000. The video describes the original plot format; the new format planned for Chia 3.0 uses a different, grouped plot filter (see [Proof of Space 2.0](/chia-blockchain/consensus/proof-of-space-2.0/new-proof-introduction)).
+:::
+
 <details>
 
 <summary> Expand for the full script </summary>

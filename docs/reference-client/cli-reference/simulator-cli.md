@@ -33,10 +33,11 @@ Options:
 | Short Command | Long Command     | Type    | Required | Description                                                                   |
 | :------------ | :--------------- | :------ | :------- | :---------------------------------------------------------------------------- |
 | -f            | --fingerprint    | INTEGER | False    | Use your fingerprint to skip the key prompt                                   |
-| -r            | --reward_address | TEXT    | False    | Use this address instead of the default farming address                       |
+| -r            | --reward-address | TEXT    | False    | Use this address instead of the default farming address                       |
 | -p            | --plot-directory | TEXT    | False    | Set the directory in which to create/store plots (Default: 'simulator/plots') |
 | -m            | --mnemonic       | TEXT    | False    | Add a new key to the keychain using the specified mnemonic                    |
-| -a            | --auto-farm      | BOOLEAN | False    | Enable or Disable auto farming (Default: True)                                |
+| -a            | --auto-farm      | BOOLEAN | False    | Enable or disable auto farming (Default: True)                                |
+| -b            | --no-bitfield    | None    | False    | Do not use bitfield when generating plots (Default: bitfield is used)         |
 | -h            | --help           | None    | False    | Show a help message and exit                                                  |
 
 <details>
@@ -44,15 +45,18 @@ Options:
 
 Use all default values, with no keys present on the local machine.
 
-In this case, a new key will be created, along with several k-19 plots. Finally, the simulator will be started and the genesis block will be farmed:
+In this case, a new key will be created, along with three k-19 plots in the original format and three k-20 plots in the new (v2) proof format. Finally, the simulator will be started and the genesis block will be farmed. (The response below was captured with an older version, which created only the k-19 plots.)
 
+````mdx-code-block
 ```bash
 chia dev sim create
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 Using this Directory: /home/user/.chia/simulator/main
 
 No keys in keychain. Press 'q' to quit, or press any other key to generate a new key.
@@ -166,6 +170,7 @@ Farmed 1 Transaction blocks
 Block Height is now: 1
 Genesis block generated, exiting.
 ```
+````
 
 </details>
 
@@ -174,13 +179,16 @@ Genesis block generated, exiting.
 
 Use all default values, with a key and plots already generated:
 
+````mdx-code-block
 ```bash
 chia dev sim create
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 Using this Directory: /home/user/.chia/simulator/main
 
 Fingerprints:
@@ -204,6 +212,7 @@ chia_full_node_simulator: started
 Please wait, generating genesis block.
 Genesis block already exists, exiting.
 ```
+````
 
 </details>
 
@@ -214,13 +223,16 @@ Add a mnemonic seed for a key that does not yet exist on this machine.
 
 In this case, the key will be added and plots will be generated:
 
+````mdx-code-block
 ```bash
 chia dev sim create --mnemonic "use scrap doll sugar october repair color owner know click awkward tragic skate bleak great jeans clean marriage wheat concert pudding sketch horse quick"
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 Using this Directory: /home/user/.chia/simulator/main
 
 Added private key with public key fingerprint 3505952827
@@ -291,6 +303,7 @@ Farmed 1 Transaction blocks
 Block Height is now: 1
 Genesis block generated, exiting.
 ```
+````
 
 </details>
 
@@ -300,7 +313,11 @@ Genesis block generated, exiting.
 
 Functionality: Enable or disable auto farming on transaction submission
 
-Usage: `chia dev sim autofarm [OPTIONS] [on|off]`
+Usage: `chia dev sim autofarm [OPTIONS] {on|off}`
+
+Arguments:
+
+- `on|off` (required): turn auto farming on or off. Running the command without this argument is an error.
 
 Options:
 
@@ -308,22 +325,26 @@ Options:
 | :------------ | :----------- | :--- | :------- | :--------------------------- |
 | -h            | --help       | None | False    | Show a help message and exit |
 
-Auto farming is enabled by default. The examples will show you how to disable/enable it.
+Auto farming is enabled by default. The examples will show you how to disable/enable it. If auto farming is already in the requested state, the command prints `Auto farming is already on` (or `off`) and changes nothing.
 
 <details>
 <summary>Example 1</summary>
 
 Disable auto farming:
 
+````mdx-code-block
 ```bash
 chia dev sim autofarm off
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 Auto farming is now off
 ```
+````
 
 </details>
 
@@ -332,15 +353,19 @@ Auto farming is now off
 
 Enable auto farming:
 
+````mdx-code-block
 ```bash
 chia dev sim autofarm on
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 Auto farming is now on
 ```
+````
 
 </details>
 
@@ -366,16 +391,20 @@ Options:
 
 Farm one transaction block using the default values:
 
+````mdx-code-block
 ```bash
 chia dev sim farm
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 Farmed 1 Transaction blocks
 Block Height is now: 2
 ```
+````
 
 </details>
 
@@ -384,16 +413,20 @@ Block Height is now: 2
 
 Farm multiple transaction blocks:
 
+````mdx-code-block
 ```bash
 chia dev sim farm -b 3
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 Farmed 3 Transaction blocks
 Block Height is now: 5
 ```
+````
 
 </details>
 
@@ -402,81 +435,74 @@ Block Height is now: 5
 
 Farm multiple blocks (transaction or non-transaction):
 
+````mdx-code-block
 ```bash
 chia dev sim farm -b 3 -n
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 Farmed 3 blocks
 Block Height is now: 8
 ```
+````
 
 </details>
 
 <details>
 <summary>Example 4</summary>
 
-Farm a transaction block and send the reward to a different address.
+Farm a transaction block and send its reward to a different address.
 
-(WARNING: As of this writing in September 2022, this doesn't actually work. The primary address is still used. For more info, see:
-https://github.com/Chia-Network/chia-dev-tools/issues/48)
+The reward coins for a block are created in the next transaction block, so the address passed with `-a` receives its reward one block later. The block farmed with `-a` still pays out the reward of the block before it to the default farming address, which can look as if the option had no effect.
 
-First, check the state of the primary wallet:
+For this example we'll send the reward to the burn address:
 
-```bash
-chia wallet show
-```
-
-The wallet contains the prefarm (21 million TXCH), as well as 12 TXCH from farming rewards:
-
-```
-Wallet height: 8
-Sync status: Synced
-Balances, fingerprint: 3446212044
-
-Chia Wallet:
-   -Total Balance:         21000012.0 txch (21000012000000000000 mojo)
-   -Pending Total Balance: 21000012.0 txch (21000012000000000000 mojo)
-   -Spendable:             21000012.0 txch (21000012000000000000 mojo)
-   -Type:                  STANDARD_WALLET
-   -Wallet ID:             1
-```
-
-Next, farm the block. For this example we'll send the reward to the burn address:
-
+````mdx-code-block
 ```bash
 chia dev sim farm -a txch1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqm6ksh7qddh
 ```
+````
 
 Response:
 
-```bash
+````mdx-code-block
+```text
 Farmed 1 Transaction blocks
 Block Height is now: 9
 ```
+````
 
-To verify that the reward was not sent to the default wallet, show its status again:
+Farm one more block so that the reward for block 9 is created, then list the balance of every address:
 
+````mdx-code-block
 ```bash
-chia wallet show
+chia dev sim farm
+chia dev sim status -a
 ```
+````
 
-Response:
+Response (chain status shortened):
 
+````mdx-code-block
+```text
+Farmed 1 Transaction blocks
+Block Height is now: 10
+Network: simulator0    Port: 48593   RPC Port: 18406
+
+...
+
+All Addresses:
+Address: txch1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqm6ksh7qddh has a balance of: 2000000000000 mojo, with a total of: 2 transactions.
+
+...
 ```
-Wallet height: 9
-Sync status: Synced
-Balances, fingerprint: 3446212044
+````
 
-Chia Wallet:
-   -Total Balance:         21000014.0 txch (21000014000000000000 mojo)
-   -Pending Total Balance: 21000014.0 txch (21000014000000000000 mojo)
-   -Spendable:             21000014.0 txch (21000014000000000000 mojo)
-   -Type:                  STANDARD_WALLET
-   -Wallet ID:             1
-```
+The burn address holds the two reward coins for block 9 (the 0.25 TXCH farmer reward and the 1.75 TXCH pool reward).
 
 </details>
 
@@ -492,28 +518,34 @@ Options:
 
 | Short Command | Long Command     | Type    | Required | Description                                                                                                                                                                        |
 | :------------ | :--------------- | :------ | :------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| -b            | --blocks         | INTEGER | False    | Number of blocks to go back (Default: 1)                                                                                                                                           |
-| -n            | --new_blocks     | INTEGER | False    | Number of new blocks to add during a reorg (Default: 1)                                                                                                                            |
-| -r            | --reset          | None    | False    | Enable to revert all transactions to the genesis block (Default: disabled)                                                                                                         |
+| -b            | --blocks         | INTEGER | False    | Number of blocks to go back (Default: 1). With `-f`, the number of blocks to delete. Cannot be combined with `-r`.                                                                 |
+| -n            | --new-blocks     | INTEGER | False    | Number of new blocks to add during a reorg (Default: 1). Ignored with `-f`                                                                                                         |
+| -r            | --reset          | None    | False    | Enable to reset the chain to the genesis block (Default: disabled). Requires `-f` and cannot be combined with `-b`                                                                 |
 | -f            | --force          | None    | False    | Enable to forcefully delete blocks, this is not a reorg but might be needed in very special circumstances. Note: Use with caution, this will break all wallets (Default: disabled) |
-| -d            | --disable_prompt | None    | False    | Disable confirmation prompt when force reverting, only works in conjunction with `-f` (Default: prompt is enabled)                                                                 |
+| -d            | --disable-prompt | None    | False    | Disable confirmation prompt when force reverting, only works in conjunction with `-f` (Default: prompt is enabled)                                                                 |
 | -h            | --help           | None    | False    | Show a help message and exit                                                                                                                                                       |
+
+The command has two modes. Without `-f` it performs a reorg: the chain forks `-b` blocks back and `-n` new blocks are added on top, so the height ends up higher than before and wallets follow the reorg. With `-f` it deletes the last `-b` blocks (or every block after the genesis block with `-r`) and asks for confirmation first unless `-d` is also given. After a forced delete, the wallets must be deleted and restarted.
 
 <details>
 <summary>Example 1</summary>
 
 Revert the transactions from one block and advance the chain by one block:
 
+````mdx-code-block
 ```bash
 chia dev sim revert
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 All transactions in Block: 9 and above were successfully reverted.
 Block Height is now: 11
 ```
+````
 
 </details>
 
@@ -522,34 +554,60 @@ Block Height is now: 11
 
 Revert transactions from three blocks and advance the chain by five blocks:
 
+````mdx-code-block
 ```bash
 chia dev sim revert -b 3 -n 5
 ```
+````
 
 The chain was on block 12 prior to this command. Blocks 9 and above will have their transactions reverted, and the chain will advance to block 17:
 
-```bash
+````mdx-code-block
+```text
 All transactions in Block: 9 and above were successfully reverted.
 Block Height is now: 17
 ```
+````
 
 </details>
 
 <details>
 <summary>Example 3</summary>
 
-Revert all transactions in the blockchain (note that this could take several minutes):
+Reset the chain to the genesis block. The reset is a forced delete, so `-r` must be combined with `-f`. Running it without `-f` is refused:
 
+````mdx-code-block
 ```bash
 chia dev sim revert -r
 ```
+````
 
 Response:
 
-```bash
-All transactions in Block: 16 and above were successfully reverted.
-Block Height is now: 18
+````mdx-code-block
+```text
+ The force flag (-f) is required to reset the chain to the genesis block.
 ```
+````
+
+Add `-f` and confirm the prompt with `y` (or add `-d` to skip the prompt). Note that this could take several minutes, and that every wallet connected to the simulator must be deleted and restarted afterwards:
+
+````mdx-code-block
+```bash
+chia dev sim revert -r -f
+```
+````
+
+Response:
+
+````mdx-code-block
+```text
+Are you sure you want to force delete blocks? This should only ever be used in special circumstances, and will break all wallets.
+Press 'y' to continue, or any other button to exit: y
+All transactions in Block: 2 and above were successfully deleted, you should now delete & restart all wallets.
+Block Height is now: 1
+```
+````
 
 </details>
 
@@ -574,17 +632,21 @@ Options:
 
 Use the default values. This will start the daemon and the simulator, but not the wallet:
 
+````mdx-code-block
 ```bash
 chia dev sim start
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 Daemon not started yet
 Starting daemon
 chia_full_node_simulator: started
 ```
+````
 
 </details>
 
@@ -595,17 +657,21 @@ Status before this example: Simulator is running and wallet is not running.
 
 Restart the simulator and start the wallet:
 
+````mdx-code-block
 ```bash
 chia dev sim start -r -w
 ```
+````
 
 Response:
 
-```bash
+````mdx-code-block
+```text
 chia_full_node_simulator: stopped
 chia_full_node_simulator: started
 chia_wallet: started
 ```
+````
 
 </details>
 
@@ -619,27 +685,30 @@ Usage: `chia dev sim status [OPTIONS]`
 
 Options:
 
-| Short Command | Long Command      | Type    | Required | Description                                                                                                                              |
-| :------------ | :---------------- | :------ | :------- | :--------------------------------------------------------------------------------------------------------------------------------------- |
-| -f            | --fingerprint     | INTEGER | False    | Get detailed information on this fingerprint.                                                                                            |
-| -k            | --show_key        | None    | False    | Enable to show detailed key information, including seed phrase (Default: disabled)                                                       |
-| -c            | --show_coins      | None    | False    | Enable to show all unspent coins (Default: disabled). When enabled, this does not show reward coins unless used in conjunction with `-i` |
-| -i            | --include_rewards | None    | False    | Enable to show rewards coins (Default: disabled). This option must be used in conjunction with `-c`                                      |
-| -a            | --show_addresses  | None    | False    | Enable to show the balances of all addresses (Default: disabled)                                                                         |
-| -h            | --help            | None    | False    | Show a help message and exit                                                                                                             |
+| Short Command | Long Command               | Type    | Required | Description                                                                                                                              |
+| :------------ | :------------------------- | :------ | :------- | :--------------------------------------------------------------------------------------------------------------------------------------- |
+| -f            | --fingerprint              | INTEGER | False    | Fingerprint of the key to describe. Only read together with `--show-key`; alone it changes nothing (Default: the simulator's key)        |
+|               | --show-key / --no-show-key | None    | False    | Enable to show detailed key information, including seed phrase (Default: disabled)                                                       |
+| -c            | --show-coins               | None    | False    | Enable to show all unspent coins (Default: disabled). When enabled, this does not show reward coins unless used in conjunction with `-i` |
+| -i            | --include-rewards          | None    | False    | Enable to show rewards coins (Default: disabled). This option must be used in conjunction with `-c`                                      |
+| -a            | --show-addresses           | None    | False    | Enable to show the balances of all addresses (Default: disabled)                                                                         |
+| -h            | --help                     | None    | False    | Show a help message and exit                                                                                                             |
 
 <details>
 <summary>Example 1</summary>
 
 Show the status using the default values:
 
+````mdx-code-block
 ```bash
 chia dev sim status
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 Network: simulator0    Port: 48593   RPC Port: 18406
 Node ID: 6ca9a8ebe8ed4b2cba673666a29a75d18b3c358fee6e29153cde55ee33320261
 Genesis Challenge: eb8c4d20b322be8d9fddbf9412016bdffe9a2901d7edb0e364e94266d0e095f7
@@ -667,21 +736,25 @@ Total iterations since the start of the blockchain: 36460
 
 Current Farming address: txch1t7e7pnxzxas207gh4q08sukvjg0emk7gvkpdld8kfmhxd7k4uaqq9x4yd2, with a balance of: 21000016.0 TXCH.
 ```
+````
 
 </details>
 
 <details>
 <summary>Example 2</summary>
 
-Include key info with the status (CAUTION: this includes the key's seed phrase):
+Include key info with the status (CAUTION: this includes the key's seed phrase). Add `-f <fingerprint>` to describe a different key from the keychain:
 
+````mdx-code-block
 ```bash
-chia dev sim status -k
+chia dev sim status --show-key
 ```
+````
 
 Response:
 
-```bash
+````mdx-code-block
+```text
 Using fingerprint 3446212044
 
 Fingerprint: 3446212044
@@ -721,6 +794,7 @@ Total iterations since the start of the blockchain: 36460
 
 Current Farming address: txch1t7e7pnxzxas207gh4q08sukvjg0emk7gvkpdld8kfmhxd7k4uaqq9x4yd2, with a balance of: 21000016.0 TXCH.
 ```
+````
 
 </details>
 
@@ -729,13 +803,16 @@ Current Farming address: txch1t7e7pnxzxas207gh4q08sukvjg0emk7gvkpdld8kfmhxd7k4ua
 
 Show all coins, including reward coins:
 
+````mdx-code-block
 ```bash
 chia dev sim status -c -i
 ```
+````
 
 Response:
 
-```bash
+````mdx-code-block
+```text
 Network: simulator0    Port: 48593   RPC Port: 18406
 Node ID: 6ca9a8ebe8ed4b2cba673666a29a75d18b3c358fee6e29153cde55ee33320261
 Genesis Challenge: eb8c4d20b322be8d9fddbf9412016bdffe9a2901d7edb0e364e94266d0e095f7
@@ -782,6 +859,7 @@ Created at: 2022-09-27 23:50:07
 ...
 ...
 ```
+````
 
 </details>
 
@@ -790,13 +868,16 @@ Created at: 2022-09-27 23:50:07
 
 Show the balance of each address:
 
+````mdx-code-block
 ```bash
 chia dev sim status -a
 ```
+````
 
 Response:
 
-```bash
+````mdx-code-block
+```text
 Network: simulator0    Port: 48593   RPC Port: 18406
 Node ID: 6ca9a8ebe8ed4b2cba673666a29a75d18b3c358fee6e29153cde55ee33320261
 Genesis Challenge: eb8c4d20b322be8d9fddbf9412016bdffe9a2901d7edb0e364e94266d0e095f7
@@ -828,6 +909,7 @@ Address: txch1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqm6ksh7qddh has a b
 
 Address: txch1t7e7pnxzxas207gh4q08sukvjg0emk7gvkpdld8kfmhxd7k4uaqq9x4yd2 has a balance of: 21000016000000000000 mojo, with a total of: 18 transactions.
 ```
+````
 
 </details>
 
@@ -835,11 +917,11 @@ Address: txch1t7e7pnxzxas207gh4q08sukvjg0emk7gvkpdld8kfmhxd7k4uaqq9x4yd2 has a b
 
 ### `stop`
 
-Functionality:
+Functionality: Stop running services
 
 Usage: `chia dev sim stop [OPTIONS]`
 
-Options: Stop running services
+Options:
 
 | Short Command | Long Command | Type | Required | Description                                   |
 | :------------ | :----------- | :--- | :------- | :-------------------------------------------- |
@@ -852,28 +934,36 @@ Options: Stop running services
 
 Stop the simulator with the default values:
 
+````mdx-code-block
 ```bash
 chia dev sim stop
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 chia_full_node_simulator: Stopped
 ```
+````
 
 Use `ps` to show Chia's status:
 
+````mdx-code-block
 ```bash
 ps | grep chia
 ```
+````
 
 The response shows that the daemon and wallet are still running:
 
-```bash
+````mdx-code-block
+```text
    2343 pts/0    00:00:01 chia_daemon
   23422 pts/0    00:00:05 chia_wallet
 ```
+````
 
 </details>
 
@@ -882,17 +972,21 @@ The response shows that the daemon and wallet are still running:
 
 Stop the simulator, daemon, and wallet:
 
+````mdx-code-block
 ```bash
 chia dev sim stop -d -w
 ```
+````
 
 Response:
 
-```bash
+````mdx-code-block
+```text
 chia_wallet: Stopped
 chia_full_node_simulator: Stopped
 Daemon stopped
 ```
+````
 
 </details>
 

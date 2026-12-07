@@ -135,12 +135,12 @@ Gets the trade record of an offer.
 
 Creates an offer for wallet ids.
 
-| Parameter                             | Type      | Description                         |
-| ------------------------------------- | --------- | ----------------------------------- |
-| `offer`                               | `any`     | Offered asset amounts.              |
-| `driverDict`                          | `any`     | Driver dict object.                 |
-| `validateOnly?` _(optional)_          | `boolean` | Whether to only validate the offer. |
-| `disableJSONFormatting?` _(optional)_ | `boolean` | Whether to disable JSON formatting. |
+| Parameter                             | Type      | Description                                                                                                  |
+| ------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------ |
+| `offer`                               | `any`     | Offered asset amounts.                                                                                       |
+| `driverDict`                          | `any`     | Driver dict object; see [driver_dict](/reference-client/rpc-reference/offer-rpc) in the Offer RPC reference. |
+| `validateOnly?` _(optional)_          | `boolean` | Whether to only validate the offer.                                                                          |
+| `disableJSONFormatting?` _(optional)_ | `boolean` | Whether to disable JSON formatting.                                                                          |
 
 #### Output Data
 

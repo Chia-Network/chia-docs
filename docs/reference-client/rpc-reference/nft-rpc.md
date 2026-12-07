@@ -14,15 +14,19 @@ This document will use Linux/MacOS RPC syntax. When running rpc commands on Wind
 
 For example, here is a typical RPC command on Linux and MacOS:
 
+````mdx-code-block
 ```powershell
 chia rpc wallet create_new_wallet '{"wallet_type": "nft_wallet"}'
 ```
+````
 
 To run the same command on Windows, you need to escape the quotes, so it looks like this (the braces have been removed to support the formatting for this page. You still need to use them in your actual commands.):
 
+````mdx-code-block
 ```powershell
 chia rpc wallet create_new_wallet '{\"wallet_type\": \"nft_wallet\"}'
 ```
+````
 
 </details>
 
@@ -46,9 +50,11 @@ Request Parameters: None
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc wallet get_routes
 ```
+````
 
 Response:
 
@@ -77,7 +83,7 @@ Request Parameters:
 
 | Flag          | Type       | Required | Description                                                                                                                                                                              |
 | :------------ | :--------- | :------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| wallet_id     | NUMBER     | True     | The Wallet ID of the DID wallet to transfer                                                                                                                                              |
+| wallet_id     | NUMBER     | True     | The Wallet ID of the NFT wallet that holds the NFT                                                                                                                                       |
 | nft_coin_id   | HEX STRING | True     | The coin ID of the NFT on which to add a URI                                                                                                                                             |
 | key           | STRING     | True     | Must be either `u` (data URI), `mu` (metadata URI), or `lu` (license URI)                                                                                                                |
 | uri           | STRING     | True     | The URI to add                                                                                                                                                                           |
@@ -95,6 +101,7 @@ Request Parameters:
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc wallet nft_add_uri '
 {
@@ -104,14 +111,16 @@ chia rpc wallet nft_add_uri '
     "uri": "https://new_metadata_uri.com"
 }'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "spend_bundle": {
     "aggregated_signature": "0xaf0401904105c62c492b79f2b812ef9290b74988059e48248f60f6d46fd3a28bc228c19b83ded7eed5551ddb58b5b80010525bcf0f57744fdd8a057707a1abd248110ed9398d294859cdf6929535309606ac7c20f49bc18a4b90dbb2342d03a6",
-    "coin_solutions": [
+    "coin_spends": [
       {
         "coin": {
           "amount": 1,
@@ -127,15 +136,19 @@ Response:
   "wallet_id": 4
 }
 ```
+````
 
 Show the updated NFT:
 
+````mdx-code-block
 ```json
 chia rpc wallet nft_get_nfts '{"wallet_id": 4}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
     "nft_list": [
@@ -174,6 +187,7 @@ Response:
     "wallet_id": 4
 }
 ```
+````
 
 </details>
 
@@ -209,7 +223,7 @@ A few things to note:
 - If more than one NFT is being traded, the royalties will be divided by the number of NFTs. For example:
   - If 4 NFTs are being traded for 1 XCH, then each NFT will have an assumed price of 0.25 XCH
     - If the royalty for each NFT is 10%, then each NFT will receive a 0.025 XCH royalty, for a total royalty of 0.1
-    - If the royalties are 10%, 8%, 5%, and 3%, then the NFTs will receive 0.025 XCH, 0.02 XCH, 0.0125 XCH, and 0.0075 XCH, for a total royalty of 0.65 XCH
+    - If the royalties are 10%, 8%, 5%, and 3%, then the NFTs will receive 0.025 XCH, 0.02 XCH, 0.0125 XCH, and 0.0075 XCH, for a total royalty of 0.065 XCH
 - If the NFTs are being traded for more than one fungible asset, then the royalties will be calculated for each asset individually
   - For example, if 1 NFT is being traded for both 1 XCH and 1000 SBX and it carries a 10% royalty, then the royalties shall be 0.1 XCH and 100 SBX for this sale
 - If multiple NFTs are being traded for multiple fungible assets, then both of the above rules will be applied
@@ -219,6 +233,7 @@ A few things to note:
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc wallet nft_calculate_royalties '{
     "royalty_assets": [
@@ -245,9 +260,11 @@ chia rpc wallet nft_calculate_royalties '{
     ]
 }'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "nft1au09xq3d7dzjq4mt3lmxg97tay85grttc3nwmrx5wksmhkczx2tqc5twgs": [
@@ -277,6 +294,7 @@ Response:
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -306,12 +324,15 @@ Request Parameters:
 
 Specify the correct NFT wallet:
 
+````mdx-code-block
 ```json
 chia rpc wallet nft_count_nfts '{"wallet_id": 2}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "count": 6,
@@ -319,6 +340,7 @@ Response:
   "wallet_id": 2
 }
 ```
+````
 
 </details>
 
@@ -327,12 +349,15 @@ Response:
 
 If `wallet_id` is not specified, it will be treated as `null`:
 
+````mdx-code-block
 ```json
 chia rpc wallet nft_count_nfts
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "count": 6,
@@ -340,6 +365,7 @@ Response:
   "wallet_id": null
 }
 ```
+````
 
 </details>
 
@@ -348,15 +374,19 @@ Response:
 
 If a non-NFT wallet is specified, an error will be thrown:
 
+````mdx-code-block
 ```json
 chia rpc wallet nft_count_nfts '{"wallet_id": 6}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 Request failed: {'error': 'wallet id 6 is of type CATWallet but type NFTWallet is required', 'success': False}
 ```
+````
 
 </details>
 
@@ -377,25 +407,29 @@ Options:
 
 Request Parameters:
 
-| Flag   | Type   | Required | Description           |
-| :----- | :----- | :------- | :-------------------- |
-| did_id | NUMBER | True     | The DID ID to examine |
+| Flag   | Type   | Required | Description                                                                                                                   |
+| :----- | :----- | :------- | :---------------------------------------------------------------------------------------------------------------------------- |
+| did_id | STRING | False    | The DID (`did:chia:...`) whose NFT wallet to look up [Default: `null`, which returns the NFT wallet that has no DID assigned] |
 
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc wallet nft_get_by_did '{"did_id": "did:chia:1kzxqrt8f2h8psr8zuzen9dxgmxx5v35s0rj3jy637qjannu3zlesds0el5"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "success": true,
   "wallet_id": 5
 }
 ```
+````
 
 </details>
 
@@ -416,10 +450,10 @@ Options:
 
 Request Parameters:
 
-| Flag      | Type   | Required | Description                                          |
-| :-------- | :----- | :------- | :--------------------------------------------------- |
-| coin_id   | NUMBER | True     | The coin ID of the NFT about which to retrieve info  |
-| wallet_id | NUMBER | False    | The Wallet ID of the NFT from which to retrieve info |
+| Flag    | Type    | Required | Description                                                                                                                        |
+| :------ | :------ | :------- | :--------------------------------------------------------------------------------------------------------------------------------- |
+| coin_id | STRING  | True     | The coin ID of the NFT about which to retrieve info                                                                                |
+| latest  | BOOLEAN | False    | If `true`, follow the NFT to its latest unspent coin before reading its info. If `false`, read the coin as given [Default: `true`] |
 
 :::info
 
@@ -432,15 +466,15 @@ Request Parameters:
 
 Get info for an NFT that is owned locally:
 
+````mdx-code-block
 ```json
-chia rpc wallet nft_get_info '{
-    "wallet_id": 4,
-    "coin_id": "0x821fdd13fe209466f1c69d82eb951cf630d28e901c2e14285d8a574dbde034c4"
-}'
+chia rpc wallet nft_get_info '{"coin_id": "0x821fdd13fe209466f1c69d82eb951cf630d28e901c2e14285d8a574dbde034c4"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
     "nft_info": {
@@ -475,6 +509,7 @@ Response:
     "success": true
 }
 ```
+````
 
 </details>
 
@@ -483,12 +518,15 @@ Response:
 
 In the case where the NFT is not owned by the local wallet, you can obtain info from its NFT ID:
 
+````mdx-code-block
 ```json
 chia rpc wallet nft_get_info '{"coin_id":"nft1ks2cqah7u6hjtj2q8vaem9a8e9n6v8rtxlzxzjs6zev8x3djevtq2kd8wn"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "nft_info": {
@@ -525,6 +563,7 @@ Response:
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -532,7 +571,7 @@ Response:
 
 ### `nft_get_nfts`
 
-Functionality: Show all NFTs in a given wallet
+Functionality: List the NFTs in a given wallet, or in all wallets if no wallet is given
 
 Usage: chia rpc wallet [OPTIONS] nft_get_nfts [REQUEST]
 
@@ -545,21 +584,24 @@ Options:
 
 Request Parameters:
 
-| Flag        | Type   | Required | Description                                                        |
-| :---------- | :----- | :------- | :----------------------------------------------------------------- |
-| wallet_id   | NUMBER | True     | The Wallet ID from which to retrieve the NFTs                      |
-| start_index | NUMBER | False    | The NFT index at which to start retrieving the NFTs [Default: `0`] |
-| num         | NUMBER | False    | The maximum number of NFTs to retrieve [Default: `0`]              |
+| Flag        | Type   | Required | Description                                                                                          |
+| :---------- | :----- | :------- | :--------------------------------------------------------------------------------------------------- |
+| wallet_id   | NUMBER | False    | The Wallet ID from which to retrieve the NFTs [Default: `null`, which lists the NFTs in all wallets] |
+| start_index | NUMBER | False    | The NFT index at which to start retrieving the NFTs [Default: `0`]                                   |
+| num         | NUMBER | False    | The maximum number of NFTs to retrieve [Default: `50`]                                               |
 
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc wallet nft_get_nfts '{"wallet_id": 2}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
     "nft_list": [
@@ -591,6 +633,7 @@ Response:
     "wallet_id": 2
 }
 ```
+````
 
 </details>
 
@@ -614,12 +657,15 @@ Request Parameters: None
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc wallet nft_get_wallets_with_dids
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "nft_wallets": [
@@ -632,6 +678,7 @@ Response:
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -659,18 +706,22 @@ Request Parameters:
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc wallet nft_get_wallet_did '{"wallet_id": 5}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "did_id": "did:chia:1kzxqrt8f2h8psr8zuzen9dxgmxx5v35s0rj3jy637qjannu3zlesds0el5",
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -718,6 +769,7 @@ Request Parameters:
 <details>
 <summary>Example 1 - Mint an NFT without using a DID</summary>
 
+````mdx-code-block
 ```json
 chia rpc wallet nft_mint_nft '{
   "wallet_id": 3,
@@ -727,14 +779,16 @@ chia rpc wallet nft_mint_nft '{
   "hash": "14836b86a48e1b2b5e857213af97534704475b4c155d34b2cb83ed4b7cba2bb0"
 }'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "spend_bundle": {
     "aggregated_signature": "0xacadbf688d91d3c8526f80c75a3644f5a2b864c6989249ea73d9efd884aa6336aca19d348feb64bbc0b47eb485e88cbd0c8661f96607f74db2924124ef7ec6a3889a57ab5fa84ab8102894f7de9bceae2089861db9e758ed7645ed7c6c8e05b9",
-    "coin_solutions": [
+    "coin_spends": [
       {
         "coin": {
           "amount": 989949999975,
@@ -768,12 +822,14 @@ Response:
   "wallet_id": 2
 }
 ```
+````
 
 </details>
 
 <details>
 <summary>Example 2 - Mint an NFT with a DID. Specify data, metadata, and license URIs and hashes, as well as royalties</summary>
 
+````mdx-code-block
 ```json
 chia rpc wallet nft_mint_nft '{
   "wallet_id": 4,
@@ -790,14 +846,16 @@ chia rpc wallet nft_mint_nft '{
   "edition_total": 5
 }'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "spend_bundle": {
     "aggregated_signature": "0xb05cdc06d4d74cf284cc7b4c759897ed080270377f1154d879d4cbd8696d1e0a60666cc486864a32a3ca25eb3ff2831c04be3526fe8912462c19a78beb96154f09e919a1e94dfb8d555897ef556db70af54db412a5e6609bcb0223241aab2ed4",
-    "coin_solutions": [
+    "coin_spends": [
       {
         "coin": {
           "amount": 989949999973,
@@ -840,16 +898,20 @@ Response:
   "wallet_id": 4
 }
 ```
+````
 
 Show the result of running Example 2:
 
+````mdx-code-block
 ```json
 chia wallet nft list -i 4
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 NFT identifier:            nft1sg0a6yl7yz2xduwxnkpwh9gu7ccd9r5srshpg2za3ft5m00qxnzqs0up49
 Launcher coin ID:          821fdd13fe209466f1c69d82eb951cf630d28e901c2e14285d8a574dbde034c4
 Launcher puzhash:          eff07522495060c066f66f32acc2a77e3a3e737aca8baea4d1a64ea4cdc13da9
@@ -877,6 +939,7 @@ Metadata URIs:
 License URIs:
    https://license_example.com, https://license_example2.com
 ```
+````
 
 </details>
 
@@ -899,7 +962,7 @@ Request Parameters:
 
 | Flag          | Type         | Required | Description                                                                                                                                                                              |
 | :------------ | :----------- | :------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| nft_coin_list | STRING ARRAY | True     | A list of coin IDs corresponding to the NFTs, along with the current wallet_ids. Syntax: `[{"nft_coin_id": COIN_ID/NFT_ID, "wallet_id": WALLET_ID}, ...]`                                |
+| nft_coin_list | OBJECT ARRAY | True     | A list of coin IDs corresponding to the NFTs, along with the current wallet_ids. Syntax: `[{"nft_coin_id": COIN_ID/NFT_ID, "wallet_id": WALLET_ID}, ...]`                                |
 | did_id        | STRING       | False    | The ID of the DID to which to transfer the NFTs. [Default: no DID (reset the NFTs' DIDs)]                                                                                                |
 | fee           | NUMBER       | False    | An optional blockchain fee                                                                                                                                                               |
 | reuse_puzhash | BOOLEAN      | False    | If `true`, will not generate a new puzzle hash / address for this transaction only. Note that setting this parameter to `true` will override the global default setting from config.yaml |
@@ -907,19 +970,22 @@ Request Parameters:
 <details>
 <summary>Example</summary>
 
-Move four NFTs from one DID (wallet_id 6) to another (did:chia:1cxw5dqug4gavvgylx88zfkmqv235ryr6j9tvyjwwuga0pa52wjvqavdyar):
+Move four NFTs from one DID (wallet_id 5) to another (did:chia:1cxw5dqug4gavvgylx88zfkmqv235ryr6j9tvyjwwuga0pa52wjvqavdyar):
 
+````mdx-code-block
 ```json
 chia rpc wallet nft_set_did_bulk '{"nft_coin_list": [{"nft_coin_id": "0x473da488ddc642669776c16b532efa460a48978b108e25b0a2f8e98ee8ab0290", "wallet_id": 5}, {"nft_coin_id": "0x22d23d4b99cd2f4c01f203dc1f54417ffb9874f203bef0df5d57ba75b2db51b9", "wallet_id": 5}, {"nft_coin_id": "0x27f9232ad5c9b05bd5527de82961893004e6843d85853f8bdab9c148934b51a8", "wallet_id": 5}, {"nft_coin_id": "0xd7bdfb0eea92134936c9a70ab30c577ca62759508feaa96eba62c3c911fc9eff", "wallet_id": 5}], "did_id": "did:chia:1cxw5dqug4gavvgylx88zfkmqv235ryr6j9tvyjwwuga0pa52wjvqavdyar", "fee": 1000}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "spend_bundle": {
     "aggregated_signature": "0x81ac8d9f6be9d77c5ab776d88cb140dd02c2bd5a3c42234d796766085d847f40fa693a95e1e3142f2693ced1c136cc2503e631c3ca78b38e977d002e79723a45ee169b029b709866ca2951a48bf8fea01095f5997835bd3a3d45ddc9f77496dd",
-    "coin_solutions": [
+    "coin_spends": [
       {
         "coin": {
           "amount": 1,
@@ -980,6 +1046,7 @@ Response:
   "wallet_id": [5]
 }
 ```
+````
 
 </details>
 
@@ -1000,25 +1067,28 @@ Options:
 
 Request Parameters:
 
-| Flag          | Type    | Required | Description                                                                                                                                                                              |
-| :------------ | :------ | :------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| wallet_id     | NUMBER  | True     | The Wallet ID that holds the NFT on which to set the DID                                                                                                                                 |
-| nft_coin_id   | NUMBER  | True     | The coin ID of the NFT on which to set the DID                                                                                                                                           |
-| did_id        | NUMBER  | False    | Optionally specify the DID to be associated with this NFT. If this parameter is not specified, the DID will be Unassigned                                                                |
-| fee           | NUMBER  | False    | The one-time blockchain fee to be used upon adding a URI                                                                                                                                 |
-| reuse_puzhash | BOOLEAN | False    | If `true`, will not generate a new puzzle hash / address for this transaction only. Note that setting this parameter to `true` will override the global default setting from config.yaml |
+| Flag          | Type       | Required | Description                                                                                                                                                                              |
+| :------------ | :--------- | :------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| wallet_id     | NUMBER     | True     | The Wallet ID that holds the NFT on which to set the DID                                                                                                                                 |
+| nft_coin_id   | HEX STRING | True     | The coin ID of the NFT on which to set the DID                                                                                                                                           |
+| did_id        | STRING     | False    | Optionally specify the DID (`did:chia:...`) to be associated with this NFT. If this parameter is not specified, the DID will be Unassigned                                               |
+| fee           | NUMBER     | False    | The one-time blockchain fee to be used upon setting the DID                                                                                                                              |
+| reuse_puzhash | BOOLEAN    | False    | If `true`, will not generate a new puzzle hash / address for this transaction only. Note that setting this parameter to `true` will override the global default setting from config.yaml |
 
 <details>
 <summary>Example</summary>
 
 First, we'll show the details of an NFT that is not associated with a DID:
 
+````mdx-code-block
 ```json
 chia rpc wallet nft_get_nfts '{"wallet_id": 4}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "nft_list": [
@@ -1060,22 +1130,26 @@ Response:
   "wallet_id": 4
 }
 ```
+````
 
 Note that the `owner_did` is `null`.
 
 Next, set the DID for that NFT:
 
+````mdx-code-block
 ```json
 chia rpc wallet nft_set_nft_did '{"wallet_id": 4, "nft_coin_id": "0x46a6638642eeea83432d7fe419882ed5aeb2ed82e2490cea40279a5ffe7ac1ff", "did_id": "did:chia:1kzxqrt8f2h8psr8zuzen9dxgmxx5v35s0rj3jy637qjannu3zlesds0el5", "fee": 1000000}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "spend_bundle": {
     "aggregated_signature": "0xa6d77997f9fb6bea397f26b38a640c54cc24a789451dc4344dedf817256c91e2f5d26ac763a54d739e7816d47d809ed307ffba60f4d01318767ecab35fe83f1c2ed11710de4f47be165e0c3178bd41c81b571547eae7ad6dd947c30a1eddd23f",
-    "coin_solutions": [
+    "coin_spends": [
       {
         "coin": {
           "amount": 1,
@@ -1109,15 +1183,19 @@ Response:
   "wallet_id": 4
 }
 ```
+````
 
 Finally, after waiting for the transaction to be accepted, verify that the NFT now includes the correct DID in its info:
 
+````mdx-code-block
 ```json
 chia rpc wallet nft_get_nfts '{"wallet_id": 5}'
 ```
+````
 
 In the response, `owner_did` is now set:
 
+````mdx-code-block
 ```json
 {
   "nft_list": [
@@ -1159,6 +1237,7 @@ In the response, `owner_did` is now set:
   "wallet_id": 5
 }
 ```
+````
 
 </details>
 
@@ -1179,26 +1258,30 @@ Options:
 
 Request Parameters:
 
-| Flag           | Type    | Required | Description                                         |
-| :------------- | :------ | :------- | :-------------------------------------------------- |
-| wallet_id      | NUMBER  | True     | The ID of an NFT wallet                             |
-| coin_id        | NUMBER  | True     | The coin_id of the NFT on which to set the status   |
-| in_transaction | BOOLEAN | True     | A boolean to set the transaction status for the NFT |
+| Flag           | Type       | Required | Description                                         |
+| :------------- | :--------- | :------- | :-------------------------------------------------- |
+| wallet_id      | NUMBER     | True     | The ID of an NFT wallet                             |
+| coin_id        | HEX STRING | True     | The coin_id of the NFT on which to set the status   |
+| in_transaction | BOOLEAN    | True     | A boolean to set the transaction status for the NFT |
 
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
- chia rpc wallet nft_set_nft_status '{"wallet_id": 5, "coin_id": "0xb08c01ace955ce180ce2e0b332b4c8d98d46469078e5191351f025d9cf9117f3", "in_transaction": false}'
+chia rpc wallet nft_set_nft_status '{"wallet_id": 5, "coin_id": "0xb08c01ace955ce180ce2e0b332b4c8d98d46469078e5191351f025d9cf9117f3", "in_transaction": false}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -1221,7 +1304,7 @@ Request Parameters:
 
 | Flag           | Type         | Required | Description                                                                                                                                                                              |
 | :------------- | :----------- | :------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| nft_coin_list  | STRING ARRAY | True     | A list of coin IDs corresponding to the NFTs, along with the current wallet_ids. Syntax: `[{"nft_coin_id": COIN_ID/NFT_ID, "wallet_id": WALLET_ID}, ...]`                                |
+| nft_coin_list  | OBJECT ARRAY | True     | A list of coin IDs corresponding to the NFTs, along with the current wallet_ids. Syntax: `[{"nft_coin_id": COIN_ID/NFT_ID, "wallet_id": WALLET_ID}, ...]`                                |
 | target_address | STRING       | True     | The address to which to transfer the NFTs                                                                                                                                                |
 | fee            | NUMBER       | False    | An optional blockchain fee                                                                                                                                                               |
 | reuse_puzhash  | BOOLEAN      | False    | If `true`, will not generate a new puzzle hash / address for this transaction only. Note that setting this parameter to `true` will override the global default setting from config.yaml |
@@ -1231,17 +1314,20 @@ Request Parameters:
 
 Transfer four NFTs from wallet 6 to a new address (this will also remove them from their DID custody):
 
+````mdx-code-block
 ```json
-chia rpc wallet nft_set_did_bulk '{"nft_coin_list": [{"nft_coin_id": "0x78642d793fc219447d4e6bdc85b6fd2cb8cdf0e42eee48b5412018dcc584544d", "wallet_id": 6}, {"nft_coin_id": "0x96de11e05af1dce57f9d24f20a707bd6b96af5e711888aba91782c1d5fbd7ee1", "wallet_id": 6}, {"nft_coin_id": "0xac2e92501afd2c4e9f5ac2dd9d1b997b01fec0f3f40ac2cb3c2d7472f0f3555d", "wallet_id": 6}, {"nft_coin_id": "0x022efec74cb30cf6782a3dfd87a3980530be9ec9ea1522959d1e1abf052aafb8", "wallet_id": 6}], "target_address": "xch15klzg5wjtla4mkudrwrqpjg55g3fdwje87kp9us4wa9r6sulqaes5yfm56", "fee": 1}'
+chia rpc wallet nft_transfer_bulk '{"nft_coin_list": [{"nft_coin_id": "0x78642d793fc219447d4e6bdc85b6fd2cb8cdf0e42eee48b5412018dcc584544d", "wallet_id": 6}, {"nft_coin_id": "0x96de11e05af1dce57f9d24f20a707bd6b96af5e711888aba91782c1d5fbd7ee1", "wallet_id": 6}, {"nft_coin_id": "0xac2e92501afd2c4e9f5ac2dd9d1b997b01fec0f3f40ac2cb3c2d7472f0f3555d", "wallet_id": 6}, {"nft_coin_id": "0x022efec74cb30cf6782a3dfd87a3980530be9ec9ea1522959d1e1abf052aafb8", "wallet_id": 6}], "target_address": "xch15klzg5wjtla4mkudrwrqpjg55g3fdwje87kp9us4wa9r6sulqaes5yfm56", "fee": 1}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "spend_bundle": {
     "aggregated_signature": "0x91dc1253787127bc16981df0e189a2f564219dae61d0f927804ade535b9eb1c21d8410d1c2f773863eeeaae1c4c6954f05de19cba4048e7b7d3c83c69d76b7762ab7305eb01fad301c5fb7ab566fb072fa1a261edc56bb2825909d6a906cfc11",
-    "coin_solutions": [
+    "coin_spends": [
       {
         "coin": {
           "amount": 1,
@@ -1293,6 +1379,7 @@ Response:
   "wallet_id": [6]
 }
 ```
+````
 
 </details>
 
@@ -1316,7 +1403,7 @@ Request Parameters:
 | Flag           | Type       | Required | Description                                                                                                                                                                              |
 | :------------- | :--------- | :------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | wallet_id      | NUMBER     | True     | The Wallet ID of the NFT to transfer                                                                                                                                                     |
-| target_address | STRING     | True     | The address to transfer the NFT to. For NFT0 this must be an XCH address. For NFT1 this could also be a DID address                                                                      |
+| target_address | STRING     | True     | The address to transfer the NFT to. Use an XCH address (`xch1...`, or `txch1...` on testnet). The prefix is not checked: a DID address would send the NFT to an unspendable puzzle hash  |
 | nft_coin_id    | HEX STRING | True     | The coin ID of the NFT to transfer                                                                                                                                                       |
 | fee            | NUMBER     | False    | The one-time blockchain fee to be used upon transferring the NFT                                                                                                                         |
 | reuse_puzhash  | BOOLEAN    | False    | If `true`, will not generate a new puzzle hash / address for this transaction only. Note that setting this parameter to `true` will override the global default setting from config.yaml |
@@ -1324,6 +1411,7 @@ Request Parameters:
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc wallet nft_transfer_nft '
 {
@@ -1333,14 +1421,16 @@ chia rpc wallet nft_transfer_nft '
     "fee": 10000000
 }'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "spend_bundle": {
     "aggregated_signature": "0xa309c0f92836f8026b7a0ed72db29b6505b11ace1fb2bfb5ab75a32184b50d11ef31f935fd383301bf38fa3d4211e06a0ddc8a27f48f6aa71c73e86a45056066d9ebe71c504494d079eb7cd74e7f7cf2f9e6c193790e3caa8cc7169afe3e320b",
-    "coin_solutions": [
+    "coin_spends": [
       {
         "coin": {
           "amount": 1,
@@ -1365,6 +1455,7 @@ Response:
   "wallet_id": 2
 }
 ```
+````
 
 </details>
 

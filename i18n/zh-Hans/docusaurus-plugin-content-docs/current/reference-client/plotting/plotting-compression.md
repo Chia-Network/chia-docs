@@ -57,7 +57,7 @@ In order to calculate your potential profits from farming at various compression
 
 ### Max farm size estimator
 
-The third-party website [xch.farm](https://xch.farm/max-farm-size) has tables for estimating your farm's maximum capacity depending on your CPU/GPU setup. Be sure to pay attention to the `June 2024` column when planning your farm. If your harvester is capable of handling your desired number of plots listed in this column, you should be good to go until 2027 or later.
+The third-party website [xch.farm](https://xch.farm/max-farm-size) has tables for estimating your farm's maximum capacity depending on your CPU/GPU setup. Be sure to pay attention to the `June 2024` column when planning your farm, which reflects the current plot filter of 256. If your harvester is capable of handling your desired number of plots listed in this column, you should be good to go until the filter is reduced to 128 in June 2027.
 
 ### BladeBit Simulate
 
@@ -67,7 +67,7 @@ See the [CLI reference](/reference-client/cli-reference/plotter-cli#simulate) fo
 
 :::info
 
-The simulator's default values are typically fine, other than the filter size. For context, starting in June 2024 the plot filter will be reduced from 512 to 256. At this point, twice as many plots will pass the filter, so your harvester's workload will effectively double. You are recommended to use `-f 256` with the simulator to prepare for this event. For more information on the plot filter, see our [FAQ](/chia-blockchain/resources/faq#what-is-the-plot-filter-and-why-didnt-my-plot-pass-it).
+The simulator's default values are typically fine, other than the filter size. For context, since June 2024 the plot filter has been 256 (it was 512 before). It is scheduled to be reduced to 128 in June 2027 (block height 10,542,000). At that point, twice as many plots will pass the filter, so your harvester's workload will effectively double. Use `-f 256` with the simulator for the current filter, or `-f 128` to plan beyond June 2027. For more information on the plot filter, see our [FAQ](/chia-blockchain/resources/faq#what-is-the-plot-filter-and-why-didnt-my-plot-pass-it).
 
 :::
 

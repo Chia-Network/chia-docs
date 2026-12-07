@@ -254,7 +254,7 @@ Click the gear icon in the lower left corner of the reference wallet, then click
   </div>
   <br />
 
-To configure the commands that are provided to dApps, you can edit (locally) [chia-blockchain-gui/blob/main/packages/gui/src/constants/WalletConnectCommands.tsx](https://github.com/Chia-Network/chia-blockchain-gui/blob/main/packages/gui/src/constants/WalletConnectCommands.tsx).
+To configure the commands that are provided to dApps, you can edit (locally) [chia-blockchain-gui/blob/main/packages/gui/src/electron/commands/Commands.ts](https://github.com/Chia-Network/chia-blockchain-gui/blob/main/packages/gui/src/electron/commands/Commands.ts).
 This file acts as a middle layer between the wallet and the dApp. It can also be used to control privacy settings.
 
 ---

@@ -218,7 +218,14 @@ Options:
 | `-u`          | `--pool-url`        | TEXT    | False    | HTTPS host:port of the pool; required when `--state` is `pool`.                    |
 | `-m`          | `--fee`             | XCH     | True     | Fee per transaction in XCH (used twice: singleton creation and init) [default: 0]. |
 | `-y`          | `--yes`             | None    | False    | No prompts.                                                                        |
+| `-v`          | `--version`         | CHOICE  | True     | Version of the plot NFT: `1` or `2` [default: 1].                                  |
 | `-h`          | `--help`            | None    | False    | Show a help message and exit.                                                      |
+
+:::note
+
+Version `2` creates a plot NFT for the Pooling Protocol v2 ([CHIP-59](https://github.com/Chia-Network/chips/pull/203), draft). It is not enabled by default: unless the `CHIA_PLOTNFT_V2_ENABLED` environment variable is set to a value other than `false` (for example `TRUE`), the command prints `Version 2 PlotNFTs not currently supported` and does nothing.
+
+:::
 
 <details>
 <summary>Example</summary>

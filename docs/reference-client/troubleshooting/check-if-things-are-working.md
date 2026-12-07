@@ -74,9 +74,10 @@ Here are some commands you can use to examine `debug.log` for problems.
 
 - Linux/macOS:
   - `tail ~/.chia/mainnet/log/debug.log | grep eligible`
+  - `grep -E "Found [1-9][0-9]* V1 proofs|[1-9][0-9]* V2 qualities" ~/.chia/mainnet/log/debug.log*`
 - Windows Powershell:
   - `Select-String -Path "~\.chia\mainnet\log\debug*" -Pattern "eligible"`
-  - `Select-String -Path "~\.chia\mainnet\log\debug*" -Pattern "Found [^0] proof"`
+  - `Select-String -Path "~\.chia\mainnet\log\debug*" -Pattern "Found [1-9]\d* V1 proofs|[1-9]\d* V2 qualities"`
   - `Select-String -Path "~\.chia\mainnet\log\debug*" -Pattern "Farmed unfinished_block"`
   - `Get-Content -Path "~\.chia\mainnet\log\debug.log" -Wait | Select-String -Pattern "found"`
 

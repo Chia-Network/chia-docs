@@ -9,7 +9,7 @@ Keep in mind that the logic discussed here is only guaranteed to be valid on far
 
 :::
 
-When the farmer makes a block, they will select the highest fee-per-cost transactions from the mempool until they reach the maximum block size. These spend bundles are combined into one large spend bundle, which is guaranteed to be valid, since all spend bundles in the mempool must spend disjointed coins.
+When the farmer makes a block, they will select the highest fee-per-cost transactions from the mempool until they reach the maximum block size. Starting with version 2.7.6, transactions paying less than the farmer's [minimum fee for block inclusion](/chia-blockchain/architecture/mempool/fees/#minimum-block-fee) (4 mojos per cost by default) are left out. These spend bundles are combined into one large spend bundle, which is guaranteed to be valid, since all spend bundles in the mempool must spend disjointed coins.
 
 For example, in the coin set model, Coin A can have a rule that says "I can only be spent in the same block as Coin B is spent," but Coin A is not allowed to spend Coin B directly. This property allows for the parallelization of validation and block creation -- as long as a block's input and output amounts match up, and every coin that is spent in the same block follows its own rules, the block will be valid. Because of this, the aggregate spend bundle has a single aggregate signature, which is a combination of every signature from every transaction in that block.
 
@@ -26,6 +26,8 @@ The algorithm for picking transactions has been designed to have linear complexi
 As stated above, the mempool data structure maintains all mempool items ordered by fee per cost, highest fee first.
 
 This lets the mempool pick transactions one at a time until either the mempool is empty, or the block is full (the cost limit is reached), which therefore will maximize the fee the farmer collects.
+
+Starting with version 2.7.6, the mempool skips any item whose fee is less than its CLVM cost multiplied by the node's `minimum_block_fee_per_cost` setting (in the `full_node` section of `config.yaml`; `4` by default, `0` disables it). Skipped items stay in the mempool. The minimum stops applying once the peak block's timestamp reaches November 3, 2027 (00:00 UTC). For details, see [Minimum Fee for Block Inclusion](/chia-blockchain/architecture/mempool/fees/#minimum-block-fee).
 
 Prior to version 2.5.4, the mempool picked transactions as a separate step from serializing the resulting block generator. This limited the mempool to picking transactions until it estimated to have reached the block cost limit, assuming CLVM compression would not save anything. The problem with this was that if puzzles compressed well, the size cost of the block was overestimated. The final block therefore was not as full as it could have been. This was noted on testnet11 with a full mempool, but some blocks were farmed only 11% full.
 
