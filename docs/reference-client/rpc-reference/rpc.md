@@ -241,7 +241,7 @@ Each service is composed of a managed object, an API for control, and an RPC API
 
 ## Log Levels
 
-Added in version 2.5.1, the below RPCs are for interacting with log levels for the various services while they are running running.
+Added in version 2.5.1, the below RPCs are for interacting with log levels for the various services while they are running.
 
 ### `get_log_level`
 
