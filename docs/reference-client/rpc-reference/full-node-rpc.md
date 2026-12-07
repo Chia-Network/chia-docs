@@ -3380,7 +3380,9 @@ Response:
 
 ````mdx-code-block
 ```json
-{}
+{
+  "success": true
+}
 ```
 ````
 
