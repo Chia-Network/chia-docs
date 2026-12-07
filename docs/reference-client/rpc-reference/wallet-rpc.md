@@ -45,9 +45,12 @@ Options:
 
 Request Parameters:
 
-| Flag     | Type       | Required | Description                                           |
-| :------- | :--------- | :------- | :---------------------------------------------------- |
-| mnemonic | TEXT ARRAY | True     | A 24-word mnemonic seed phrase, expressed as an array |
+| Flag     | Type       | Required | Description                                                   |
+| :------- | :--------- | :------- | :------------------------------------------------------------ |
+| mnemonic | TEXT ARRAY | True     | A 24-word mnemonic seed phrase, expressed as an array         |
+| label    | STRING     | False    | A label to store with the key in the keychain [Default: None] |
+
+The label must be unique across your keys and at most 65 characters long. It cannot be empty, contain newlines or tabs, or start or end with whitespace. If the label is invalid or already in use, the key is not added.
 
 <details>
 <summary>Example</summary>
