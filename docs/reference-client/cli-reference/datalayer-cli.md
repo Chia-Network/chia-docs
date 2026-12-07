@@ -257,7 +257,150 @@ Response:
 ```
 ````
 
-With `--verbose`, the response also includes a `txs` list containing the transaction records that created the store.
+Create a data store with verbose output, which adds the `txs` transaction records that created the store:
+
+````mdx-code-block
+```bash
+chia data create_data_store -m 0.000000001 --verbose
+```
+````
+
+Response:
+
+````mdx-code-block
+```json
+{
+  "id": "31264f736a07683097a4b1bbedfa3b4d12631af1595b3905907a441bafb79c61",
+  "success": true,
+  "txs": [
+    {
+      "additions": [
+        {
+          "amount": 1,
+          "parent_coin_info": "0x7a97a37cac145bd13b4da93c496dc32e83a526918727e0f6a1c305af996726e9",
+          "puzzle_hash": "0xeff07522495060c066f66f32acc2a77e3a3e737aca8baea4d1a64ea4cdc13da9"
+        },
+        {
+          "amount": 10983998895994,
+          "parent_coin_info": "0x7a97a37cac145bd13b4da93c496dc32e83a526918727e0f6a1c305af996726e9",
+          "puzzle_hash": "0xdc2d295cce761abd4123d03e7135c670d6c0ad39ec4e66503cec336439e8a2fb"
+        },
+        {
+          "amount": 1,
+          "parent_coin_info": "0x31264f736a07683097a4b1bbedfa3b4d12631af1595b3905907a441bafb79c61",
+          "puzzle_hash": "0xba017f832d945b23f7b0a3dc4850a3bb9aff6e92cd2a333a7987b60ced1dab0a"
+        }
+      ],
+      "amount": 1,
+      "confirmed": false,
+      "confirmed_at_height": 0,
+      "created_at_time": 1660784389,
+      "fee_amount": 1000,
+      "memos": {},
+      "name": "0x76d1e179a15f097c116e75c73486c3d47f7ebbb4791b5216a2828807f4ad9a5f",
+      "removals": [
+        {
+          "amount": 10983998896995,
+          "parent_coin_info": "0x110a907b5676553746e75623dd32ad231c080e9dabe50a99bc43beebaaa13531",
+          "puzzle_hash": "0x3f5ea6f0f46c1d76fbc72e4116895536f7b7b167f9d9e5a38d708ad3e3fd434a"
+        },
+        {
+          "amount": 1,
+          "parent_coin_info": "0x7a97a37cac145bd13b4da93c496dc32e83a526918727e0f6a1c305af996726e9",
+          "puzzle_hash": "0xeff07522495060c066f66f32acc2a77e3a3e737aca8baea4d1a64ea4cdc13da9"
+        }
+      ],
+      "sent": 10,
+      "sent_to": [],
+      "spend_bundle": {
+        "aggregated_signature": "0xb600c2cd9ddafb6655e14fe99b293a742746ba82ef3f05b8bb3a375af0d3824011a1909348a16745e19f826aceb2534e08c0d939f01eb92f9bfac5eb8cf0c97bad353d5e0fa89f95f329c45c5797d59fe4b1a8ce23fa6a64bd2ac385170fedd5",
+        "coin_spends": [
+          {
+            "coin": {
+              "amount": 10983998896995,
+              "parent_coin_info": "0x110a907b5676553746e75623dd32ad231c080e9dabe50a99bc43beebaaa13531",
+              "puzzle_hash": "0x3f5ea6f0f46c1d76fbc72e4116895536f7b7b167f9d9e5a38d708ad3e3fd434a"
+            },
+            "puzzle_reveal": "0xff02ffff01ff02ffff01ff02ffff03ff0bffff01ff02ffff03ffff09ff05ffff1dff0bffff1effff0bff0bffff02ff06ffff04ff02ffff04ff17ff8080808080808080ffff01ff02ff17ff2f80ffff01ff088080ff0180ffff01ff04ffff04ff04ffff04ff05ffff04ffff02ff06ffff04ff02ffff04ff17ff80808080ff80808080ffff02ff17ff2f808080ff0180ffff04ffff01ff32ff02ffff03ffff07ff0580ffff01ff0bffff0102ffff02ff06ffff04ff02ffff04ff09ff80808080ffff02ff06ffff04ff02ffff04ff0dff8080808080ffff01ff0bffff0101ff058080ff0180ff018080ffff04ffff01b0a50a6518ead71676147c2ee69111eaf7ad247fc624f4ae8e7c2a7fdfd28c8a31560183506bfa9c657af220e0caacc378ff018080",
+            "solution": "0xff80ffff01ffff33ffa0eff07522495060c066f66f32acc2a77e3a3e737aca8baea4d1a64ea4cdc13da9ff0180ffff33ffa0dc2d295cce761abd4123d03e7135c670d6c0ad39ec4e66503cec336439e8a2fbff8609fd695a377a80ffff34ff8203e880ffff3cffa0b7fe85c45d675c4798e49b89c334dc345acdecb7955467e849c367b47495700e80ffff3dffa0cb7418c46c146ecf8515b5ec562c8d6884c6ff5a28daecfdb4a37301b3b92bb38080ff8080"
+          },
+          {
+            "coin": {
+              "amount": 1,
+              "parent_coin_info": "0x7a97a37cac145bd13b4da93c496dc32e83a526918727e0f6a1c305af996726e9",
+              "puzzle_hash": "0xeff07522495060c066f66f32acc2a77e3a3e737aca8baea4d1a64ea4cdc13da9"
+            },
+            "puzzle_reveal": "0xff02ffff01ff04ffff04ff04ffff04ff05ffff04ff0bff80808080ffff04ffff04ff0affff04ffff02ff0effff04ff02ffff04ffff04ff05ffff04ff0bffff04ff17ff80808080ff80808080ff808080ff808080ffff04ffff01ff33ff3cff02ffff03ffff07ff0580ffff01ff0bffff0102ffff02ff0effff04ff02ffff04ff09ff80808080ffff02ff0effff04ff02ffff04ff0dff8080808080ffff01ff0bffff0101ff058080ff0180ff018080",
+            "solution": "0xffa0ba017f832d945b23f7b0a3dc4850a3bb9aff6e92cd2a333a7987b60ced1dab0aff01ffffa00000000000000000000000000000000000000000000000000000000000000000ffa0a5927d1773b24c508abb547f7fb803c57841dc2ef85c3074707355830ddb1f7e8080"
+          }
+        ]
+      },
+      "to_address": "xch1qgpqyqszqgpqyqszqgpqyqszqgpqyqszqgpqyqszqgpqyqszqgpqzc0j4g",
+      "to_puzzle_hash": "0x0202020202020202020202020202020202020202020202020202020202020202",
+      "trade_id": null,
+      "type": 0,
+      "valid_times": {
+        "max_blocks_after_created": null,
+        "max_height": null,
+        "max_secs_after_created": null,
+        "max_time": null,
+        "min_blocks_since_created": null,
+        "min_height": null,
+        "min_secs_since_created": null,
+        "min_time": null
+      },
+      "wallet_id": 0
+    },
+    {
+      "additions": [
+        {
+          "amount": 1,
+          "parent_coin_info": "0x7a97a37cac145bd13b4da93c496dc32e83a526918727e0f6a1c305af996726e9",
+          "puzzle_hash": "0xeff07522495060c066f66f32acc2a77e3a3e737aca8baea4d1a64ea4cdc13da9"
+        },
+        {
+          "amount": 10983998895994,
+          "parent_coin_info": "0x7a97a37cac145bd13b4da93c496dc32e83a526918727e0f6a1c305af996726e9",
+          "puzzle_hash": "0xdc2d295cce761abd4123d03e7135c670d6c0ad39ec4e66503cec336439e8a2fb"
+        }
+      ],
+      "amount": 1,
+      "confirmed": false,
+      "confirmed_at_height": 0,
+      "created_at_time": 1660784389,
+      "fee_amount": 1000,
+      "memos": {},
+      "name": "0xa3128e387ecc892f9b4d7e0178ee3fab5620659b0dabcf34dd3305e0e10d221d",
+      "removals": [
+        {
+          "amount": 10983998896995,
+          "parent_coin_info": "0x110a907b5676553746e75623dd32ad231c080e9dabe50a99bc43beebaaa13531",
+          "puzzle_hash": "0x3f5ea6f0f46c1d76fbc72e4116895536f7b7b167f9d9e5a38d708ad3e3fd434a"
+        }
+      ],
+      "sent": 0,
+      "sent_to": [],
+      "spend_bundle": null,
+      "to_address": "xch1alc82gjf2psvqehkdue2es480caruum6e296afx35e82fnwp8k5s6vrrej",
+      "to_puzzle_hash": "0xeff07522495060c066f66f32acc2a77e3a3e737aca8baea4d1a64ea4cdc13da9",
+      "trade_id": null,
+      "type": 1,
+      "valid_times": {
+        "max_blocks_after_created": null,
+        "max_height": null,
+        "max_secs_after_created": null,
+        "max_time": null,
+        "min_blocks_since_created": null,
+        "min_height": null,
+        "min_secs_since_created": null,
+        "min_time": null
+      },
+      "wallet_id": 1
+    }
+  ]
+}
+```
+````
 
 </details>
 
