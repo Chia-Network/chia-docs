@@ -46,35 +46,11 @@ chia rpc wallet dao_get_treasury_balance '{\"wallet_id\": 2}'
 
 </details>
 
-The sections below document **wallet** RPCs (`chia rpc wallet`) from when the DAO wallet still existed. On current releases, start from [Wallet RPC](/reference-client/rpc-reference/wallet-rpc); `chia rpc wallet get_routes` does not expose `dao_*` commands after the removal noted above.
+The sections below document **wallet** RPCs (`chia rpc wallet`) from when the DAO wallet still existed. On current releases, start from [Wallet RPC](/reference-client/rpc-reference/wallet-rpc); the list that [`get_routes`](/reference-client/rpc-reference/wallet-rpc#get_routes) returns there no longer includes any `dao_*` command. The examples below reflect the DAO wallet as it shipped before its removal; long hashes and transaction records are shortened with `…`, and some response values are illustrative rather than captured from a running node.
 
-### `get_routes`
+<!-- Legacy anchors preserved for external links -->
 
-Functionality: List every path on the wallet RPC server (`WalletRpcApi` plus shared `RpcServer` routes).
-
-Usage: chia rpc wallet [OPTIONS] get_routes [REQUEST]
-
-Options:
-
-| Short Command | Long Command | Type     | Required | Description                                                                           |
-| :------------ | :----------- | :------- | :------- | :------------------------------------------------------------------------------------ |
-| -j            | --json-file  | FILENAME | False    | Optionally instead of REQUEST you can provide a json file containing the request data |
-| -h            | --help       | None     | False    | Show a help message and exit                                                          |
-
-Request Parameters: None
-
-<details>
-<summary>Example</summary>
-
-```json
-chia rpc wallet get_routes
-```
-
-Response:
-
-The canonical sorted list is on [Wallet RPC — get_routes](/reference-client/rpc-reference/wallet-rpc#get_routes).
-
-</details>
+<span id="get_routes"></span>
 
 ---
 
@@ -107,12 +83,15 @@ Request Parameters:
 
 Start by showing the treasury's current balance:
 
+````mdx-code-block
 ```bash
 chia rpc wallet dao_get_treasury_balance '{"wallet_id": 2}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```bash
 {
     "balances": {
@@ -121,15 +100,19 @@ Response:
     "success": true
 }
 ```
+````
 
 Next, add 1 XCH (`1 000 000 000 000` mojos) to the treasury. In this example, the DAO's `wallet_id` is `2` and the funds will be withdrawn from wallet `1`:
 
+````mdx-code-block
 ```bash
 chia rpc wallet dao_add_funds_to_treasury '{"wallet_id": 2, "funding_wallet_id": 1, "amount":1000000000000}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```bash
 {
     "success": true,
@@ -201,15 +184,19 @@ Response:
     "tx_id": "0x9ab12f78338f24f5c2f84a1d83aed2d127b40c107a451891c323464ad0adec63"
 }
 ```
+````
 
 After the transaction has completed, show the balance once again:
 
+````mdx-code-block
 ```bash
 chia rpc wallet dao_get_treasury_balance '{"wallet_id": 2}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```bash
 {
     "balances": {
@@ -218,6 +205,7 @@ Response:
     "success": true
 }
 ```
+````
 
 </details>
 
@@ -241,7 +229,47 @@ Request Parameters:
 | Flag         | Type   | Required | Description                                                                                   |
 | :----------- | ------ | :------- | :-------------------------------------------------------------------------------------------- |
 | wallet_id    | NUMBER | True     | The ID of the wallet whose filter level you would like to adjust. Must be of type `DAOWallet` |
-| filter_level | NUMBER | True     | The new filter level. Propos with fewer votes than this will not be shown.                    |
+| filter_level | NUMBER | True     | The new filter level. Proposals with fewer votes than this will not be shown.                 |
+
+<details>
+<summary>Example</summary>
+
+Hide proposals with fewer than `1000` votes:
+
+````mdx-code-block
+```bash
+chia rpc wallet dao_adjust_filter_level '{"wallet_id": 2, "filter_level": 1000}'
+```
+````
+
+Response:
+
+The reply returns the wallet's stored `dao_info` with the new `filter_below_vote_amount`. Long values are shortened with `…` here:
+
+````mdx-code-block
+```bash
+{
+    "dao_info": {
+        "assets": [
+            null
+        ],
+        "cat_wallet_id": 3,
+        "current_height": 500800,
+        "current_treasury_coin": { … },
+        "current_treasury_innerpuz": "0x…",
+        "dao_cat_wallet_id": 4,
+        "filter_below_vote_amount": 1000,
+        "parent_info": [ … ],
+        "proposals_list": [ … ],
+        "singleton_block_height": 500777,
+        "treasury_id": "0x41b28cbffdd7bbe18913ea84b75887264889ba3948fc9166881ba0bb359bd123"
+    },
+    "success": true
+}
+```
+````
+
+</details>
 
 ---
 
@@ -265,6 +293,39 @@ Request Parameters:
 | wallet_id   | NUMBER | True     | The ID of the wallet that contains the proposal to close. Must be of type `DAOWallet` |
 | proposal_id | STRING | True     | The ID of the proposal to close                                                       |
 | fee         | NUMBER | False    | An optional blockchain fee, in mojos                                                  |
+
+<details>
+<summary>Example</summary>
+
+Close a proposal once [`dao_get_proposal_state`](#dao_get_proposal_state) reports it as `closable`:
+
+````mdx-code-block
+```bash
+chia rpc wallet dao_close_proposal '{"wallet_id": 2, "proposal_id": "0x7b10351e130317fc3f7b6d5e50aeb3b8d63db7545ef5e80836913f5741cdbb22"}'
+```
+````
+
+Response:
+
+Each `{ … }` is a full transaction record like the `tx` shown under [`dao_add_funds_to_treasury`](#dao_add_funds_to_treasury):
+
+````mdx-code-block
+```bash
+{
+    "success": true,
+    "transactions": [
+        { … }
+    ],
+    "tx": { … },
+    "tx_id": "0x…",
+    "unsigned_transactions": [
+        { … }
+    ]
+}
+```
+````
+
+</details>
 
 ---
 
@@ -336,6 +397,40 @@ If the proposal is of type `mint`, then the following **request parameters** are
 | amount             | True     | The number of DAO CATs to mint               |
 | cat_target_address | True     | The xch address that will receive the tokens |
 
+<details>
+<summary>Example</summary>
+
+Propose spending 1 XCH (`1 000 000 000 000` mojos) from the treasury to a puzzle hash, voting with `1000` DAO CATs:
+
+````mdx-code-block
+```bash
+chia rpc wallet dao_create_proposal '{"wallet_id": 2, "proposal_type": "spend", "additions": [{"puzzle_hash": "0xf17580661cae1176e9f1f56376c0354a44f5c9ebee03a8f50a0d6314df8db138", "amount": 1000000000000}], "vote_amount": 1000}'
+```
+````
+
+Response:
+
+`proposal_id` is the ID to pass to the other `dao_*` proposal commands. Each `{ … }` is a full transaction record like the `tx` shown under [`dao_add_funds_to_treasury`](#dao_add_funds_to_treasury):
+
+````mdx-code-block
+```bash
+{
+    "proposal_id": "0x7b10351e130317fc3f7b6d5e50aeb3b8d63db7545ef5e80836913f5741cdbb22",
+    "success": true,
+    "transactions": [
+        { … }
+    ],
+    "tx": { … },
+    "tx_id": "0x…",
+    "unsigned_transactions": [
+        { … }
+    ]
+}
+```
+````
+
+</details>
+
 ---
 
 ### `dao_exit_lockup`
@@ -353,11 +448,44 @@ Options:
 
 Request Parameters:
 
-| Flag      | Type   | Required | Description                                                                          |
-| :-------- | ------ | :------- | :----------------------------------------------------------------------------------- |
-| wallet_id | NUMBER | True     | The ID of the wallet from which to release the DAO CATs. Must be of type `DAOWallet` |
-| coins     | STRING | False    | A list of coin IDs to release                                                        |
-| fee       | NUMBER | False    | An optional blockchain fee, in mojos                                                 |
+| Flag      | Type   | Required | Description                                                                                                                        |
+| :-------- | ------ | :------- | :--------------------------------------------------------------------------------------------------------------------------------- |
+| wallet_id | NUMBER | True     | The ID of the wallet from which to release the DAO CATs. Must be of type `DAOWallet`                                               |
+| coins     | LIST   | True     | The locked coins to release, as coin JSON objects. Pass an empty list (`[]`) to release every locked coin that has no active votes |
+| fee       | NUMBER | False    | An optional blockchain fee, in mojos                                                                                               |
+
+<details>
+<summary>Example</summary>
+
+Release every locked DAO CAT that is not voting on an open proposal:
+
+````mdx-code-block
+```bash
+chia rpc wallet dao_exit_lockup '{"wallet_id": 2, "coins": []}'
+```
+````
+
+Response:
+
+Each `{ … }` is a full transaction record like the `tx` shown under [`dao_add_funds_to_treasury`](#dao_add_funds_to_treasury):
+
+````mdx-code-block
+```bash
+{
+    "success": true,
+    "transactions": [
+        { … }
+    ],
+    "tx": { … },
+    "tx_id": "0x…",
+    "unsigned_transactions": [
+        { … }
+    ]
+}
+```
+````
+
+</details>
 
 ---
 
@@ -380,6 +508,37 @@ Request Parameters:
 | :-------- | ------ | :------- | :----------------------------------------------------------------------------------- |
 | wallet_id | NUMBER | True     | The ID of the wallet from which to release the DAO CATs. Must be of type `DAOWallet` |
 | fee       | NUMBER | False    | An optional blockchain fee, in mojos                                                 |
+
+<details>
+<summary>Example</summary>
+
+````mdx-code-block
+```bash
+chia rpc wallet dao_free_coins_from_finished_proposals '{"wallet_id": 2}'
+```
+````
+
+Response:
+
+Each `{ … }` is a full transaction record like the `tx` shown under [`dao_add_funds_to_treasury`](#dao_add_funds_to_treasury):
+
+````mdx-code-block
+```bash
+{
+    "success": true,
+    "transactions": [
+        { … }
+    ],
+    "tx": { … },
+    "tx_id": "0x…",
+    "unsigned_transactions": [
+        { … }
+    ]
+}
+```
+````
+
+</details>
 
 ---
 
@@ -407,12 +566,15 @@ Request Parameters:
 
 Request:
 
+````mdx-code-block
 ```bash
 chia rpc wallet dao_get_proposals '{"wallet_id": 2}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```bash
 {
     "proposal_timelock": 3,
@@ -442,6 +604,7 @@ Response:
     "success": true
 }
 ```
+````
 
 </details>
 
@@ -472,12 +635,15 @@ Request Parameters:
 
 First, get all proposals, which will show their IDs:
 
+````mdx-code-block
 ```bash
 chia rpc wallet dao_get_proposals '{"wallet_id": 2}'
 ```
+````
 
 Response (truncated):
 
+````mdx-code-block
 ```bash
 {
     "proposal_timelock": 3,
@@ -495,15 +661,19 @@ Response (truncated):
     "success": true
 }
 ```
+````
 
 Next, include the `proposal_id` with the call for `dao_get_proposal_state` to get more info about the proposal:
 
+````mdx-code-block
 ```bash
 chia rpc wallet dao_get_proposal_state '{"wallet_id": 2, "proposal_id": "0x7b10351e130317fc3f7b6d5e50aeb3b8d63db7545ef5e80836913f5741cdbb22"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```bash
 {
     "state": {
@@ -517,6 +687,7 @@ Response:
     "success": true
 }
 ```
+````
 
 </details>
 
@@ -546,12 +717,15 @@ Request Parameters:
 
 Request:
 
+````mdx-code-block
 ```bash
 chia rpc wallet dao_get_rules '{"wallet_id": 2}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```bash
 {
     "rules": {
@@ -566,6 +740,7 @@ Response:
     "success": true
 }
 ```
+````
 
 </details>
 
@@ -595,12 +770,15 @@ Request Parameters:
 
 Request:
 
+````mdx-code-block
 ```bash
 chia rpc wallet dao_get_treasury_balance '{"wallet_id": 2}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```bash
 {
     "balances": {
@@ -609,6 +787,7 @@ Response:
     "success": true
 }
 ```
+````
 
 </details>
 
@@ -638,13 +817,22 @@ Request Parameters:
 
 Request:
 
+````mdx-code-block
 ```bash
 chia rpc wallet dao_get_treasury_id '{"wallet_id": 2}'
+```
+````
+
+Response:
+
+````mdx-code-block
+```bash
 {
     "success": true,
     "treasury_id": "0x41b28cbffdd7bbe18913ea84b75887264889ba3948fc9166881ba0bb359bd123"
 }
 ```
+````
 
 </details>
 
@@ -673,12 +861,15 @@ Request Parameters:
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```bash
 chia rpc wallet dao_parse_proposal '{"wallet_id": 2, "proposal_id": "0x7b10351e130317fc3f7b6d5e50aeb3b8d63db7545ef5e80836913f5741cdbb22"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```bash
 {
     "proposal_dictionary": {
@@ -703,6 +894,7 @@ Response:
     "success": true
 }
 ```
+````
 
 </details>
 
@@ -726,7 +918,43 @@ Request Parameters:
 | Flag      | Type   | Required | Description                                                                   |
 | :-------- | ------ | :------- | :---------------------------------------------------------------------------- |
 | wallet_id | NUMBER | True     | The ID of the wallet from which to lock DAO CATs. Must be of type `DAOWallet` |
-| amount    | NUMBEr | True     | The amount of CATs to lock for voting                                         |
+| amount    | NUMBER | True     | The amount of CATs to lock for voting                                         |
+| fee       | NUMBER | False    | An optional blockchain fee, in mojos [Default: 0]                             |
+
+<details>
+<summary>Example</summary>
+
+Lock `1000` DAO CATs so they can vote:
+
+````mdx-code-block
+```bash
+chia rpc wallet dao_send_to_lockup '{"wallet_id": 2, "amount": 1000}'
+```
+````
+
+Response:
+
+Each `{ … }` is a full transaction record like the `tx` shown under [`dao_add_funds_to_treasury`](#dao_add_funds_to_treasury):
+
+````mdx-code-block
+```bash
+{
+    "success": true,
+    "transactions": [
+        { … }
+    ],
+    "tx_id": "0x…",
+    "txs": [
+        { … }
+    ],
+    "unsigned_transactions": [
+        { … }
+    ]
+}
+```
+````
+
+</details>
 
 ---
 
@@ -752,5 +980,38 @@ Request Parameters:
 | vote_amount | NUMBER  | False    | The number of DAO CATs to use for this vote [Default: None]                |
 | is_yes_vote | BOOLEAN | True     | A boolean indicating whether this vote is "yes" (`true`) or "no" (`false`) |
 | fee         | NUMBER  | False    | An optional blockchain fee, in mojos                                       |
+
+<details>
+<summary>Example</summary>
+
+Cast `1000` locked DAO CATs as a "yes" vote:
+
+````mdx-code-block
+```bash
+chia rpc wallet dao_vote_on_proposal '{"wallet_id": 2, "proposal_id": "0x7b10351e130317fc3f7b6d5e50aeb3b8d63db7545ef5e80836913f5741cdbb22", "vote_amount": 1000, "is_yes_vote": true}'
+```
+````
+
+Response:
+
+Each `{ … }` is a full transaction record like the `tx` shown under [`dao_add_funds_to_treasury`](#dao_add_funds_to_treasury):
+
+````mdx-code-block
+```bash
+{
+    "success": true,
+    "transactions": [
+        { … }
+    ],
+    "tx": { … },
+    "tx_id": "0x…",
+    "unsigned_transactions": [
+        { … }
+    ]
+}
+```
+````
+
+</details>
 
 ---
