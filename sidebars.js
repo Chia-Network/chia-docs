@@ -264,6 +264,7 @@ module.exports = {
             'cloud-wallet/nfts',
             'cloud-wallet/offers',
             'cloud-wallet/coin-management',
+            'cloud-wallet/sign-message',
           ],
         },
         {
