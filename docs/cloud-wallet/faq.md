@@ -165,7 +165,7 @@ In a Web3 context, a watchtower is a program that monitors a blockchain for even
 
 ### Which events does the watchtower email me about? {#what-other-types-of-watchtower-will-you-develop}
 
-Recovery alerts (recovery initiated, completed, aborted or rolled back, and recovery clawback timelocks expiring) are always sent. In addition, the watchtower can email you about these events on your vault:
+Recovery alerts (recovery initiated, completed, aborted or rolled back, and recovery clawback timelocks expiring) are always sent. In addition, the watchtower can tell you about these events on your vault, by email and in the app's notification inbox:
 
 - Transfers received
 - Farming rewards
@@ -176,9 +176,11 @@ Recovery alerts (recovery initiated, completed, aborted or rolled back, and reco
 - Tokens revoked
 - Large spend: a spend from the vault that goes over a limit you set
 
-For a large spend alert, you set one or more limits (up to 20). Each limit is an amount above zero in XCH, USD or a token. The alert stays off until you save at least one valid limit. It is always sent immediately and is never batched into a digest.
+For a large spend alert, you set one or more limits (up to 20). Each limit is an amount above zero in XCH, USD or a token. The alert stays off until you save at least one valid limit. It is always sent immediately, never in a digest you choose; only the hourly email limit described below can hold it for the daily digest.
 
-Recovery alerts reach every vault, including one with no saved notification settings or with its **Watchtower Notifications** switch turned off. The other alerts depend on the vault's settings. While the switch is on, an alert you have never saved a choice for is off, except for tokens revoked, which is on. Turning the switch off stops every alert except recovery alerts. The vault setup wizard turns on every activity alert on its **Notification Preferences** step, with immediate delivery, except for large spend, which starts off. You can change each one later under **Watchtower Notifications** in your vault's settings. Transfers received, outgoing spends, clawbacks finalized, NFT royalties received, farming rewards received, and offers accepted, canceled or expired can be sent as they happen, or batched into a daily, weekly or monthly digest email. Recovery alerts, received clawbacks, large spend alerts and tokens revoked alerts are always sent as they happen, never in a digest.
+The vault setup wizard turns on every activity alert on its **Notification Preferences** step, with immediate delivery, except for large spend, which starts off. Until you choose otherwise in **Notification Settings**, your vault's **Email** column follows those wizard settings, so a vault that kept the defaults is emailed right away about everything but large spends. Under **All Vaults**, where the wizard's settings do not apply, only tokens revoked starts on and the other alerts are off. In the app's inbox, every alert starts on except farming rewards and NFT royalties. Recovery alerts read **Always** in both columns: they reach every vault, including one with no saved notification settings. You change them in **Notification Settings**, where related alerts share a row: for example, **Outgoing Spend** covers funds sent, large spends and tokens revoked, so those three are set together. See [How do I choose which alerts I get, and whether by email or in the app?](#how-do-i-choose-which-alerts-i-get-and-whether-by-email-or-in-the-app). Transfers received, outgoing spends, clawbacks finalized, NFT royalties received, farming rewards received, and offers accepted, canceled or expired can be sent as they happen, or batched into a daily, weekly or monthly digest email. Recovery alerts, received clawbacks, large spend alerts and tokens revoked alerts are always sent as they happen, subject only to the hourly limit below.
+
+Emails go to your account's email address and to any verified additional email addresses on your account. If more than five immediate emails about the same kind of alert on one vault are sent within an hour, the rest wait for the daily digest. This limit applies to every alert, including recovery alerts, received clawbacks, large spends and tokens revoked, which are otherwise always sent as they happen.
 
 A digest email lists the activity for each vault in the period. The vault's name appears in the email body, and in the subject when the digest covers a single vault, so you can tell which vault an alert is about if you have more than one.
 
@@ -186,11 +188,28 @@ Digests are sent at 9:00 AM in your time zone (daily every day, weekly on Monday
 
 We plan to deploy watchtowers to notify users of transactions that were affected by a blockchain re-org. We may implement watchtowers for further events in the future.
 
+### How do I choose which alerts I get, and whether by email or in the app?
+
+Open **Notifications** and choose the **Settings** tab, or open your vault, click the more actions button (`⋯`) and choose **Notification Settings**. The vault's **Settings** page keeps a **Watchtower Notifications** card; its notice, **Alerts Moved to Notification Settings**, has an **Open Notification Settings** link.
+
+The page, **What Shows Up in Your Inbox and Email**, lists each kind of notification in a row with two columns:
+
+- **In-App**: a switch for the notification inbox in the app.
+- **Email**: a menu with **Off**, **Immediate**, **Daily**, **Weekly** and **Monthly**. Alerts that cannot be batched into a digest offer only Off and Immediate.
+
+Vault alerts sit under a **Watchtower** heading, grouped as Security, Outbound and Inbound. **Account Security** and **Vault Recovery** read **Always** in both columns and cannot be turned off.
+
+Some rows combine related alerts. **Outgoing Spend** covers funds sent, large spends and tokens revoked. **Clawback Received or Finalized** covers both clawback alerts, and **Farming Rewards and NFT Royalties** covers both of those. Choosing **Off** for a row's email turns off every email in the row, including the alerts that are always sent right away (large spends, revoked tokens and clawbacks received). Choosing a digest batches the alerts that allow it; the right-away alerts in the row are still emailed immediately, and the row says so. The menu reflects the alerts that can be batched, so a row can read **Off** while a right-away alert in it is still emailed; the row then notes it, for example "Revoked tokens are emailed right away", and choosing **Off** turns that off too.
+
+The **Vault** menu at the top of the page shows **All Vaults** and your vault. Choices made under **All Vaults** are your defaults. Pick your vault to set a row differently for it: the row then shows a **Set for** badge with the vault's name, and **Same as All Vaults** goes back to the default. With your vault picked, the Outgoing Spend row also shows the vault's large spend limits, with **Add Limits** or **Edit Limits** to change them.
+
+Changes are saved as you make them.
+
 ### Will I be told if an issuer revokes my tokens?
 
 Yes. If the issuer of a revocable token revokes tokens held in your vault, the watchtower emails you right away. The email names the vault, the asset and amount, the issuer's address, the time, and the reason the issuer gave, if any. Contact the issuer for more information about the revocation.
 
-This alert is on by default while the vault's **Watchtower Notifications** switch is on. You can turn it off with the `Tokens Revoked` switch in the vault's watchtower notification settings. It is always sent immediately and is never batched into a digest. See [Tokens](/cloud-wallet/tokens) for how revocable tokens work.
+This alert is on unless you turn it off: the vault setup wizard turns it on, and under **All Vaults** it is on with no choice saved. It is part of the **Outgoing Spend** row in **Notification Settings**: setting that row's email to **Off** stops these emails, even when the row already reads **Off** for the alerts it can batch, and choosing any other option turns them back on, sent right away. It is always sent immediately, never in a digest you choose; only the hourly email limit can hold it for the daily digest (see [Which events does the watchtower email me about?](#what-other-types-of-watchtower-will-you-develop)). See [Tokens](/cloud-wallet/tokens) for how revocable tokens work.
 
 ### Can I develop my own watchtower?
 
