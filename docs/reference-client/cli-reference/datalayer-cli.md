@@ -11,7 +11,7 @@ This page includes a comprehensive list of Chia's Command Line Interface command
 
 We also have documented the [RPC API](/reference-client/rpc-reference/datalayer-rpc) for interacting with the DataLayer.
 
-Chia **strongly recommends** using DataLayer with a **trusted full node fully synced** to chain tip for production and security-sensitive workloads. To reach a synced state faster than syncing from genesis, use an official [database checkpoint](https://www.chia.net/farm/downloads/#database-checkpoint) and follow [Using the Official Database Snapshot Torrent](/reference-client/troubleshooting/node-syncing#using-the-official-database-snapshot-torrent). If the full node cannot run on the same machine as DataLayer, point this client at a synced full node **you own and operate** elsewhere and configure [trusted peers](/chia-blockchain/resources/faq#what-are-trusted-peers-and-how-do-i-add-them); **only** add nodes you control—never mark community or third-party hosts as trusted.
+Chia **strongly recommends** using DataLayer with a **trusted full node fully synced** to chain tip for production and security-sensitive workloads. To reach a synced state faster than syncing from genesis, use an official [database checkpoint](https://www.chia.net/farm/downloads/#database-checkpoint) and follow [Using the Official Database Snapshot Torrent](/reference-client/troubleshooting/node-syncing#using-the-official-database-snapshot-torrent). If the full node cannot run on the same machine as DataLayer, point this client at a synced full node **you own and operate** elsewhere and configure [trusted peers](/chia-blockchain/resources/faq#what-are-trusted-peers-and-how-do-i-add-them); **only** add nodes you control, never mark community or third-party hosts as trusted.
 
 The relevant DataLayer commands can be found by running `chia data`:
 
@@ -19,15 +19,13 @@ The relevant DataLayer commands can be found by running `chia data`:
 (venv) $ chia data -h
 ```
 
-Commands that modify the blockchain include an optional fee. This fee can be specified in two ways:
-
-1. The `-m` / `--fee` parameter can be specified explicitly in the command, as several of the examples in this document show
-2. If the fee option is not explicitly specified, then the `data_layer:fee` setting in `~/.chia/mainnet/config/config.yaml` will be used. By default, this is set to 1 billion mojos (0.001 XCH)
-3. If neither of these options is set, then no fee will be used
+Commands that modify the blockchain include an optional fee. Set it with the `-m` / `--fee` parameter, in XCH, as several of the examples in this document show. If the fee option is not specified, no fee is used (the default is `0`). A command's `-h` output lists `--fee` as `[default: 0; required]`, but the default satisfies it, so you can leave it out. DataLayer does not read a fee from `config.yaml`.
 
 For commands that change the state of the DataLayer singleton (ie all on-chain commands), you will need to wait for confirmation before running another command. If you run a command before the previous transaction has been confirmed, you will receive this error: `Request failed: {'error': 'Already have a pending root waiting for confirmation.', 'success': False}`
 
 The commands in this document will work with or without the `=` symbol. Additionally, hashes may or may not be prefixed with `0x`.
+
+Every command that returns a result prints it as JSON (two-space indent, keys sorted alphabetically); `wallet_log_in` prints nothing. Commands whose RPC returns no data print `{"success": true}`.
 
 ---
 
@@ -41,30 +39,36 @@ Usage: `chia data add_mirror [OPTIONS]`
 
 Options:
 
-| Short Command | Long Command    | Type    | Required | Description                                                                                                                               |
-| :------------ | :-------------- | :------ | :------- | :---------------------------------------------------------------------------------------------------------------------------------------- |
-| -i            | --id            | TEXT    | True     | The hexadecimal ID of the store to mirror                                                                                                 |
-| -a            | --amount        | INTEGER | True     | The amount (in mojos) to spend to create the mirror. In theory, mirrors with a higher `amount` will be prioritized. Minimum `amount` is 0 |
-| -u            | --url           | TEXT    | False    | A URL where the mirror will reside. Can be repeated to add multiple URLs in the same command                                              |
-| -m            | --fee           | TEXT    | False    | Set the fees for the transaction, in XCH                                                                                                  |
-| -dp           | --data-rpc-port | INTEGER | False    | Set the port where the DataLayer is hosting the RPC interface. See rpc_port under wallet in config.yaml                                   |
-| -f            | --fingerprint   | INTEGER | False    | Fingerprint of the wallet to use                                                                                                          |
-| -h            | --help          | None    | False    | Show a help message and exit                                                                                                              |
+| Short Command | Long Command    | Type      | Required | Description                                                                                                                     |
+| :------------ | :-------------- | :-------- | :------- | :------------------------------------------------------------------------------------------------------------------------------ |
+| -store        | --id            | HEXSTRING | True     | The hexadecimal ID of the store to mirror                                                                                       |
+| -a            | --amount        | INTEGER   | False    | The amount (in mojos) to spend to create the mirror. In theory, mirrors with a higher `amount` will be prioritized [default: 0] |
+| -u            | --url           | TEXT      | False    | A URL where the mirror will reside. Can be repeated to add multiple URLs in the same command                                    |
+| -m            | --fee           | XCH       | False    | Set the fees for the transaction, in XCH [default: 0]                                                                           |
+| -dp           | --data-rpc-port | INTEGER   | False    | Set the port where the DataLayer is hosting the RPC interface. See rpc_port under data_layer in config.yaml                     |
+| -f            | --fingerprint   | INTEGER   | False    | Fingerprint of the wallet to use                                                                                                |
+| -h            | --help          | None      | False    | Show a help message and exit                                                                                                    |
 
 <details>
 <summary>Example</summary>
 
 Create one mirror with multiple URLs:
 
+````mdx-code-block
 ```bash
-chia data add_mirror -i 1a119374fc7d7055d3419fdcd7f93065f28a1e4acacdf9c73b933b27b685550f -a 1000 -u http://www.example.com:8575 -u http://www.example2.com:8575
+chia data add_mirror -store 1a119374fc7d7055d3419fdcd7f93065f28a1e4acacdf9c73b933b27b685550f -a 1000 -u http://www.example.com:8575 -u http://www.example2.com:8575
 ```
+````
 
 Response:
 
+````mdx-code-block
+```json
+{
+  "success": true
+}
 ```
-None
-```
+````
 
 </details>
 
@@ -80,9 +84,9 @@ Options:
 
 | Short Command | Long Command    | Type    | Required | Description                                                                                                                             |
 | :------------ | :-------------- | :------ | :------- | :-------------------------------------------------------------------------------------------------------------------------------------- |
-| -i            | --ids           | TEXT    | True     | The hexadecimal store id(s)                                                                                                             |
-| -o            | --override      | None    | False    | If set, will overwrite files that already exist (default: not set)                                                                      |
-| -n            | --no-override   | None    | False    | If set, will not overwrite files that already exist (default: set)                                                                      |
+| -i            | --ids           | TEXT    | False    | The hexadecimal store id(s) to reconstruct. Can be repeated. If not specified, all stores will be reconstructed                         |
+| -o            | --overwrite     | None    | False    | If set, will overwrite files that already exist (default: not set)                                                                      |
+| -n            | --no-overwrite  | None    | False    | If set, will not overwrite files that already exist (default: set)                                                                      |
 | -d            | --directory     | TEXT    | False    | If specified, use a non-default directory to write the files (default: `~/.chia/mainnet/data_layer/db/server_files_location_<network>`) |
 | -dp           | --data-rpc-port | INTEGER | False    | Set the port where the DataLayer is hosting the RPC interface. See rpc_port under data_layer in config.yaml                             |
 | -f            | --fingerprint   | INTEGER | False    | Fingerprint of the wallet to use                                                                                                        |
@@ -93,13 +97,16 @@ Options:
 
 For this example, there is one local store:
 
-```json
+````mdx-code-block
+```bash
 ls ~/.chia/mainnet/data_layer/db/server_files_location_testnet/
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 1a119374fc7d7055d3419fdcd7f93065f28a1e4acacdf9c73b933b27b685550f-0000000000000000000000000000000000000000000000000000000000000000-delta-2-v1.0.dat
 1a119374fc7d7055d3419fdcd7f93065f28a1e4acacdf9c73b933b27b685550f-0000000000000000000000000000000000000000000000000000000000000000-full-2-v1.0.dat
 1a119374fc7d7055d3419fdcd7f93065f28a1e4acacdf9c73b933b27b685550f-b5420e65846ded936d1e4855c066247fc461a3b281cd9e0e69f3cfa4df529ba2-delta-3-v1.0.dat
@@ -109,35 +116,47 @@ Response:
 1a119374fc7d7055d3419fdcd7f93065f28a1e4acacdf9c73b933b27b685550f-e488fa1bf0f712b224df0daf312b3d479f80e3a330d4bebd8f26a0d52dc0ebbb-delta-1-v1.0.dat
 1a119374fc7d7055d3419fdcd7f93065f28a1e4acacdf9c73b933b27b685550f-e488fa1bf0f712b224df0daf312b3d479f80e3a330d4bebd8f26a0d52dc0ebbb-full-1-v1.0.dat
 ```
+````
 
 Intentionally move the files and create an empty folder. This will simulate file corruption:
 
-```json
+````mdx-code-block
+```bash
 mv ~/.chia/mainnet/data_layer/db/server_files_location_testnet ~/.chia/mainnet/data_layer/db/server_files_location_testnet_bak
 mkdir ~/.chia/mainnet/data_layer/db/server_files_location_testnet/
 ```
+````
 
 Next, restore the files:
 
-```json
+````mdx-code-block
+```bash
 chia data add_missing_files
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
-None
+{
+  "success": true
+}
 ```
+````
 
 Finally, verify that the files have been restored:
 
-```json
+````mdx-code-block
+```bash
 ls ~/.chia/mainnet/data_layer/db/server_files_location_testnet/
 ```
+````
 
 Response:
 
-```json
+````mdx-code-block
+```text
 1a119374fc7d7055d3419fdcd7f93065f28a1e4acacdf9c73b933b27b685550f-0000000000000000000000000000000000000000000000000000000000000000-delta-2-v1.0.dat
 1a119374fc7d7055d3419fdcd7f93065f28a1e4acacdf9c73b933b27b685550f-0000000000000000000000000000000000000000000000000000000000000000-full-2-v1.0.dat
 1a119374fc7d7055d3419fdcd7f93065f28a1e4acacdf9c73b933b27b685550f-b5420e65846ded936d1e4855c066247fc461a3b281cd9e0e69f3cfa4df529ba2-delta-3-v1.0.dat
@@ -147,6 +166,7 @@ Response:
 1a119374fc7d7055d3419fdcd7f93065f28a1e4acacdf9c73b933b27b685550f-e488fa1bf0f712b224df0daf312b3d479f80e3a330d4bebd8f26a0d52dc0ebbb-delta-1-v1.0.dat
 1a119374fc7d7055d3419fdcd7f93065f28a1e4acacdf9c73b933b27b685550f-e488fa1bf0f712b224df0daf312b3d479f80e3a330d4bebd8f26a0d52dc0ebbb-full-1-v1.0.dat
 ```
+````
 
 </details>
 
@@ -160,36 +180,40 @@ Usage: `chia data clear_pending_roots [OPTIONS]`
 
 Options:
 
-| Short Command | Long Command    | Type    | Required | Description                                                                                                 |
-| :------------ | :-------------- | :------ | :------- | :---------------------------------------------------------------------------------------------------------- |
-| -i            | --id            | TEXT    | True     | The ID of the store from which to clear the pending roots                                                   |
-|               | --yes           | None    | False    | Set to confirm the action without prompting [Default: not set / prompt to confirm]                          |
-| -dp           | --data-rpc-port | INTEGER | False    | Set the port where the DataLayer is hosting the RPC interface. See rpc_port under data_layer in config.yaml |
-| -f            | --fingerprint   | INTEGER | False    | Set the fingerprint to specify which wallet to use                                                          |
-| -h            | --help          | None    | False    | Show a help message and exit                                                                                |
+| Short Command | Long Command    | Type      | Required | Description                                                                                                 |
+| :------------ | :-------------- | :-------- | :------- | :---------------------------------------------------------------------------------------------------------- |
+| -store        | --id            | HEXSTRING | True     | The ID of the store from which to clear the pending roots                                                   |
+|               | --yes           | None      | False    | Set to confirm the action without prompting [Default: not set / prompt to confirm]                          |
+| -dp           | --data-rpc-port | INTEGER   | False    | Set the port where the DataLayer is hosting the RPC interface. See rpc_port under data_layer in config.yaml |
+| -f            | --fingerprint   | INTEGER   | False    | Set the fingerprint to specify which wallet to use                                                          |
+| -h            | --help          | None      | False    | Show a help message and exit                                                                                |
 
 <details>
 <summary>Example</summary>
 
 To clear all pending roots, you need to enter the store ID. An example of this which also disables prompting:
 
+````mdx-code-block
 ```bash
-chia data clear_pending_roots -i 2772c8108e19f9fa98ff7bc7d4bafd821319bc90af6b610d086b85f4c21fa816 --yes
+chia data clear_pending_roots -store 2772c8108e19f9fa98ff7bc7d4bafd821319bc90af6b610d086b85f4c21fa816 --yes
 ```
+````
 
 Response:
 
-```bash
+````mdx-code-block
+```json
 {
-    "root": {
-        "generation": 1,
-        "node_hash": "e488fa1bf0f712b224df0daf312b3d479f80e3a330d4bebd8f26a0d52dc0ebbb",
-        "status": 1,
-        "tree_id": "2772c8108e19f9fa98ff7bc7d4bafd821319bc90af6b610d086b85f4c21fa816"
-    },
-    "success": true
+  "root": {
+    "generation": 1,
+    "node_hash": "e488fa1bf0f712b224df0daf312b3d479f80e3a330d4bebd8f26a0d52dc0ebbb",
+    "status": 1,
+    "tree_id": "2772c8108e19f9fa98ff7bc7d4bafd821319bc90af6b610d086b85f4c21fa816"
+  },
+  "success": true
 }
 ```
+````
 
 </details>
 
@@ -204,143 +228,36 @@ Usage: `chia data create_data_store [OPTIONS]`
 Options:
 
 | Short Command | Long Command    | Type    | Required | Description                                                                                                 |
-| :------------ | :-------------- | :------ | :------: | :---------------------------------------------------------------------------------------------------------- |
-| -dp           | --data-rpc-port | INTEGER |  False   | Set the port where the DataLayer is hosting the RPC interface. See rpc_port under data_layer in config.yaml |
-| -m            | --fee           | TEXT    |  False   | Set the fees for the transaction, in XCH                                                                    |
-|               | --verbose       | None    |  False   | Set to enable verbose output                                                                                |
-| -f            | --fingerprint   | INTEGER |  False   | Set the fingerprint to specify which wallet to use                                                          |
-| -h            | --help          | None    |  False   | Show a help message and exit                                                                                |
+| :------------ | :-------------- | :------ | :------- | :---------------------------------------------------------------------------------------------------------- |
+| -dp           | --data-rpc-port | INTEGER | False    | Set the port where the DataLayer is hosting the RPC interface. See rpc_port under data_layer in config.yaml |
+| -m            | --fee           | XCH     | False    | Set the fees for the transaction, in XCH [default: 0]                                                       |
+|               | --verbose       | None    | False    | Set to enable verbose output (adds the `txs` transaction records to the response)                           |
+| -f            | --fingerprint   | INTEGER | False    | Set the fingerprint to specify which wallet to use                                                          |
+| -h            | --help          | None    | False    | Show a help message and exit                                                                                |
 
 <details>
 <summary>Example</summary>
 
 Create a new data store:
 
+````mdx-code-block
 ```bash
 chia data create_data_store -m 0.00001
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```json
 {
-    'id': '1a119374fc7d7055d3419fdcd7f93065f28a1e4acacdf9c73b933b27b685550f',
-    'success': True,
-    'txs':
-    [
-        {
-            'additions':
-            [
-                {
-                    'amount': 1,
-                    'parent_coin_info': '0xb4a1a658aaefd10930ecbccd51ac2c9a4853435b14acdb0de84729bfbefc791c',
-                    'puzzle_hash': '0xeff07522495060c066f66f32acc2a77e3a3e737aca8baea4d1a64ea4cdc13da9'
-                },
-                {
-                    'amount': 14999989999999,
-                    'parent_coin_info': '0xb4a1a658aaefd10930ecbccd51ac2c9a4853435b14acdb0de84729bfbefc791c',
-                    'puzzle_hash': '0x478255c372cec71557c20459f4b690fb1b7c57da3fcfc4b6396d78d9a396e384'
-                },
-                {
-                    'amount': 1,
-                    'parent_coin_info': '0x1a119374fc7d7055d3419fdcd7f93065f28a1e4acacdf9c73b933b27b685550f',
-                    'puzzle_hash': '0xd650e81d45c7381183c14c3363a81aa78cb3acfe213e46da26df75cd431557f9'
-                }
-            ],
-            'amount': 1,
-            'confirmed': False,
-            'confirmed_at_height': 0,
-            'created_at_time': 1661141324,
-            'fee_amount': 10000000,
-            'memos': [],
-            'name': '0xaee362ae9d0ce3992b3bfb7cc48bde17f3d794cc383ff1d5e49a4d75dbf004d6',
-            'removals':
-            [
-                {
-                    'amount': 15000000000000,
-                    'parent_coin_info': '0x81fc1729bad3f19699461b1ee455a92493ef4c1d60ba37d22ac187a18367e08e',
-                    'puzzle_hash': '0x221c0e9cd9b7f536e9a204ef93519e6c9d4b4c9a049bde8d66fa1816c23120d2'
-                },
-                {
-                    'amount': 1,
-                    'parent_coin_info': '0xb4a1a658aaefd10930ecbccd51ac2c9a4853435b14acdb0de84729bfbefc791c',
-                    'puzzle_hash': '0xeff07522495060c066f66f32acc2a77e3a3e737aca8baea4d1a64ea4cdc13da9'
-                }
-            ],
-            'sent': 10,
-            'sent_to': [],
-            'spend_bundle': {
-                'aggregated_signature': '0x8c431f07698ad69fd14ab04d77683801e6b908e441074f5ef5268350483d194a09a8b3cde681cb5c5fcf6444e0c9d4bf00999e8e6ad1522891baa590f82d92e2876b08e34b1f3156d0fe88ce206e5ed1567863e10a0397fd0a8a66bcbd5007b0',
-                'coin_spends':
-                [
-                    {
-                        'coin':
-                        {
-                            'amount': 15000000000000,
-                            'parent_coin_info': '0x81fc1729bad3f19699461b1ee455a92493ef4c1d60ba37d22ac187a18367e08e',
-                            'puzzle_hash': '0x221c0e9cd9b7f536e9a204ef93519e6c9d4b4c9a049bde8d66fa1816c23120d2'
-                        },
-                        'puzzle_reveal': '0xff02ffff01ff02ffff01ff02ffff03ff0bffff01ff02ffff03ffff09ff05ffff1dff0bffff1effff0bff0bffff02ff06ffff04ff02ffff04ff17ff8080808080808080ffff01ff02ff17ff2f80ffff01ff088080ff0180ffff01ff04ffff04ff04ffff04ff05ffff04ffff02ff06ffff04ff02ffff04ff17ff80808080ff80808080ffff02ff17ff2f808080ff0180ffff04ffff01ff32ff02ffff03ffff07ff0580ffff01ff0bffff0102ffff02ff06ffff04ff02ffff04ff09ff80808080ffff02ff06ffff04ff02ffff04ff0dff8080808080ffff01ff0bffff0101ff058080ff0180ff018080ffff04ffff01b0b3deeeb00319624e26767c5cf777cf9a02d046510181ed29f233e2847fa8ef28ede05d2770bb1b8f101ea8ae20527d61ff018080',
-                        'solution': '0xff80ffff01ffff33ffa0eff07522495060c066f66f32acc2a77e3a3e737aca8baea4d1a64ea4cdc13da9ff0180ffff33ffa0478255c372cec71557c20459f4b690fb1b7c57da3fcfc4b6396d78d9a396e384ff860da47513597f80ffff34ff840098968080ffff3cffa084f72a9a3ce5152e1d627a259a0c1c90e6af389cb26af48173d84e374ecc518080ffff3dffa03a0ed375dff192685d1ef9a74424788b04655700bee898f0ea8445f8b55d38338080ff8080'
-                    },
-                    {
-                        'coin':
-                        {
-                            'amount': 1,
-                            'parent_coin_info': '0xb4a1a658aaefd10930ecbccd51ac2c9a4853435b14acdb0de84729bfbefc791c',
-                            'puzzle_hash': '0xeff07522495060c066f66f32acc2a77e3a3e737aca8baea4d1a64ea4cdc13da9'
-                        },
-                        'puzzle_reveal': '0xff02ffff01ff04ffff04ff04ffff04ff05ffff04ff0bff80808080ffff04ffff04ff0affff04ffff02ff0effff04ff02ffff04ffff04ff05ffff04ff0bffff04ff17ff80808080ff80808080ff808080ff808080ffff04ffff01ff33ff3cff02ffff03ffff07ff0580ffff01ff0bffff0102ffff02ff0effff04ff02ffff04ff09ff80808080ffff02ff0effff04ff02ffff04ff0dff8080808080ffff01ff0bffff0101ff058080ff0180ff018080',
-                        'solution': '0xffa0d650e81d45c7381183c14c3363a81aa78cb3acfe213e46da26df75cd431557f9ff01ffffa00000000000000000000000000000000000000000000000000000000000000000ffa0adcbcbaf4594e8d3057ea3a64a40560720ede80e720f867d2631069c27459de58080'
-                    }
-                ]
-            },
-            'to_puzzle_hash': '0x0202020202020202020202020202020202020202020202020202020202020202',
-            'trade_id': None,
-            'type': 0,
-            'wallet_id': 0
-        },
-        {
-            'additions':
-            [
-                {
-                    'amount': 1,
-                    'parent_coin_info': '0xb4a1a658aaefd10930ecbccd51ac2c9a4853435b14acdb0de84729bfbefc791c',
-                    'puzzle_hash': '0xeff07522495060c066f66f32acc2a77e3a3e737aca8baea4d1a64ea4cdc13da9'
-                },
-                {
-                    'amount': 14999989999999,
-                    'parent_coin_info': '0xb4a1a658aaefd10930ecbccd51ac2c9a4853435b14acdb0de84729bfbefc791c',
-                    'puzzle_hash': '0x478255c372cec71557c20459f4b690fb1b7c57da3fcfc4b6396d78d9a396e384'
-                }
-            ],
-            'amount': 1,
-            'confirmed': False,
-            'confirmed_at_height': 0,
-            'created_at_time': 1661141324,
-            'fee_amount': 10000000,
-            'memos': [],
-            'name': '0xbb4cb461126d9ea9492e767462b9a4e408e497231c2093474cba2bcfe4397104',
-            'removals':
-            [
-                {
-                    'amount': 15000000000000,
-                    'parent_coin_info':
-                    '0x81fc1729bad3f19699461b1ee455a92493ef4c1d60ba37d22ac187a18367e08e',
-                    'puzzle_hash': '0x221c0e9cd9b7f536e9a204ef93519e6c9d4b4c9a049bde8d66fa1816c23120d2'
-                }
-            ],
-            'sent': 0,
-            'sent_to': [],
-            'spend_bundle': None,
-            'to_puzzle_hash': '0xeff07522495060c066f66f32acc2a77e3a3e737aca8baea4d1a64ea4cdc13da9',
-            'trade_id': None,
-            'type': 1,
-            'wallet_id': 1
-        }
-    ]
+  "id": "1a119374fc7d7055d3419fdcd7f93065f28a1e4acacdf9c73b933b27b685550f",
+  "success": true
 }
 ```
+````
+
+With `--verbose`, the response also includes a `txs` list containing the transaction records that created the store.
 
 </details>
 
@@ -348,32 +265,38 @@ Response:
 
 ### `delete_mirror`
 
-Functionality: Delete a mirror, by `coin_id`. Triggers a Chia transaction
+Functionality: Delete an owned mirror, by `coin_id`. Triggers a Chia transaction
 
 Usage: `chia data delete_mirror [OPTIONS]`
 
 Options:
 
-| Short Command | Long Command    | Type    | Required | Description                                                                                                 |
-| :------------ | :-------------- | :------ | :------- | :---------------------------------------------------------------------------------------------------------- |
-| -c            | --coin_id       | TEXT    | True     | The coin_id of the mirror to delete (obtainable from the [get_mirrors](#get_mirrors) command)               |
-| -m            | --fee           | TEXT    | False    | Set the fees for the transaction, in XCH                                                                    |
-| -dp           | --data-rpc-port | INTEGER | False    | Set the port where the DataLayer is hosting the RPC interface. See rpc_port under data_layer in config.yaml |
-| -f            | --fingerprint   | INTEGER | False    | Set the fingerprint to specify which wallet to use                                                          |
-| -h            | --help          | None    | False    | Show a help message and exit                                                                                |
+| Short Command | Long Command    | Type      | Required | Description                                                                                                 |
+| :------------ | :-------------- | :-------- | :------- | :---------------------------------------------------------------------------------------------------------- |
+| -c            | --coin_id       | HEXSTRING | True     | The coin_id of the mirror to delete (obtainable from the [get_mirrors](#get_mirrors) command)               |
+| -m            | --fee           | XCH       | False    | Set the fees for the transaction, in XCH [default: 0]                                                       |
+| -dp           | --data-rpc-port | INTEGER   | False    | Set the port where the DataLayer is hosting the RPC interface. See rpc_port under data_layer in config.yaml |
+| -f            | --fingerprint   | INTEGER   | False    | Set the fingerprint to specify which wallet to use                                                          |
+| -h            | --help          | None      | False    | Show a help message and exit                                                                                |
 
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```bash
 chia data delete_mirror -c b5756487c17fe3a2628e45a9d3d42e89231af718bb1735e6c8441e07ec005f9d -m 0.000001
 ```
+````
 
 Response:
 
+````mdx-code-block
+```json
+{
+  "success": true
+}
 ```
-{'success': True}
-```
+````
 
 </details>
 
@@ -387,15 +310,15 @@ Usage: `chia data get_keys [OPTIONS]`
 
 Options:
 
-| Short Command | Long Command    | Type    | Required | Description                                                                                                 |
-| :------------ | :-------------- | :------ | :------- | :---------------------------------------------------------------------------------------------------------- |
-| -store        | --id            | TEXT    | True     | The hexadecimal store id                                                                                    |
-| -r            | --root_hash     | TEXT    | False    | The hexadecimal root hash                                                                                   |
-| -dp           | --data-rpc-port | INTEGER | False    | Set the port where the DataLayer is hosting the RPC interface. See rpc_port under data_layer in config.yaml |
-| -f            | --fingerprint   | INTEGER | False    | Set the fingerprint to specify which wallet to use                                                          |
-| -p            | --page          | INTEGER | False    | Enables pagination of the output and requests a specific page                                               |
-|               | --max-page-size | INTEGER | False    | Set how many bytes to be included in a page, if pagination is enabled [Default: 40 MB]                      |
-| -h            | --help          | None    | False    | Show a help message and exit                                                                                |
+| Short Command | Long Command    | Type      | Required | Description                                                                                                 |
+| :------------ | :-------------- | :-------- | :------- | :---------------------------------------------------------------------------------------------------------- |
+| -store        | --id            | HEXSTRING | True     | The hexadecimal store id                                                                                    |
+| -r            | --root_hash     | HEXSTRING | False    | The hexadecimal root hash                                                                                   |
+| -dp           | --data-rpc-port | INTEGER   | False    | Set the port where the DataLayer is hosting the RPC interface. See rpc_port under data_layer in config.yaml |
+| -f            | --fingerprint   | INTEGER   | False    | Set the fingerprint to specify which wallet to use                                                          |
+| -p            | --page          | INTEGER   | False    | Enables pagination of the output and requests a specific page                                               |
+|               | --max-page-size | INTEGER   | False    | Set how many bytes to be included in a page, if pagination is enabled [Default: 40 MB]                      |
+| -h            | --help          | None      | False    | Show a help message and exit                                                                                |
 
 :::info
 
@@ -408,21 +331,25 @@ If an item is larger than `max-page-size`, an error will be thrown.
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```bash
 chia data get_keys --id 1a119374fc7d7055d3419fdcd7f93065f28a1e4acacdf9c73b933b27b685550f
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```json
 {
-    'keys': [
-        '0x0004',
-        '0x0005'
-    ],
-    'success': True
+  "keys": [
+    "0x0004",
+    "0x0005"
+  ],
+  "success": true
 }
 ```
+````
 
 </details>
 
@@ -436,15 +363,15 @@ Usage: `chia data get_keys_values [OPTIONS]`
 
 Options:
 
-| Short Command | Long Command    | Type    | Required | Description                                                                                                 |
-| :------------ | :-------------- | :------ | :------- | :---------------------------------------------------------------------------------------------------------- |
-| -store        | --id            | TEXT    | True     | The hexadecimal store id                                                                                    |
-| -r            | --root_hash     | TEXT    | False    | The hexadecimal root hash                                                                                   |
-| -dp           | --data-rpc-port | INTEGER | False    | Set the port where the DataLayer is hosting the RPC interface. See rpc_port under data_layer in config.yaml |
-| -f            | --fingerprint   | INTEGER | False    | Set the fingerprint to specify which wallet to use                                                          |
-| -p            | --page          | INTEGER | False    | Enables pagination of the output and requests a specific page                                               |
-|               | --max-page-size | INTEGER | False    | Set how many bytes to be included in a page, if pagination is enabled [Default: 40 MB]                      |
-| -h            | --help          | None    | False    | Show a help message and exit                                                                                |
+| Short Command | Long Command    | Type      | Required | Description                                                                                                 |
+| :------------ | :-------------- | :-------- | :------- | :---------------------------------------------------------------------------------------------------------- |
+| -store        | --id            | HEXSTRING | True     | The hexadecimal store id                                                                                    |
+| -r            | --root_hash     | HEXSTRING | False    | The hexadecimal root hash                                                                                   |
+| -dp           | --data-rpc-port | INTEGER   | False    | Set the port where the DataLayer is hosting the RPC interface. See rpc_port under data_layer in config.yaml |
+| -f            | --fingerprint   | INTEGER   | False    | Set the fingerprint to specify which wallet to use                                                          |
+| -p            | --page          | INTEGER   | False    | Enables pagination of the output and requests a specific page                                               |
+|               | --max-page-size | INTEGER   | False    | Set how many bytes to be included in a page, if pagination is enabled [Default: 40 MB]                      |
+| -h            | --help          | None      | False    | Show a help message and exit                                                                                |
 
 :::info
 
@@ -457,31 +384,35 @@ If an item is larger than `max-page-size`, an error will be thrown.
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```bash
 chia data get_keys_values --id 1a119374fc7d7055d3419fdcd7f93065f28a1e4acacdf9c73b933b27b685550f
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```json
 {
-    'keys_values': [
-        {
-            'atom': None,
-            'hash': '0x26e60dd9b493eee1f6781fc13dd025e0bfafcde5a103c95dd087d91bd848d406',
-            'key': '0x0004',
-            'value': '0x0123456789abcdef'
-        },
-        {
-            'atom': None,
-            'hash': '0xc2dc94c2a85d7db4cfdd1d907bcc441c8fce595db2e2075b973fb8171e2f19a2',
-            'key': '0x0005',
-            'value': '0xbeadfeed'
-        }
-    ],
-    'success': True
+  "keys_values": [
+    {
+      "atom": null,
+      "hash": "0x26e60dd9b493eee1f6781fc13dd025e0bfafcde5a103c95dd087d91bd848d406",
+      "key": "0x0004",
+      "value": "0x0123456789abcdef"
+    },
+    {
+      "atom": null,
+      "hash": "0xc2dc94c2a85d7db4cfdd1d907bcc441c8fce595db2e2075b973fb8171e2f19a2",
+      "key": "0x0005",
+      "value": "0xbeadfeed"
+    }
+  ],
+  "success": true
 }
 ```
+````
 
 </details>
 
@@ -495,16 +426,16 @@ Usage: `chia data get_kv_diff [OPTIONS]`
 
 Options:
 
-| Short Command | Long Command    | Type    | Required | Description                                                                                                 |
-| :------------ | :-------------- | :------ | :------- | :---------------------------------------------------------------------------------------------------------- |
-| -store        | --id            | TEXT    | True     | The hexadecimal store ID                                                                                    |
-| -hash_1       | --hash_1        | TEXT    | True     | The first hash to compare                                                                                   |
-| -hash_2       | --hash_2        | TEXT    | True     | The second hash to compare                                                                                  |
-| -dp           | --data-rpc-port | INTEGER | False    | Set the port where the DataLayer is hosting the RPC interface. See rpc_port under data_layer in config.yaml |
-| -f            | --fingerprint   | INTEGER | False    | Set the fingerprint to specify which wallet to use                                                          |
-| -p            | --page          | INTEGER | False    | Enables pagination of the output and requests a specific page                                               |
-|               | --max-page-size | INTEGER | False    | Set how many bytes to be included in a page, if pagination is enabled [Default: 40 MB]                      |
-| -h            | --help          | None    | False    | Show a help message and exit                                                                                |
+| Short Command | Long Command    | Type      | Required | Description                                                                                                 |
+| :------------ | :-------------- | :-------- | :------- | :---------------------------------------------------------------------------------------------------------- |
+| -store        | --id            | HEXSTRING | True     | The hexadecimal store ID                                                                                    |
+| -hash_1       | --hash_1        | HEXSTRING | True     | The first hash to compare                                                                                   |
+| -hash_2       | --hash_2        | HEXSTRING | True     | The second hash to compare                                                                                  |
+| -dp           | --data-rpc-port | INTEGER   | False    | Set the port where the DataLayer is hosting the RPC interface. See rpc_port under data_layer in config.yaml |
+| -f            | --fingerprint   | INTEGER   | False    | Set the fingerprint to specify which wallet to use                                                          |
+| -p            | --page          | INTEGER   | False    | Enables pagination of the output and requests a specific page                                               |
+|               | --max-page-size | INTEGER   | False    | Set how many bytes to be included in a page, if pagination is enabled [Default: 40 MB]                      |
+| -h            | --help          | None      | False    | Show a help message and exit                                                                                |
 
 :::info
 
@@ -517,29 +448,33 @@ If an item is larger than `max-page-size`, an error will be thrown.
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```bash
 chia data get_kv_diff --id 1a119374fc7d7055d3419fdcd7f93065f28a1e4acacdf9c73b933b27b685550f -hash_1 0x26e60dd9b493eee1f6781fc13dd025e0bfafcde5a103c95dd087d91bd848d406 -hash_2 0xc2dc94c2a85d7db4cfdd1d907bcc441c8fce595db2e2075b973fb8171e2f19a2
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```json
 {
-    'diff': [
-        {
-            'key': '0005',
-            'type': 'INSERT',
-            'value': 'beadfeed'
-        },
-        {
-            'key': '0004',
-            'type': 'DELETE',
-            'value': '0123456789abcdef'
-        }
-    ],
-    'success': True
+  "diff": [
+    {
+      "key": "0005",
+      "type": "INSERT",
+      "value": "beadfeed"
+    },
+    {
+      "key": "0004",
+      "type": "DELETE",
+      "value": "0123456789abcdef"
+    }
+  ],
+  "success": true
 }
 ```
+````
 
 </details>
 
@@ -553,39 +488,44 @@ Usage: `chia data get_mirrors [OPTIONS]`
 
 Options:
 
-| Short Command | Long Command    | Type    | Required | Description                                                                                             |
-| :------------ | :-------------- | :------ | :------- | :------------------------------------------------------------------------------------------------------ |
-| -i            | --id            | TEXT    | True     | The hexadecimal ID of the store for which to get mirrors                                                |
-| -dp           | --data-rpc-port | INTEGER | False    | Set the port where the DataLayer is hosting the RPC interface. See rpc_port under wallet in config.yaml |
-| -f            | --fingerprint   | INTEGER | False    | Set the fingerprint to specify which wallet to use                                                      |
-| -h            | --help          | None    | False    | Show a help message and exit                                                                            |
+| Short Command | Long Command    | Type      | Required | Description                                                                                                 |
+| :------------ | :-------------- | :-------- | :------- | :---------------------------------------------------------------------------------------------------------- |
+| -store        | --id            | HEXSTRING | True     | The hexadecimal ID of the store for which to get mirrors                                                    |
+| -dp           | --data-rpc-port | INTEGER   | False    | Set the port where the DataLayer is hosting the RPC interface. See rpc_port under data_layer in config.yaml |
+| -f            | --fingerprint   | INTEGER   | False    | Set the fingerprint to specify which wallet to use                                                          |
+| -h            | --help          | None      | False    | Show a help message and exit                                                                                |
 
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```bash
-chia data get_mirrors -i 1a119374fc7d7055d3419fdcd7f93065f28a1e4acacdf9c73b933b27b685550f
+chia data get_mirrors -store 1a119374fc7d7055d3419fdcd7f93065f28a1e4acacdf9c73b933b27b685550f
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```json
 {
-    'mirrors': [
-        {
-            'amount': 1000,
-            'coin_id': 'b5756487c17fe3a2628e45a9d3d42e89231af718bb1735e6c8441e07ec005f9d',
-            'launcher_id': '1a119374fc7d7055d3419fdcd7f93065f28a1e4acacdf9c73b933b27b685550f',
-            'ours': True,
-            'urls': [
-                'http://www.example.com:8575',
-                'http://www.example2.com:8575'
-            ]
-        }
-    ],
-    'success': True
+  "mirrors": [
+    {
+      "amount": 1000,
+      "coin_id": "0xb5756487c17fe3a2628e45a9d3d42e89231af718bb1735e6c8441e07ec005f9d",
+      "confirmed_at_height": 1407351,
+      "launcher_id": "0x1a119374fc7d7055d3419fdcd7f93065f28a1e4acacdf9c73b933b27b685550f",
+      "ours": true,
+      "urls": [
+        "http://www.example.com:8575",
+        "http://www.example2.com:8575"
+      ]
+    }
+  ],
+  "success": true
 }
 ```
+````
 
 </details>
 
@@ -599,32 +539,36 @@ Usage: `chia data get_owned_stores [OPTIONS]`
 
 Options:
 
-| Short Command | Long Command    | Type    | Required | Description                                                                                             |
-| :------------ | :-------------- | :------ | :------- | :------------------------------------------------------------------------------------------------------ |
-| -dp           | --data-rpc-port | INTEGER | False    | Set the port where the DataLayer is hosting the RPC interface. See rpc_port under wallet in config.yaml |
-| -f            | --fingerprint   | INTEGER | False    | Set the fingerprint to specify which wallet to use                                                      |
-| -h            | --help          | None    | False    | Show a help message and exit                                                                            |
+| Short Command | Long Command    | Type    | Required | Description                                                                                                 |
+| :------------ | :-------------- | :------ | :------- | :---------------------------------------------------------------------------------------------------------- |
+| -dp           | --data-rpc-port | INTEGER | False    | Set the port where the DataLayer is hosting the RPC interface. See rpc_port under data_layer in config.yaml |
+| -f            | --fingerprint   | INTEGER | False    | Set the fingerprint to specify which wallet to use                                                          |
+| -h            | --help          | None    | False    | Show a help message and exit                                                                                |
 
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```bash
 chia data get_owned_stores
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```json
 {
-    'store_ids': [
-        '39114b28a3674b6c2c0ed65d3518842fd17f9df46794f49cd223f9f3a463f09d',
-        '5d8f5c88f27804f5c387e070403faece14acb74460bbf7d47739178a3774eff3',
-        '77e9c21be435dded6e8c9b32e93b2b880665f5b34f860a642f22d3fa500ce457',
-        '9d0c65e77c750eac28b3fa78e57cdcec59fe53448eb59bdfbfa694d89f262b4b'
-    ],
-    'success': True
+  "store_ids": [
+    "39114b28a3674b6c2c0ed65d3518842fd17f9df46794f49cd223f9f3a463f09d",
+    "5d8f5c88f27804f5c387e070403faece14acb74460bbf7d47739178a3774eff3",
+    "77e9c21be435dded6e8c9b32e93b2b880665f5b34f860a642f22d3fa500ce457",
+    "9d0c65e77c750eac28b3fa78e57cdcec59fe53448eb59bdfbfa694d89f262b4b"
+  ],
+  "success": true
 }
 ```
+````
 
 </details>
 
@@ -638,13 +582,13 @@ Usage: `chia data get_proof [OPTIONS]`
 
 Options:
 
-| Short Command | Long Command    | Type    | Required | Description                                                                                             |
-| :------------ | :-------------- | :------ | :------- | :------------------------------------------------------------------------------------------------------ |
-| -store        | --id            | TEXT    | True     | The hexadecimal store id                                                                                |
-| -dp           | --data-rpc-port | INTEGER | False    | Set the port where the DataLayer is hosting the RPC interface. See rpc_port under wallet in config.yaml |
-| -k            | --key           | TEXT    | True     | The hexadecimal key                                                                                     |
-| -f            | --fingerprint   | INTEGER | False    | Set the fingerprint to specify which wallet to use                                                      |
-| -h            | --help          | None    | False    | Show a help message and exit                                                                            |
+| Short Command | Long Command    | Type      | Required | Description                                                                                                 |
+| :------------ | :-------------- | :-------- | :------- | :---------------------------------------------------------------------------------------------------------- |
+| -store        | --id            | HEXSTRING | True     | The hexadecimal store id                                                                                    |
+| -dp           | --data-rpc-port | INTEGER   | False    | Set the port where the DataLayer is hosting the RPC interface. See rpc_port under data_layer in config.yaml |
+| -k            | --key           | TEXT      | True     | The hexadecimal key. Repeat `-k` to prove more than one key in the same command                             |
+| -f            | --fingerprint   | INTEGER   | False    | Set the fingerprint to specify which wallet to use                                                          |
+| -h            | --help          | None      | False    | Show a help message and exit                                                                                |
 
 The proof is a proof of inclusion that a given key, value pair is in the specified datalayer store by chaining the Merkle hashes up to the published on-chain root hash.
 
@@ -653,32 +597,36 @@ A user can generate a proof for multiple k,v pairs in the same datastore.
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```bash
 chia data get_proof --id 7de232eecc08dc5e524ad42fad205c9ec7dd3f342677edb7c2e139c51f55d40e -k 0x0003
 ```
+````
 
 Response:
 
-```bash
+````mdx-code-block
+```json
 {
-    "proof": {
-        "coin_id": "0x774e5f9ba7a8afbfa7fd2050347b4a2d400d3cd530637a18b61b094bb5a0f756",
-        "inner_puzzle_hash": "0x875cc80014bc72f2028c27500d5b44bf6906cd13ad16d7b5f4a5da77a06c8c2f",
-        "store_proofs": {
-            "proofs": [
-                {
-                    "key_clvm_hash": "0xa143e7ffd81147f136f921fef88760c46c7a05f15b81995f9c5cfed2a737a3f1",
-                    "layers": [],
-                    "node_hash": "0xe488fa1bf0f712b224df0daf312b3d479f80e3a330d4bebd8f26a0d52dc0ebbb",
-                    "value_clvm_hash": "0xed052604ee4ff3996c15ef9b2cb0925233a2e78b6168bb6e67d133e074109b42"
-                }
-            ],
-            "store_id": "0x7de232eecc08dc5e524ad42fad205c9ec7dd3f342677edb7c2e139c51f55d40e"
+  "proof": {
+    "coin_id": "0x774e5f9ba7a8afbfa7fd2050347b4a2d400d3cd530637a18b61b094bb5a0f756",
+    "inner_puzzle_hash": "0x875cc80014bc72f2028c27500d5b44bf6906cd13ad16d7b5f4a5da77a06c8c2f",
+    "store_proofs": {
+      "proofs": [
+        {
+          "key_clvm_hash": "0xa143e7ffd81147f136f921fef88760c46c7a05f15b81995f9c5cfed2a737a3f1",
+          "layers": [],
+          "node_hash": "0xe488fa1bf0f712b224df0daf312b3d479f80e3a330d4bebd8f26a0d52dc0ebbb",
+          "value_clvm_hash": "0xed052604ee4ff3996c15ef9b2cb0925233a2e78b6168bb6e67d133e074109b42"
         }
-    },
-    "success": true
+      ],
+      "store_id": "0x7de232eecc08dc5e524ad42fad205c9ec7dd3f342677edb7c2e139c51f55d40e"
+    }
+  },
+  "success": true
 }
 ```
+````
 
 </details>
 
@@ -692,30 +640,34 @@ Usage: `chia data get_root [OPTIONS]`
 
 Options:
 
-| Short Command | Long Command    | Type    | Required | Description                                                                                                 |
-| :------------ | :-------------- | :------ | :------- | :---------------------------------------------------------------------------------------------------------- |
-| -store        | --id            | TEXT    | True     | The hexadecimal store id                                                                                    |
-| -dp           | --data-rpc-port | INTEGER | False    | Set the port where the DataLayer is hosting the RPC interface. See rpc_port under data_layer in config.yaml |
-| -f            | --fingerprint   | INTEGER | False    | Set the fingerprint to specify which wallet to use                                                          |
-| -h            | --help          | None    | False    | Show a help message and exit                                                                                |
+| Short Command | Long Command    | Type      | Required | Description                                                                                                 |
+| :------------ | :-------------- | :-------- | :------- | :---------------------------------------------------------------------------------------------------------- |
+| -store        | --id            | HEXSTRING | True     | The hexadecimal store id                                                                                    |
+| -dp           | --data-rpc-port | INTEGER   | False    | Set the port where the DataLayer is hosting the RPC interface. See rpc_port under data_layer in config.yaml |
+| -f            | --fingerprint   | INTEGER   | False    | Set the fingerprint to specify which wallet to use                                                          |
+| -h            | --help          | None      | False    | Show a help message and exit                                                                                |
 
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```bash
 chia data get_root --id 1a119374fc7d7055d3419fdcd7f93065f28a1e4acacdf9c73b933b27b685550f
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```json
 {
-    'confirmed': True,
-    'hash': '0xd6d6b4d6bbd77aaa5927c8a21a1451b35f4860a7f9a58e51dae04037da9c08e8',
-    'success': True,
-    'timestamp': 1661148611
+  "confirmed": true,
+  "hash": "0xd6d6b4d6bbd77aaa5927c8a21a1451b35f4860a7f9a58e51dae04037da9c08e8",
+  "success": true,
+  "timestamp": 1661148611
 }
 ```
+````
 
 </details>
 
@@ -729,54 +681,58 @@ Usage: `chia data get_root_history [OPTIONS]`
 
 Options:
 
-| Short Command | Long Command    | Type    | Required | Description                                                                                                 |
-| :------------ | :-------------- | :------ | :------- | :---------------------------------------------------------------------------------------------------------- |
-| -store        | --id            | TEXT    | True     | The hexadecimal store id                                                                                    |
-| -dp           | --data-rpc-port | INTEGER | False    | Set the port where the DataLayer is hosting the RPC interface. See rpc_port under data_layer in config.yaml |
-| -f            | --fingerprint   | INTEGER | False    | Set the fingerprint to specify which wallet to use                                                          |
-| -h            | --help          | None    | False    | Show a help message and exit                                                                                |
+| Short Command | Long Command    | Type      | Required | Description                                                                                                 |
+| :------------ | :-------------- | :-------- | :------- | :---------------------------------------------------------------------------------------------------------- |
+| -store        | --id            | HEXSTRING | True     | The hexadecimal store id                                                                                    |
+| -dp           | --data-rpc-port | INTEGER   | False    | Set the port where the DataLayer is hosting the RPC interface. See rpc_port under data_layer in config.yaml |
+| -f            | --fingerprint   | INTEGER   | False    | Set the fingerprint to specify which wallet to use                                                          |
+| -h            | --help          | None      | False    | Show a help message and exit                                                                                |
 
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```bash
 chia data get_root_history --id 1a119374fc7d7055d3419fdcd7f93065f28a1e4acacdf9c73b933b27b685550f
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```json
 {
-    'root_history': [
-        {
-            'confirmed': True,
-            'root_hash': '0x0000000000000000000000000000000000000000000000000000000000000000',
-            'timestamp': 1661141342
-        },
-        {
-            'confirmed': True,
-            'root_hash': '0xe488fa1bf0f712b224df0daf312b3d479f80e3a330d4bebd8f26a0d52dc0ebbb',
-            'timestamp': 1661144917
-        },
-        {
-            'confirmed': True,
-            'root_hash': '0x0000000000000000000000000000000000000000000000000000000000000000',
-            'timestamp': 1661145223
-        },
-        {
-            'confirmed': True,
-            'root_hash': '0xb5420e65846ded936d1e4855c066247fc461a3b281cd9e0e69f3cfa4df529ba2',
-            'timestamp': 1661145404
-        },
-        {
-            'confirmed': True,
-            'root_hash': '0xd6d6b4d6bbd77aaa5927c8a21a1451b35f4860a7f9a58e51dae04037da9c08e8',
-            'timestamp': 1661148611
-        }
-    ],
-    'success': True
+  "root_history": [
+    {
+      "confirmed": true,
+      "root_hash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "timestamp": 1661141342
+    },
+    {
+      "confirmed": true,
+      "root_hash": "0xe488fa1bf0f712b224df0daf312b3d479f80e3a330d4bebd8f26a0d52dc0ebbb",
+      "timestamp": 1661144917
+    },
+    {
+      "confirmed": true,
+      "root_hash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "timestamp": 1661145223
+    },
+    {
+      "confirmed": true,
+      "root_hash": "0xb5420e65846ded936d1e4855c066247fc461a3b281cd9e0e69f3cfa4df529ba2",
+      "timestamp": 1661145404
+    },
+    {
+      "confirmed": true,
+      "root_hash": "0xd6d6b4d6bbd77aaa5927c8a21a1451b35f4860a7f9a58e51dae04037da9c08e8",
+      "timestamp": 1661148611
+    }
+  ],
+  "success": true
 }
 ```
+````
 
 </details>
 
@@ -799,26 +755,30 @@ Options:
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```bash
 chia data get_subscriptions
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```json
 {
-    'store_ids': [
-        'ba934d7f4ad47c34cb1a99d3c57adacb1883cff5528cca67c34f724f3560e401',
-        '9d0c65e77c750eac28b3fa78e57cdcec59fe53448eb59bdfbfa694d89f262b4b',
-        '39114b28a3674b6c2c0ed65d3518842fd17f9df46794f49cd223f9f3a463f09d',
-        '77e9c21be435dded6e8c9b32e93b2b880665f5b34f860a642f22d3fa500ce457',
-        '5d8f5c88f27804f5c387e070403faece14acb74460bbf7d47739178a3774eff3',
-        'a101396917a68f79e9119eaef738162d73e23b43e952561f21bdb1a1c171df89',
-        '0f2257618880bf2a6d8d3c223147e06fa547520802e44a5359d240cdf0b9dbe7'
-    ],
-    'success': True
+  "store_ids": [
+    "ba934d7f4ad47c34cb1a99d3c57adacb1883cff5528cca67c34f724f3560e401",
+    "9d0c65e77c750eac28b3fa78e57cdcec59fe53448eb59bdfbfa694d89f262b4b",
+    "39114b28a3674b6c2c0ed65d3518842fd17f9df46794f49cd223f9f3a463f09d",
+    "77e9c21be435dded6e8c9b32e93b2b880665f5b34f860a642f22d3fa500ce457",
+    "5d8f5c88f27804f5c387e070403faece14acb74460bbf7d47739178a3774eff3",
+    "a101396917a68f79e9119eaef738162d73e23b43e952561f21bdb1a1c171df89",
+    "0f2257618880bf2a6d8d3c223147e06fa547520802e44a5359d240cdf0b9dbe7"
+  ],
+  "success": true
 }
 ```
+````
 
 </details>
 
@@ -832,35 +792,39 @@ Usage: `chia data get_sync_status [OPTIONS]`
 
 Options:
 
-| Short Command | Long Command    | Type    | Required | Description                                                                                                 |
-| :------------ | :-------------- | :------ | :------- | :---------------------------------------------------------------------------------------------------------- |
-| -store        | --id            | TEXT    | True     | The hexadecimal store id                                                                                    |
-| -dp           | --data-rpc-port | INTEGER | False    | Set the port where the DataLayer is hosting the RPC interface. See rpc_port under data_layer in config.yaml |
-| -f            | --fingerprint   | INTEGER | False    | Set the fingerprint to specify which wallet to use                                                          |
-| -h            | --help          | None    | False    | Show a help message and exit                                                                                |
+| Short Command | Long Command    | Type      | Required | Description                                                                                                 |
+| :------------ | :-------------- | :-------- | :------- | :---------------------------------------------------------------------------------------------------------- |
+| -store        | --id            | HEXSTRING | True     | The hexadecimal store id                                                                                    |
+| -dp           | --data-rpc-port | INTEGER   | False    | Set the port where the DataLayer is hosting the RPC interface. See rpc_port under data_layer in config.yaml |
+| -f            | --fingerprint   | INTEGER   | False    | Set the fingerprint to specify which wallet to use                                                          |
+| -h            | --help          | None      | False    | Show a help message and exit                                                                                |
 
 If the `root_hash` matches the `target_root_hash`, then the store is synced.
 
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```bash
 chia data get_sync_status -store 39114b28a3674b6c2c0ed65d3518842fd17f9df46794f49cd223f9f3a463f09d
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```json
 {
-    'success': True,
-    'sync_status': {
-        'generation': 1,
-        'root_hash': '532d8df550bdbdef28c1a7b27eaefc812afb99eabd59b3c041000c7ea352e900',
-        'target_generation': 1,
-        'target_root_hash': '532d8df550bdbdef28c1a7b27eaefc812afb99eabd59b3c041000c7ea352e900'
-    }
+  "success": true,
+  "sync_status": {
+    "generation": 1,
+    "root_hash": "532d8df550bdbdef28c1a7b27eaefc812afb99eabd59b3c041000c7ea352e900",
+    "target_generation": 1,
+    "target_root_hash": "532d8df550bdbdef28c1a7b27eaefc812afb99eabd59b3c041000c7ea352e900"
+  }
 }
 ```
+````
 
 </details>
 
@@ -874,30 +838,34 @@ Usage: `chia data get_value [OPTIONS]`
 
 Options:
 
-| Short Command | Long Command    | Type    | Required | Description                                                                                                 |
-| :------------ | :-------------- | :------ | :------- | :---------------------------------------------------------------------------------------------------------- |
-| -store        | --id            | TEXT    | True     | The hexadecimal store id                                                                                    |
-| -k            | --key           | TEXT    | True     | The hexadecimal key                                                                                         |
-| -r            | --root_hash     | TEXT    | False    | The hexadecimal root hash                                                                                   |
-| -dp           | --data-rpc-port | INTEGER | False    | Set the port where the DataLayer is hosting the RPC interface. See rpc_port under data_layer in config.yaml |
-| -f            | --fingerprint   | INTEGER | False    | Set the fingerprint to specify which wallet to use                                                          |
-|               | --help          | None    | False    | Show a help message and exit                                                                                |
+| Short Command | Long Command    | Type      | Required | Description                                                                                                 |
+| :------------ | :-------------- | :-------- | :------- | :---------------------------------------------------------------------------------------------------------- |
+| -store        | --id            | HEXSTRING | True     | The hexadecimal store id                                                                                    |
+| -k            | --key           | TEXT      | True     | The hexadecimal key                                                                                         |
+| -r            | --root_hash     | HEXSTRING | False    | The hexadecimal root hash                                                                                   |
+| -dp           | --data-rpc-port | INTEGER   | False    | Set the port where the DataLayer is hosting the RPC interface. See rpc_port under data_layer in config.yaml |
+| -f            | --fingerprint   | INTEGER   | False    | Set the fingerprint to specify which wallet to use                                                          |
+| -h            | --help          | None      | False    | Show a help message and exit                                                                                |
 
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```bash
 chia data get_value --id 1a119374fc7d7055d3419fdcd7f93065f28a1e4acacdf9c73b933b27b685550f --key 0004
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```json
 {
-    'success': True,
-    'value': '0123456789abcdef'
+  "success": true,
+  "value": "0123456789abcdef"
 }
 ```
+````
 
 </details>
 
@@ -917,26 +885,72 @@ Options:
 | :------------ | :----------- | :--- | :------- | :--------------------------- |
 | -h            | --help       | None | False    | Show a help message and exit |
 
-Note that currently `check` is the only sub-command under the `plugins` command. This command is shown in the example.
+Note that currently `check` is the only sub-command under the `plugins` command. It is documented in the next section, [plugins check](#plugins-check).
 
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```bash
-chia data plugins check
+chia data plugins -h
 ```
+````
 
 Response:
 
+````mdx-code-block
+```text
+Usage: chia data plugins [OPTIONS] COMMAND [ARGS]...
+
+  Get information about configured uploader/downloader plugins
+
+Options:
+  -h, --help  Show this message and exit.
+
+Commands:
+  check  Calls the plugin_info endpoint on all configured plugins
+```
+````
+
+</details>
+
+---
+
+### `plugins check`
+
+Functionality: Calls the plugin_info endpoint on all configured plugins
+
+Usage: `chia data plugins check [OPTIONS]`
+
+Options:
+
+| Short Command | Long Command    | Type    | Required | Description                                                                                                 |
+| :------------ | :-------------- | :------ | :------- | :---------------------------------------------------------------------------------------------------------- |
+| -dp           | --data-rpc-port | INTEGER | False    | Set the port where the DataLayer is hosting the RPC interface. See rpc_port under data_layer in config.yaml |
+| -h            | --help          | None    | False    | Show a help message and exit                                                                                |
+
+<details>
+<summary>Example</summary>
+
+````mdx-code-block
 ```bash
+chia data plugins check
+```
+````
+
+Response:
+
+````mdx-code-block
+```json
 {
-    "plugin_status": {
-        "downloaders": {},
-        "uploaders": {}
-    },
-    "success": true
+  "plugin_status": {
+    "downloaders": {},
+    "uploaders": {}
+  },
+  "success": true
 }
 ```
+````
 
 </details>
 
@@ -950,26 +964,118 @@ Usage: `chia data remove_subscription [OPTIONS]`
 
 Options:
 
-| Short Command | Long Command    | Type    | Required | Description                                                                                             |
-| :------------ | :-------------- | :------ | :------- | :------------------------------------------------------------------------------------------------------ |
-| -store        | --id            | TEXT    | True     | The hexadecimal ID of the store to which you would like to subscribe                                    |
-| -u            | --url           | TEXT    | False    | A URL where the data store resides. This argument can be used multiple times in the same command        |
-| -dp           | --data-rpc-port | INTEGER | False    | Set the port where the DataLayer is hosting the RPC interface. See rpc_port under wallet in config.yaml |
-| -f            | --fingerprint   | INTEGER | False    | Set the fingerprint to specify which wallet to use                                                      |
-| -h            | --help          | None    | False    | Show a help message and exit                                                                            |
+| Short Command | Long Command    | Type      | Required | Description                                                                                                      |
+| :------------ | :-------------- | :-------- | :------- | :--------------------------------------------------------------------------------------------------------------- |
+| -store        | --id            | HEXSTRING | True     | The hexadecimal ID of the store from which to remove URLs                                                        |
+| -u            | --url           | TEXT      | False    | A URL to remove from the data store's subscription. This argument can be used multiple times in the same command |
+| -dp           | --data-rpc-port | INTEGER   | False    | Set the port where the DataLayer is hosting the RPC interface. See rpc_port under data_layer in config.yaml      |
+| -f            | --fingerprint   | INTEGER   | False    | Set the fingerprint to specify which wallet to use                                                               |
+| -h            | --help          | None      | False    | Show a help message and exit                                                                                     |
 
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```bash
 chia data remove_subscription -store 8f6ed792bbbf5216f8e55064793f74ce01286b9c1d542cc4a357cf7f8712df1d -u http://www.example.com:8575
 ```
+````
 
 Response:
 
+````mdx-code-block
+```json
+{
+  "success": true
+}
 ```
-None
+````
+
+</details>
+
+---
+
+### `submit_all_pending_roots`
+
+Functionality: Submit on chain all locally stored batches. Triggers a Chia transaction for each store with a pending root
+
+Usage: `chia data submit_all_pending_roots [OPTIONS]`
+
+Options:
+
+| Short Command | Long Command    | Type    | Required | Description                                                                                                 |
+| :------------ | :-------------- | :------ | :------- | :---------------------------------------------------------------------------------------------------------- |
+| -dp           | --data-rpc-port | INTEGER | False    | Set the port where the DataLayer is hosting the RPC interface. See rpc_port under data_layer in config.yaml |
+| -m            | --fee           | XCH     | False    | Set the fees for the transaction, in XCH [default: 0]                                                       |
+| -f            | --fingerprint   | INTEGER | False    | Set the fingerprint to specify which wallet to use                                                          |
+| -h            | --help          | None    | False    | Show a help message and exit                                                                                |
+
+Pending roots are created by [update_data_store](#update_data_store) or [update_multiple_stores](#update_multiple_stores) when they are run with `--no-submit`. This command publishes all of them at once and returns one transaction ID per store.
+
+<details>
+<summary>Example</summary>
+
+````mdx-code-block
+```bash
+chia data submit_all_pending_roots -m 0.00001
 ```
+````
+
+Response:
+
+````mdx-code-block
+```json
+{
+  "success": true,
+  "tx_id": [
+    "0x2a64ef42baf05c6f4d446ba8638c2f2b2c26e5a91ad62e0c5151df40d0f92ec2",
+    "0xea22328f8843fab4149d0589e43217d88047ceeb41ef610e59717d13127bab7c"
+  ]
+}
+```
+````
+
+</details>
+
+---
+
+### `submit_pending_root`
+
+Functionality: Submit on chain a locally stored batch. Triggers a Chia transaction
+
+Usage: `chia data submit_pending_root [OPTIONS]`
+
+Options:
+
+| Short Command | Long Command    | Type      | Required | Description                                                                                                 |
+| :------------ | :-------------- | :-------- | :------- | :---------------------------------------------------------------------------------------------------------- |
+| -store        | --id            | HEXSTRING | True     | The hexadecimal store id                                                                                    |
+| -dp           | --data-rpc-port | INTEGER   | False    | Set the port where the DataLayer is hosting the RPC interface. See rpc_port under data_layer in config.yaml |
+| -m            | --fee           | XCH       | False    | Set the fees for the transaction, in XCH [default: 0]                                                       |
+| -f            | --fingerprint   | INTEGER   | False    | Set the fingerprint to specify which wallet to use                                                          |
+| -h            | --help          | None      | False    | Show a help message and exit                                                                                |
+
+A pending root is created by [update_data_store](#update_data_store) when it is run with `--no-submit`. This command publishes the pending root of one store.
+
+<details>
+<summary>Example</summary>
+
+````mdx-code-block
+```bash
+chia data submit_pending_root --id 1a119374fc7d7055d3419fdcd7f93065f28a1e4acacdf9c73b933b27b685550f -m 0.00001
+```
+````
+
+Response:
+
+````mdx-code-block
+```json
+{
+  "success": true,
+  "tx_id": "0xed157b50b94a849d3d19a0ef4e1b0e07bda863e4d65bd1527fa6f59062bb5c78"
+}
+```
+````
 
 </details>
 
@@ -983,81 +1089,101 @@ Usage: `chia data subscribe [OPTIONS]`
 
 Options:
 
-| Short Command | Long Command    | Type    | Required | Description                                                                                             |
-| :------------ | :-------------- | :------ | :------- | :------------------------------------------------------------------------------------------------------ |
-| -store        | --id            | TEXT    | True     | The hexadecimal ID of the store to which you would like to subscribe                                    |
-| -u            | --url           | TEXT    | False    | A URL where the data store resides. This argument can be used multiple times in the same command        |
-| -dp           | --data-rpc-port | INTEGER | False    | Set the port where the DataLayer is hosting the RPC interface. See rpc_port under wallet in config.yaml |
-| -f            | --fingerprint   | INTEGER | False    | Set the fingerprint to specify which wallet to use                                                      |
-| -h            | --help          | None    | False    | Show a help message and exit                                                                            |
+| Short Command | Long Command    | Type      | Required | Description                                                                                                 |
+| :------------ | :-------------- | :-------- | :------- | :---------------------------------------------------------------------------------------------------------- |
+| -store        | --id            | HEXSTRING | True     | The hexadecimal ID of the store to which you would like to subscribe                                        |
+| -u            | --url           | TEXT      | False    | A URL where the data store resides. This argument can be used multiple times in the same command            |
+| -dp           | --data-rpc-port | INTEGER   | False    | Set the port where the DataLayer is hosting the RPC interface. See rpc_port under data_layer in config.yaml |
+| -f            | --fingerprint   | INTEGER   | False    | Set the fingerprint to specify which wallet to use                                                          |
+| -h            | --help          | None      | False    | Show a help message and exit                                                                                |
 
 <details>
-<summary>Example 1</summary>
+<summary>Example</summary>
 
 Subscribe to a data store without specifying any URLs:
 
+````mdx-code-block
 ```bash
 chia data subscribe -store 8f6ed792bbbf5216f8e55064793f74ce01286b9c1d542cc4a357cf7f8712df1d
 ```
+````
 
 Response:
 
+````mdx-code-block
+```json
+{
+  "success": true
+}
 ```
-None
-```
+````
 
 Use the `subscriptions` RPC to list all current subscriptions:
 
+````mdx-code-block
 ```bash
 chia rpc data_layer subscriptions
 ```
+````
 
 Response:
 
-```bash
+````mdx-code-block
+```json
 {
-    "store_ids": [
-        "1a119374fc7d7055d3419fdcd7f93065f28a1e4acacdf9c73b933b27b685550f",
-        "8f6ed792bbbf5216f8e55064793f74ce01286b9c1d542cc4a357cf7f8712df1d"
-    ],
-    "success": true
+  "store_ids": [
+    "1a119374fc7d7055d3419fdcd7f93065f28a1e4acacdf9c73b933b27b685550f",
+    "8f6ed792bbbf5216f8e55064793f74ce01286b9c1d542cc4a357cf7f8712df1d"
+  ],
+  "success": true
 }
 ```
+````
 
 </details>
 
 <details>
-<summary>Example 2</summary>
+<summary>Example: subscribe using multiple URLs</summary>
 
 Subscribe to a data store using multiple URLs where that store resides:
 
+````mdx-code-block
 ```bash
 chia data subscribe -store 8f6ed792bbbf5216f8e55064793f74ce01286b9c1d542cc4a357cf7f8712df1d -u http://www.example.com:8575 -u http://www.example2.com:8575
 ```
+````
 
 Response:
 
+````mdx-code-block
+```json
+{
+  "success": true
+}
 ```
-None
-```
+````
 
 Use the `subscriptions` RPC to list all current subscriptions:
 
+````mdx-code-block
 ```bash
 chia rpc data_layer subscriptions
 ```
+````
 
 Response:
 
-```bash
+````mdx-code-block
+```json
 {
-    "store_ids": [
-        "1a119374fc7d7055d3419fdcd7f93065f28a1e4acacdf9c73b933b27b685550f",
-        "8f6ed792bbbf5216f8e55064793f74ce01286b9c1d542cc4a357cf7f8712df1d"
-    ],
-    "success": true
+  "store_ids": [
+    "1a119374fc7d7055d3419fdcd7f93065f28a1e4acacdf9c73b933b27b685550f",
+    "8f6ed792bbbf5216f8e55064793f74ce01286b9c1d542cc4a357cf7f8712df1d"
+  ],
+  "success": true
 }
 ```
+````
 
 </details>
 
@@ -1071,13 +1197,13 @@ Usage: `chia data unsubscribe [OPTIONS]`
 
 Options:
 
-| Short Command | Long Command    | Type    | Required | Description                                                                                             |
-| :------------ | :-------------- | :------ | :------- | :------------------------------------------------------------------------------------------------------ |
-| -store        | --id            | TEXT    | True     | The hexadecimal ID of the store to which you would like to unsubscribe                                  |
-| -dp           | --data-rpc-port | INTEGER | False    | Set the port where the DataLayer is hosting the RPC interface. See rpc_port under wallet in config.yaml |
-| -f            | --fingerprint   | INTEGER | False    | Set the fingerprint to specify which wallet to use                                                      |
-|               | --retain        | None    | False    | Retain local .dat files [Default: false (don't retain data)]                                            |
-| -h            | --help          | None    | False    | Show a help message and exit                                                                            |
+| Short Command | Long Command    | Type      | Required | Description                                                                                                 |
+| :------------ | :-------------- | :-------- | :------- | :---------------------------------------------------------------------------------------------------------- |
+| -store        | --id            | HEXSTRING | True     | The hexadecimal ID of the store from which you would like to unsubscribe                                    |
+| -dp           | --data-rpc-port | INTEGER   | False    | Set the port where the DataLayer is hosting the RPC interface. See rpc_port under data_layer in config.yaml |
+| -f            | --fingerprint   | INTEGER   | False    | Set the fingerprint to specify which wallet to use                                                          |
+|               | --retain        | None      | False    | Retain local .dat files [Default: false (don't retain data)]                                                |
+| -h            | --help          | None      | False    | Show a help message and exit                                                                                |
 
 :::info
 
@@ -1089,20 +1215,24 @@ The `unsubscribe` command may or may not delete any data, depending on which ver
 
 :::
 
-Example:
-
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```bash
 chia data unsubscribe -store 8f6ed792bbbf5216f8e55064793f74ce01286b9c1d542cc4a357cf7f8712df1d
 ```
+````
 
 Response:
 
+````mdx-code-block
+```json
+{
+  "success": true
+}
 ```
-None
-```
+````
 
 </details>
 
@@ -1116,16 +1246,16 @@ Usage: `chia data update_data_store [OPTIONS]`
 
 Options:
 
-| Short Command | Long Command    | Type    | Required | Description                                                                                             |
-| :------------ | :-------------- | :------ | :------- | :------------------------------------------------------------------------------------------------------ |
-| -store        | --id            | TEXT    | True     | The hexadecimal store ID                                                                                |
-| -d            | --changelist    | TEXT    | True     | A JSON object representing the changelist                                                               |
-| -dp           | --data-rpc-port | INTEGER | False    | Set the port where the DataLayer is hosting the RPC interface. See rpc_port under wallet in config.yaml |
-| -m            | --fee           | TEXT    | False    | Set the fees for the transaction, in XCH                                                                |
-| -f            | --fingerprint   | INTEGER | False    | Set the fingerprint to specify which wallet to use                                                      |
-|               | --submit        | None    | False    | Set to submit the result on chain [Default: don't submit]                                               |
-|               | --no-submit     | None    | False    | Set to explicitly specify not to submit the result on chain [Default: don't submit]                     |
-| -h            | --help          | None    | False    | Show a help message and exit                                                                            |
+| Short Command | Long Command    | Type      | Required | Description                                                                                                                             |
+| :------------ | :-------------- | :-------- | :------- | :-------------------------------------------------------------------------------------------------------------------------------------- |
+| -store        | --id            | HEXSTRING | True     | The hexadecimal store ID                                                                                                                |
+| -d            | --changelist    | TEXT      | True     | A JSON array representing the changelist                                                                                                |
+| -dp           | --data-rpc-port | INTEGER   | False    | Set the port where the DataLayer is hosting the RPC interface. See rpc_port under data_layer in config.yaml                             |
+| -m            | --fee           | XCH       | False    | Set the fees for the transaction, in XCH [default: 0]                                                                                   |
+| -f            | --fingerprint   | INTEGER   | False    | Set the fingerprint to specify which wallet to use                                                                                      |
+|               | --submit        | None      | False    | Submit the result on chain [Default: submit]                                                                                            |
+|               | --no-submit     | None      | False    | Set to apply the changelist locally without submitting it on chain. Use [submit_pending_root](#submit_pending_root) to publish it later |
+| -h            | --help          | None      | False    | Show a help message and exit                                                                                                            |
 
 A few notes on the `-d` / `--changelist` option:
 
@@ -1142,142 +1272,191 @@ A few notes on the `-d` / `--changelist` option:
 The following examples will show the basic functionality of this command.
 
 <details>
-<summary>Example 1 -- Insert a single key/value pair</summary>
+<summary>Example</summary>
 
+Insert a single key/value pair:
+
+````mdx-code-block
 ```bash
 chia data update_data_store --id=1a119374fc7d7055d3419fdcd7f93065f28a1e4acacdf9c73b933b27b685550f -d '[{"action":"insert", "key":"0003", "value":"abc123"}]'
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```json
 {
-    'success': True,
-    'tx_id': '0xed157b50b94a849d3d19a0ef4e1b0e07bda863e4d65bd1527fa6f59062bb5c78'
+  "success": true,
+  "tx_id": "0xed157b50b94a849d3d19a0ef4e1b0e07bda863e4d65bd1527fa6f59062bb5c78"
 }
 ```
+````
 
 </details>
 
 <details>
-<summary>Example 2 -- Delete a single key</summary>
+<summary>Example: delete a single key</summary>
 
+````mdx-code-block
 ```bash
 chia data update_data_store --id 1a119374fc7d7055d3419fdcd7f93065f28a1e4acacdf9c73b933b27b685550f --changelist '[{"action":"delete", "key":"0003"}]'
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```json
 {
-    'success': True,
-    'tx_id': '0x2a64ef42baf05c6f4d446ba8638c2f2b2c26e5a91ad62e0c5151df40d0f92ec2'
+  "success": true,
+  "tx_id": "0x2a64ef42baf05c6f4d446ba8638c2f2b2c26e5a91ad62e0c5151df40d0f92ec2"
 }
 ```
+````
 
 </details>
 
 <details>
-<summary>Example 3 -- Insert two keys</summary>
+<summary>Example: insert two keys</summary>
 
+````mdx-code-block
 ```bash
 chia data update_data_store --id 1a119374fc7d7055d3419fdcd7f93065f28a1e4acacdf9c73b933b27b685550f --changelist '[{"action":"insert", "key":"0x0004", "value":"123abc"},{"action":"insert", "key":"0005", "value":"0xbeadfeed"}]'
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```json
 {
-    'success': True,
-    'tx_id': '0xea22328f8843fab4149d0589e43217d88047ceeb41ef610e59717d13127bab7c'
+  "success": true,
+  "tx_id": "0xea22328f8843fab4149d0589e43217d88047ceeb41ef610e59717d13127bab7c"
 }
 ```
+````
 
 List all keys and values after running the previous command:
 
+````mdx-code-block
 ```bash
 chia data get_keys_values --id 1a119374fc7d7055d3419fdcd7f93065f28a1e4acacdf9c73b933b27b685550f
 ```
+````
 
 Response:
 
-```bash
+````mdx-code-block
+```json
 {
-    'keys_values': [
-        {
-            'atom': None,
-            'hash': '0x7e193b814080e50aa7780bcf71fd0422a0397ad3e57dc1eac71d93183efb39ba',
-            'key': '0x0004',
-            'value': '0x123abc'
-        },
-        {
-            'atom': None,
-            'hash': '0xc2dc94c2a85d7db4cfdd1d907bcc441c8fce595db2e2075b973fb8171e2f19a2',
-            'key': '0x0005',
-            'value': '0xbeadfeed'
-        }
-    ],
-    'success': True
+  "keys_values": [
+    {
+      "atom": null,
+      "hash": "0x7e193b814080e50aa7780bcf71fd0422a0397ad3e57dc1eac71d93183efb39ba",
+      "key": "0x0004",
+      "value": "0x123abc"
+    },
+    {
+      "atom": null,
+      "hash": "0xc2dc94c2a85d7db4cfdd1d907bcc441c8fce595db2e2075b973fb8171e2f19a2",
+      "key": "0x0005",
+      "value": "0xbeadfeed"
+    }
+  ],
+  "success": true
 }
 ```
+````
 
 </details>
 
 <details>
-<summary>Example 4 -- Show that you may not overwrite an existing key</summary>
+<summary>Example: an existing key cannot be overwritten</summary>
 
+````mdx-code-block
 ```bash
 chia data update_data_store --id=1a119374fc7d7055d3419fdcd7f93065f28a1e4acacdf9c73b933b27b685550f -d '[{"action":"insert", "key":"0004", "value":"0123456789abcdef"}]'
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 Exception from 'data': {'error': 'Key already present: 0004', 'success': False}
 ```
+````
 
 </details>
 
 <details>
-<summary>Example 5 -- Delete and add the same key in the same command</summary>
+<summary>Example: delete and add the same key in the same command</summary>
 
+````mdx-code-block
 ```bash
 chia data update_data_store --id=1a119374fc7d7055d3419fdcd7f93065f28a1e4acacdf9c73b933b27b685550f -d '[{"action":"delete", "key":"0004"}, {"action":"insert", "key":"0004", "value":"0123456789abcdef"}]'
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```json
 {
-    'success': True,
-    'tx_id': '0xf2631a4d326d937b4ac4c89c400d4f33b2d3caf34d7794cf89e2c5d06c9a4648'
+  "success": true,
+  "tx_id": "0xf2631a4d326d937b4ac4c89c400d4f33b2d3caf34d7794cf89e2c5d06c9a4648"
 }
 ```
+````
 
 Show the result of running the previous command:
 
+````mdx-code-block
 ```bash
 chia data get_keys_values --id 1a119374fc7d7055d3419fdcd7f93065f28a1e4acacdf9c73b933b27b685550f
 ```
+````
 
 Response:
 
-```bash
-{'keys_values': [{'atom': None, 'hash': '0x26e60dd9b493eee1f6781fc13dd025e0bfafcde5a103c95dd087d91bd848d406', 'key': '0x0004', 'value': '0x0123456789abcdef'}, {'atom': None, 'hash': '0xc2dc94c2a85d7db4cfdd1d907bcc441c8fce595db2e2075b973fb8171e2f19a2', 'key': '0x0005', 'value': '0xbeadfeed'}], 'success': True}
+````mdx-code-block
+```json
+{
+  "keys_values": [
+    {
+      "atom": null,
+      "hash": "0x26e60dd9b493eee1f6781fc13dd025e0bfafcde5a103c95dd087d91bd848d406",
+      "key": "0x0004",
+      "value": "0x0123456789abcdef"
+    },
+    {
+      "atom": null,
+      "hash": "0xc2dc94c2a85d7db4cfdd1d907bcc441c8fce595db2e2075b973fb8171e2f19a2",
+      "key": "0x0005",
+      "value": "0xbeadfeed"
+    }
+  ],
+  "success": true
+}
 ```
+````
 
 </details>
 
 <details>
-<summary>Example 6 -- Show a key/value pair that was inserted into the Climate Warehouse</summary>
+<summary>Example: a key/value pair that was inserted into the Climate Warehouse</summary>
 
+````mdx-code-block
 ```bash
 [{"action":"insert","key":"70726f6a6563747c37353339656336392d636238652d343464362d383832332d653062313135303162643433","value":"7b2263757272656e745265676973747279223a2243756c7469766f222c2272656769737472794f664f726967696e223a2243756c7469766f222c226f726967696e50726f6a6563744964223a224d6163546573743135222c2270726f6772616d223a224d6163546573743135222c2270726f6a6563744964223a224d6163546573743135222c2270726f6a6563744e616d65223a224d6163546573743135222c2270726f6a6563744c696e6b223a224d6163546573743135222c2270726f6a656374446576656c6f706572223a224d6163546573743135222c22736563746f72223a22456e6572677920646973747269627574696f6e222c2270726f6a65637454797065223a224f7a6f6e65204465706c6574696e67205375627374616e636573222c22636f766572656442794e4443223a224f757473696465204e4443222c226e6463496e666f726d6174696f6e223a224d6163546573743135222c2270726f6a656374537461747573223a22436f6d706c65746564222c22756e69744d6574726963223a2274434f3265222c226d6574686f646f6c6f6779223a22426173656c696e65204d6574686f646f6c6f677920666f72206465636f6d706f736974696f6e206f66204e324f2066726f6d206578697374696e672061646970696320616369642070726f64756374696f6e20706c616e7473202d2d2d2056657273696f6e20332e30222c2270726f6a65637454616773223a224d6163546573743135222c2276616c69646174696f6e426f6479223a22436172626f6e20436865636b2028496e646961292050726976617465204c74642e222c2270726f6a65637453746174757344617465223a22323032302d30332d32385430303a30303a30302e3030305a222c2276616c69646174696f6e44617465223a22323032322d30332d30315430303a30303a30302e3030305a222c2277617265686f75736550726f6a6563744964223a2237353339656336392d636238652d343464362d383832332d653062313135303162643433222c2274696d65537461676564223a313634363639343630322c226f7267556964223a2230623039643861653437626665323731366263323532383231333463653661613931616333646364663933363335616338656436626362333031626234636238227d"}]
 ```
+````
 
 The hex from this example can be decoded to obtain the following:
 
-```bash
+````mdx-code-block
+```text
 key = project|7539ec69-cb8e-44d6-8823-e0b11501bd43
 value = {
     "currentRegistry":"Cultivo",
@@ -1304,6 +1483,56 @@ value = {
     "orgUid":"0b09d8ae47bfe2716bc25282134ce6aa91ac3dcdf93635ac8ed6bcb301bb4cb8"
 }
 ```
+````
+
+</details>
+
+---
+
+### `update_multiple_stores`
+
+Functionality: Update several data stores, each with its own changelist, in one command. Triggers one Chia transaction per store
+
+Usage: `chia data update_multiple_stores [OPTIONS]`
+
+Options:
+
+| Short Command | Long Command    | Type    | Required | Description                                                                                                                                            |
+| :------------ | :-------------- | :------ | :------- | :----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| -d            | --store_updates | TEXT    | True     | A JSON array of store updates, each with a `store_id` and a `changelist`                                                                               |
+| -dp           | --data-rpc-port | INTEGER | False    | Set the port where the DataLayer is hosting the RPC interface. See rpc_port under data_layer in config.yaml                                            |
+| -m            | --fee           | XCH     | False    | Set the fees for the transaction, in XCH [default: 0]                                                                                                  |
+| -f            | --fingerprint   | INTEGER | False    | Set the fingerprint to specify which wallet to use                                                                                                     |
+|               | --submit        | None    | False    | Submit the result on chain [Default: submit]                                                                                                           |
+|               | --no-submit     | None    | False    | Set to apply the changelists locally without submitting them on chain. Use [submit_all_pending_roots](#submit_all_pending_roots) to publish them later |
+| -h            | --help          | None    | False    | Show a help message and exit                                                                                                                           |
+
+Each entry of the `-d` / `--store_updates` array is a JSON object with two keys: `store_id` (the hexadecimal ID of an owned store) and `changelist` (an array in the same format as the `--changelist` option of [update_data_store](#update_data_store)).
+
+<details>
+<summary>Example</summary>
+
+Insert a key into one store and delete a key from another in the same command:
+
+````mdx-code-block
+```bash
+chia data update_multiple_stores -d '[{"store_id":"39114b28a3674b6c2c0ed65d3518842fd17f9df46794f49cd223f9f3a463f09d","changelist":[{"action":"insert","key":"0006","value":"cafe"}]},{"store_id":"5d8f5c88f27804f5c387e070403faece14acb74460bbf7d47739178a3774eff3","changelist":[{"action":"delete","key":"0003"}]}]' -m 0.00001
+```
+````
+
+Response:
+
+````mdx-code-block
+```json
+{
+  "success": true,
+  "tx_id": [
+    "0x2a64ef42baf05c6f4d446ba8638c2f2b2c26e5a91ad62e0c5151df40d0f92ec2",
+    "0xea22328f8843fab4149d0589e43217d88047ceeb41ef610e59717d13127bab7c"
+  ]
+}
+```
+````
 
 </details>
 
@@ -1317,12 +1546,12 @@ Usage: `chia data verify_proof [OPTIONS]`
 
 Options:
 
-| Short Command | Long Command    | Type    | Required | Description                                                                                             |
-| :------------ | :-------------- | :------ | :------- | :------------------------------------------------------------------------------------------------------ |
-| -p            | --proof         | TEXT    | True     | Proof to validate in JSON format                                                                        |
-| -dp           | --data-rpc-port | INTEGER | False    | Set the port where the DataLayer is hosting the RPC interface. See rpc_port under wallet in config.yaml |
-| -f            | --fingerprint   | INTEGER | False    | Set the fingerprint to specify which wallet to use                                                      |
-| -h            | --help          | None    | False    | Show a help message and exit                                                                            |
+| Short Command | Long Command    | Type    | Required | Description                                                                                                 |
+| :------------ | :-------------- | :------ | :------- | :---------------------------------------------------------------------------------------------------------- |
+| -p            | --proof         | TEXT    | False    | Proof to validate in JSON format (the command fails if this is omitted)                                     |
+| -dp           | --data-rpc-port | INTEGER | False    | Set the port where the DataLayer is hosting the RPC interface. See rpc_port under data_layer in config.yaml |
+| -f            | --fingerprint   | INTEGER | False    | Set the fingerprint to specify which wallet to use                                                          |
+| -h            | --help          | None    | False    | Show a help message and exit                                                                                |
 
 Notes about this command:
 
@@ -1331,14 +1560,15 @@ Notes about this command:
 - To keep the proofs smaller, only the clvm hash of the key and value are included in the proof, and not the actual key or value. (A clvm hash is just a sha256 hash of the data prepended with 0x01.)
 - Datalayer uses CLVM hashes for ease of verification in CLVM, although for this specific use case, there is no on-chain validation happening.
 - When using this command, pay attention to the `current_root` value in the returned JSON.
-  - If `current_root` is `True`, this data chains to the current published root, and so if you synced the data, you can be sure it would be there.
-  - If `current_root` is `False`, the root has moved from the time the proof was generated. You cannot make any assumptions in this case about whether the data is in fact in the datastore or not since the root has changed, therefore the data might have changed. It is up to the caller to determine how to treat this case; one possible action would be to obtain a new proof.
+  - If `current_root` is `true`, this data chains to the current published root, and so if you synced the data, you can be sure it would be there.
+  - If `current_root` is `false`, the root has moved from the time the proof was generated. You cannot make any assumptions in this case about whether the data is in fact in the datastore or not since the root has changed, therefore the data might have changed. It is up to the caller to determine how to treat this case; one possible action would be to obtain a new proof.
 
 The proof to validate requires several fields:
 
 - `coin_id`
 - `inner_puzzle_hash`
 - `store_proofs`
+  - `store_id`
   - `proofs`
     - `key_clvm_hash`
     - `value_clvm_hash`
@@ -1350,27 +1580,31 @@ Each of these fields is output with the [get_proof](#get_proof) command. For mor
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```bash
 chia data verify_proof -p '{"coin_id": "0x774e5f9ba7a8afbfa7fd2050347b4a2d400d3cd530637a18b61b094bb5a0f756", "inner_puzzle_hash": "0x875cc80014bc72f2028c27500d5b44bf6906cd13ad16d7b5f4a5da77a06c8c2f", "store_proofs": {"proofs": [{"key_clvm_hash": "0xa143e7ffd81147f136f921fef88760c46c7a05f15b81995f9c5cfed2a737a3f1","layers": [], "node_hash": "0xe488fa1bf0f712b224df0daf312b3d479f80e3a330d4bebd8f26a0d52dc0ebbb", "value_clvm_hash": "0xed052604ee4ff3996c15ef9b2cb0925233a2e78b6168bb6e67d133e074109b42"}], "store_id": "0x7de232eecc08dc5e524ad42fad205c9ec7dd3f342677edb7c2e139c51f55d40e"}}'
 ```
+````
 
 Response:
 
-```bash
+````mdx-code-block
+```json
 {
-    "current_root": true,
-    "success": true,
-    "verified_clvm_hashes": {
-        "inclusions": [
-            {
-                "key_clvm_hash": "0xa143e7ffd81147f136f921fef88760c46c7a05f15b81995f9c5cfed2a737a3f1",
-                "value_clvm_hash": "0xed052604ee4ff3996c15ef9b2cb0925233a2e78b6168bb6e67d133e074109b42"
-            }
-        ],
-        "store_id": "0x7de232eecc08dc5e524ad42fad205c9ec7dd3f342677edb7c2e139c51f55d40e"
-    }
+  "current_root": true,
+  "success": true,
+  "verified_clvm_hashes": {
+    "inclusions": [
+      {
+        "key_clvm_hash": "0xa143e7ffd81147f136f921fef88760c46c7a05f15b81995f9c5cfed2a737a3f1",
+        "value_clvm_hash": "0xed052604ee4ff3996c15ef9b2cb0925233a2e78b6168bb6e67d133e074109b42"
+      }
+    ],
+    "store_id": "0x7de232eecc08dc5e524ad42fad205c9ec7dd3f342677edb7c2e139c51f55d40e"
+  }
 }
 ```
+````
 
 </details>
 
@@ -1384,10 +1618,25 @@ Usage: `chia data wallet_log_in [OPTIONS]`
 
 Options:
 
-| Short Command | Long Command    | Type    | Required | Description                                                                                             |
-| :------------ | :-------------- | :------ | :------- | :------------------------------------------------------------------------------------------------------ |
-| -dp           | --data-rpc-port | INTEGER | False    | Set the port where the DataLayer is hosting the RPC interface. See rpc_port under wallet in config.yaml |
-| -f            | --fingerprint   | INTEGER | True     | Fingerprint of the wallet to use                                                                        |
-| -h            | --help          | None    | False    | Show a help message and exit                                                                            |
+| Short Command | Long Command    | Type    | Required | Description                                                                                                 |
+| :------------ | :-------------- | :------ | :------- | :---------------------------------------------------------------------------------------------------------- |
+| -dp           | --data-rpc-port | INTEGER | False    | Set the port where the DataLayer is hosting the RPC interface. See rpc_port under data_layer in config.yaml |
+| -f            | --fingerprint   | INTEGER | True     | Fingerprint of the wallet to use                                                                            |
+| -h            | --help          | None    | False    | Show a help message and exit                                                                                |
+
+<details>
+<summary>Example</summary>
+
+````mdx-code-block
+```bash
+chia data wallet_log_in -f 2473726880
+```
+````
+
+Response:
+
+The command prints nothing when the login succeeds. Run any other `chia data` command afterwards to confirm that the DataLayer is using the selected wallet.
+
+</details>
 
 ---
