@@ -37,13 +37,16 @@ Options:
 
 Request:
 
+````mdx-code-block
 ```bash
 cic audit -db './sync (b43314).sqlite'
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```json
 [
     {
         "time": 1665430389,
@@ -89,6 +92,7 @@ Response:
     }
 ]
 ```
+````
 
 </details>
 
@@ -114,9 +118,11 @@ Options:
 
 Request:
 
+````mdx-code-block
 ```bash
 cic clawback -f clawback.unsigned -pks "1.pk,2.pk"
 ```
+````
 
 Response:
 
@@ -145,19 +151,23 @@ Options:
 
 Request:
 
+````mdx-code-block
 ```bash
 cic complete -f complete.signed
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 Which actions would you like to complete?:
 
 1) PAYMENT to xch1xdm7s8fq4kdrq28lulnhxcxq8h6gcsf0y5j643vqx4ec3z9dhq7sqxsa9j of amount 1000000000
 (Enter index of action to complete): 1
 Successfully wrote spend to complete.signed
 ```
+````
 
 </details>
 
@@ -187,15 +197,19 @@ Options:
 
 Request:
 
+````mdx-code-block
 ```bash
 cic derive_root -pks "1.pk,2.pk,3.pk" -m 2 -n 3
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 Custody rules successfully added to configuration
 ```
+````
 
 </details>
 
@@ -222,13 +236,16 @@ Options:
 
 Request:
 
+````mdx-code-block
 ```bash
 cic examine_spend ./rekey.unsigned
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 Type: Rekey
 From: 74905b06591f9d2e615d313d18cfbcbeffcaabe2e70ccdeafda783bacaae52ef
 To: 90ba2a1ce4ca7f094aa1d2c64b7281b18a4e211e704b43ed45bf39f61cdd67d2
@@ -236,6 +253,7 @@ Slow factor: 1
 Spenders: bls12381jjh08qx6hvucdrkgn8mrkafqrrp4j6sm4azndk0wz3precaa0teeyeamwtltxv435tsmx2tyayrwg8jy3x4
 Press Enter to exit
 ```
+````
 
 </details>
 
@@ -261,15 +279,19 @@ Options:
 
 Request:
 
+````mdx-code-block
 ```bash
 cic export_config -p -f export.bin
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 Config successfully exported to export.bin
 ```
+````
 
 </details>
 
@@ -295,15 +317,19 @@ Options:
 
 Request:
 
+````mdx-code-block
 ```bash
 cic increase_security_level -db './sync (b43314).sqlite' -pks "1_new.pk,2_new.pk,3_new.pk,4_new.pk" -f lock.unsigned
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 Successfully wrote spend to lock.unsigned
 ```
+````
 
 </details>
 
@@ -332,9 +358,11 @@ Options:
 
 Request:
 
+````mdx-code-block
 ```bash
 cic init -d . -wt 600 -pc 1200 -rt 300 -rc 600 -sp 900
 ```
+````
 
 Response:
 
@@ -369,15 +397,19 @@ Options:
 
 Request:
 
+````mdx-code-block
 ```bash
 cic launch_singleton --fee 10000000
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 Singleton successfully launched
 ```
+````
 
 </details>
 
@@ -402,9 +434,11 @@ Options:
 
 Request:
 
+````mdx-code-block
 ```bash
 cic p2_address --prefix txch
 ```
+````
 
 Response:
 
@@ -439,15 +473,19 @@ Options:
 
 Request:
 
+````mdx-code-block
 ```bash
 cic payment -f withdrawal.unsigned -pks "1.pk,2.pk" -a 1000000000 -t <recipient address> -ap
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 Successfully wrote spend to withdrawal.unsigned
 ```
+````
 
 </details>
 
@@ -477,15 +515,19 @@ Options:
 
 Request:
 
+````mdx-code-block
 ```bash
 cic push_tx -b ./complete.signed -m 10000000
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 {'status': 'SUCCESS', 'success': True}
 ```
+````
 
 </details>
 
@@ -511,13 +553,16 @@ Options:
 
 Request:
 
+````mdx-code-block
 ```bash
 cic show -c -d
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 Current time: 1665072285 (10/07/2022, 00:04:45)
 
 Config up to date: True
@@ -548,6 +593,7 @@ Derivation Info:
     - bls123813uhsu0juw06z8vmtt5ncj6zcexmhtsfemvtj3jhv0vuxh9nqjdar59yh555muzrdpz2uflgzey3sgdnm8y9
     - bls1238152jm50wh89tf70mwj4ncuukqcq6jqmf7pjgznm55c5qaggrvswzccwvsjgwmy9f4cvlx2j97kmh5uc2es6h
 ```
+````
 
 </details>
 
@@ -574,15 +620,19 @@ Options:
 
 Request:
 
+````mdx-code-block
 ```bash
 cic start_rekey -f rekey.unsigned -pks "1.pk,2.pk" -new './Configuration (after rekey).txt'
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 Successfully wrote spend to rekey.unsigned
 ```
+````
 
 </details>
 
@@ -609,13 +659,16 @@ Options:
 
 Request:
 
+````mdx-code-block
 ```bash
 cic sync -s
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 Current time: 1665072029 (10/07/2022, 00:00:29)
 
 Config up to date: True
@@ -629,6 +682,7 @@ Outstanding events:
   PAYMENTS:
   REKEYS:
 ```
+````
 
 </details>
 
@@ -653,15 +707,19 @@ Options:
 
 Request:
 
+````mdx-code-block
 ```bash
 cic update_config -c './Configuration (after rekey).txt'
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 Configuration update successful
 ```
+````
 
 </details>
 
@@ -707,15 +765,19 @@ The basic command displays a new secret exponent.
 
 Request:
 
+````mdx-code-block
 ```bash
 hsmgen
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 se12celrk5asn0f3w49dxpxe5hg6sg88ezdvp89hpgdqspwj6e03yfq9e6yw4
 ```
+````
 
 </details>
 <details>
@@ -723,9 +785,11 @@ se12celrk5asn0f3w49dxpxe5hg6sg88ezdvp89hpgdqspwj6e03yfq9e6yw4
 
 Request:
 
+````mdx-code-block
 ```bash
 hsmgen > test.se
 ```
+````
 
 Response:
 
@@ -748,15 +812,19 @@ A secret exponent (required) is the only argument allowed.
 
 Derive and display a public key from a file containing a secret exponent:
 
+````mdx-code-block
 ```bash
 hsmpk $(cat test.se)
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 bls123813eh73c2cttvqytzjfnjdhnme7ah8mzsc9yzsf2y40mvhfa9rt5nha20jw50ld8h98w9u2wc0wxxl6gttqcr
 ```
+````
 
 </details>
 
@@ -765,9 +833,11 @@ bls123813eh73c2cttvqytzjfnjdhnme7ah8mzsc9yzsf2y40mvhfa9rt5nha20jw50ld8h98w9u2wc0
 
 Calculate a public key from a file containing a secret exponent and save it to another file:
 
+````mdx-code-block
 ```bash
 hsmpk $(cat test.se) > test.pk
 ```
+````
 
 Response:
 
@@ -809,15 +879,19 @@ This example will block until the scan is complete.
 
 Run the basic command and wait for the QR code to be scanned:
 
+````mdx-code-block
 ```bash
 hsms ./1.se
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 waiting for qrint-encoded signing requests
 ```
+````
 
 </details>
 
@@ -829,16 +903,20 @@ This example will not block.
 Pipe the unsigned spend bundle through hsms0, which will output a signature encoded in base-64 (it might instead be in base-10), along with a QR code (Linux only):
 Mock run by just piping the output of 1.se:
 
+````mdx-code-block
 ```bash
 cat ./initial_absorb.unsigned | hsms -y --nochunks ./1.se
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 waiting for qrint-encoded signing requests
 > 5449140665451649053284096202714691505589365577374007143978191719238477924138728005883662232162434514948867447203715240045617130770165403282022693823446338843409368762077191699285534081208295847253913527216165034379061118404584995264580179968
 ```
+````
 
 </details>
 
@@ -865,9 +943,11 @@ Note that `hex-encoded-signature` is a list. To add more signatures, append more
 
 Create a signed spend bundle from two signatures and output to a text file:
 
+````mdx-code-block
 ```bash
 hsmmerge ./initial_absorb.unsigned ./initial_absorb.sig ./initial_absorb_2.sig > initial_absorb.signed
 ```
+````
 
 Response:
 
@@ -896,9 +976,11 @@ Optional arguments:
 
 Request:
 
+````mdx-code-block
 ```bash
 hsm_dump_sb ./initial_absorb.signed
 ```
+````
 
 Response:
 
@@ -927,9 +1009,11 @@ Optional arguments:
 
 Request:
 
+````mdx-code-block
 ```bash
 hsm_test_spend test.pk
 ```
+````
 
 Response:
 
