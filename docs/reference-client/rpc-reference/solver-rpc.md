@@ -57,17 +57,22 @@ Request Parameters: None
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc solver get_state
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
-  "started": true
+  "started": true,
+  "success": true
 }
 ```
+````
 
 </details>
 
@@ -91,12 +96,15 @@ Request Parameters: None
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc solver get_routes
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "routes": [
@@ -116,6 +124,7 @@ Response:
   "success": true
 }
 ```
+````
 
 </details>
 
