@@ -26,17 +26,19 @@ Airdrops cannot be undone once sent, except through a clawback.
 
 ## Open the Create Airdrop page
 
-You can start an airdrop from three places. Each one fills in what it knows, so you only choose the rest.
+You can start an airdrop from two places in your vault. Both send from that vault, so you only choose the token and the recipients.
 
-- Vault page: open the vault menu and click `Create Airdrop`. The vault is fixed and you choose the token.
-- Token page, `Saved Snapshots`: click `Airdrop` next to a saved snapshot. The token is fixed and the template lists the snapshot holders.
-- Token page, token history: open the menu for a snapshot and click `Create Airdrop`. The option is disabled when the snapshot has no holders.
+- Vault page: open the vault `More` menu and click `Create Airdrop`.
+- A token in the vault: go to the vault's `Tokens` tab, open the token and click `Create Airdrop`. The token is already selected.
+
+<div style={{ textAlign: 'left', marginBottom: '1rem' }}>
+  <img src="/img/cloud-wallet/airdrops-01_vault_menu_light.png" alt="Vault More menu with the Create Airdrop item" width="100%" className="theme-image-light"/>
+  <img src="/img/cloud-wallet/airdrops-01_vault_menu_dark.png" alt="Vault More menu with the Create Airdrop item" width="100%" className="theme-image-dark"/>
+</div>
 
 ## Prepare the CSV file
 
-Click `Download Template` in the `Recipients` card to get `Airdrop_Template.csv`. When you opened the page from a snapshot, the template lists the snapshot holders (without your vault address) and leaves the amounts empty, so add an amount for each row before uploading.
-
-The file has one recipient per row with these columns:
+Click `Download Template` in the `Recipients` card to get `Airdrop_Template.csv`, which has the header row and one example row to replace. The file has one recipient per row with these columns:
 
 | Column                         | Description                                                                                                                             |
 | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
@@ -60,7 +62,7 @@ Notes:
 - Only `.csv` files can be uploaded.
 - A file supports up to about 38,000 recipients. For more, split the file into several airdrops.
 - `Address` must be an address for the vault's network (`xch` on mainnet, `txch` on testnet) or a 64-character hex puzzle hash (an `0x` prefix is fine).
-- A recipient must not be the vault you are sending from. The row shows `You can't airdrop to the vault you're sending from.` and the file is not accepted until you remove the row. A template downloaded from a snapshot already leaves out your vault's address.
+- A recipient must not be the vault you are sending from. The row shows `You can't airdrop to the vault you're sending from.` and the file is not accepted until you remove the row.
 - `Amount` must be greater than 0 with up to 3 decimals.
 - The clawback is blank or a whole number of minutes. 0 is not accepted, and a value that looks like a timestamp is rejected with `Clawback looks like a timestamp. Use minutes, like 30.`
 - List each address once per clawback value. A repeat shows `Duplicate of row N. List each address once per clawback expiration.`
@@ -73,17 +75,29 @@ These checks run when the file is uploaded, and each failing row is highlighted 
 
 2. Open the `Create Airdrop` page using one of the entry points above.
 
-3. In the `Vault and Token` card, choose the vault to send from and the token to send. Only vaults and tokens with a spendable balance can be selected.
+<div style={{ textAlign: 'left', marginBottom: '1rem' }}>
+  <img src="/img/cloud-wallet/airdrops-02_create_form_light.png" alt="Create Airdrop page with the Token, Recipients and Fee cards" width="100%" className="theme-image-light"/>
+  <img src="/img/cloud-wallet/airdrops-02_create_form_dark.png" alt="Create Airdrop page with the Token, Recipients and Fee cards" width="100%" className="theme-image-dark"/>
+</div>
+
+3. In the `Token` card, choose the token to send. It is already selected when you came from the token in the `Tokens` tab, or when the vault holds only one token with a spendable balance. Only tokens with a spendable balance can be selected, and the card's footer shows the spendable balance of the selected token.
 
 4. In the `Recipients` card, drop your CSV file or click `Browse Files`. Use `Replace` or the remove button to change the file.
 
    The file is checked right away. If rows have problems, the card says how many rows have problems and highlights them with their message in the recipients table. Fix them in your file and upload it again. If the total is more than the vault's spendable balance, lower the amounts or add more of the token to the vault.
 
-5. In the `Network Fee` card, enter a fee. It is paid in XCH from the same vault.
+   When the file is valid, the recipients table ends with a summary row showing the number of recipients and the total amount.
 
-6. Click `Create Airdrop` and confirm. The confirmation shows the total, the number of recipients and the vault, and warns that airdrops cannot be undone.
+<div style={{ textAlign: 'left', marginBottom: '1rem' }}>
+  <img src="/img/cloud-wallet/airdrops-03_recipients_light.png" alt="Recipients card with a valid CSV file and the recipients table" width="100%" className="theme-image-light"/>
+  <img src="/img/cloud-wallet/airdrops-03_recipients_dark.png" alt="Recipients card with a valid CSV file and the recipients table" width="100%" className="theme-image-dark"/>
+</div>
 
-7. Sign the transaction.
+5. In the `Fee` card, enter a fee. It is paid in XCH from the same vault, and the card's footer shows the vault's spendable XCH.
+
+6. Click `Create Airdrop`. The button stays disabled until the airdrop can be sent (a vault, a token, a valid file and enough of the token in the vault); hovering over it tells you what is missing. When the airdrop is created, the app shows `Airdrop created. Sign it to send.`, opens the signing request and takes you to the vault's `Transactions` tab.
+
+7. Sign the airdrop with your Chia Signer app or passkey. It is submitted to the network as soon as it is signed.
 
 ## Track an airdrop
 
@@ -102,11 +116,23 @@ Once the airdrop is submitted, the recipients table has a `Status` column that s
 
 On small screens the status shows in the details under each recipient instead.
 
+<div style={{ textAlign: 'left', marginBottom: '1rem' }}>
+  <img src="/img/cloud-wallet/airdrops-04_tx_details_light.png" alt="Airdrop transaction details with the recipients table and Status column" width="100%" className="theme-image-light"/>
+  <img src="/img/cloud-wallet/airdrops-04_tx_details_dark.png" alt="Airdrop transaction details with the recipients table and Status column" width="100%" className="theme-image-dark"/>
+</div>
+
+If a clawback window ends before the airdrop has finished delivering, the table flags that row and warns that the payment can no longer be clawed back.
+
 When recipients have a clawback, the transaction also has a `Clawbacks` section. Each entry shows the amount, the number of recipients and when the clawback ends, with these actions:
 
 - `Claw Back`: return the tokens to your vault. It only returns payments whose clawback window is still open and skips the ones that have ended.
 - `Finalize`: end the clawback early so the recipients can spend the tokens.
 - `Push Through`: after the clawback expires, send the tokens to recipients whose wallets do not support clawbacks.
+
+<div style={{ textAlign: 'left', marginBottom: '1rem' }}>
+  <img src="/img/cloud-wallet/airdrops-05_clawbacks_light.png" alt="Clawbacks section of an airdrop with the Claw Back and Finalize actions" width="100%" className="theme-image-light"/>
+  <img src="/img/cloud-wallet/airdrops-05_clawbacks_dark.png" alt="Clawbacks section of an airdrop with the Claw Back and Finalize actions" width="100%" className="theme-image-dark"/>
+</div>
 
 If a batch has payments with different clawback windows, the entry says how many are still pending and how many have expired. After a partial claw back or finalize, the batch is split into one entry per outcome, such as `Clawed back` or `Finalized`. The entry with payments that are still unspent keeps the actions, so you can push through the expired ones. For clawed back payments, `Download CSV` saves the returned recipients in the airdrop template format, with the clawback column blank, so you can upload it as a new airdrop.
 
