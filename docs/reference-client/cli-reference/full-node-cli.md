@@ -92,7 +92,7 @@ Options:
 | `-s`          | `--start`              | TEXT    | False    | Header hash of the newest block used for the estimate (default: peak).        |
 | `-h`          | `--help`               | None    | False    | Show a help message and exit.                                                 |
 
-`-s` takes a block header hash (64 hex characters, with or without `0x`), not a block height. A height such as `3339504` is not a valid hash, so the command prints an `Exception from 'full_node'` error instead of an estimate. To anchor the estimate at a height, look up its header hash first with `chia show -bh <height>`.
+`-s` takes a block header hash (64 hex characters, with or without `0x`), not a block height. A height such as `3339504` is not a valid hash, so the command prints an `Exception from 'full_node'` error instead of an estimate. To anchor the estimate at a height, look up its header hash first with `chia show -bh <height>`. With `-s`, the output starts with a `newer_height <height>` line for the block that hash names, and a hash that is not found prints `Block header hash <hash> not found.` instead of an estimate.
 
 <details>
 <summary>Example</summary>
@@ -100,13 +100,12 @@ Options:
 ````mdx-code-block
 ```bash
 chia netspace -d 192
-chia netspace -d 192 -s 0xfb7891e9a4a9ca6f8a633e0632d82c2502f425526754f71aee5a55d6ad3933d8
 ```
 ````
 
 Response:
 
-Printed by [`netstorge_async`](https://github.com/Chia-Network/chia-blockchain/blob/main/chia/cmds/netspace_funcs.py); last line uses [`format_bytes`](https://github.com/Chia-Network/chia-blockchain/blob/main/chia/cmds/cmds_util.py) on `get_network_space`. When `-s` is given, the output starts with a `newer_height <height>` line for the block that hash names, and a hash that is not found prints `Block header hash <hash> not found.` instead:
+Printed by [`netstorge_async`](https://github.com/Chia-Network/chia-blockchain/blob/main/chia/cmds/netspace_funcs.py); last line uses [`format_bytes`](https://github.com/Chia-Network/chia-blockchain/blob/main/chia/cmds/cmds_util.py) on `get_network_space`:
 
 ````mdx-code-block
 ```text
