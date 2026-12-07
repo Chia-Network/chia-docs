@@ -12,7 +12,7 @@ Sources: [`chia/cmds/show.py`](https://github.com/Chia-Network/chia-blockchain/b
 
 ## `chia show`
 
-Functionality: Query blockchain and fee data through the full node. At least one main option is required (`no_args_is_help`); legacy connection flags still parse but print migration hints.
+Functionality: Query blockchain and fee data through the full node. Running `chia show` with no arguments prints the help text (`no_args_is_help`). Options that only set a port or a legacy flag (`-p`, `-wp`, `-c`, `-a`, `-r`) do not print any data on their own; combine them with `-s`, `-f`, `-bh` or `-b`. Legacy connection flags still parse but print migration hints.
 
 Usage: `chia show [OPTIONS]`
 
@@ -89,8 +89,10 @@ Options:
 | :------------ | :--------------------- | :------ | :------- | :---------------------------------------------------------------------------- |
 | `-p`          | `--rpc-port`           | INTEGER | False    | Full node RPC port.                                                           |
 | `-d`          | `--delta-block-height` | TEXT    | False    | Block spacing for the estimate [default: 4608]. Use `192` for about one hour. |
-| `-s`          | `--start`              | TEXT    | False    | Newest block height to anchor the calculation (default: peak).                |
+| `-s`          | `--start`              | TEXT    | False    | Header hash of the newest block used for the estimate (default: peak).        |
 | `-h`          | `--help`               | None    | False    | Show a help message and exit.                                                 |
+
+`-s` takes a block header hash (64 hex characters, with or without `0x`), not a block height. A height such as `3339504` is not a valid hash, so the command prints an `Exception from 'full_node'` error instead of an estimate. To anchor the estimate at a height, look up its header hash first with `chia show -bh <height>`. With `-s`, the output starts with a `newer_height <height>` line for the block that hash names, and a hash that is not found prints `Block header hash <hash> not found.` instead of an estimate.
 
 <details>
 <summary>Example</summary>
@@ -135,7 +137,7 @@ Functionality: Inspect or change full node peer connections (same RPC service as
 
 Usage: `chia peer [OPTIONS] NODE_TYPE`
 
-Use `full_node` as `NODE_TYPE` for full-node peers. Supported values include `base`, `farmer`, `wallet`, `full_node`, `harvester`, `data_layer`, `simulator`, and `solver` (see `chia peer -h`).
+Use `full_node` as `NODE_TYPE` for full-node peers. The accepted values are `data_layer`, `farmer`, `full_node`, `harvester`, `simulator`, `solver`, and `wallet` (the keys of `NODE_TYPES` in [`chia/cmds/cmds_util.py`](https://github.com/Chia-Network/chia-blockchain/blob/main/chia/cmds/cmds_util.py); see `chia peer -h`). Any other value is rejected.
 
 Options:
 
@@ -174,7 +176,7 @@ FULL_NODE 203.0.113.5                             8444/8444    a1b2c3d4... Jan 1
 
 </details>
 
-Other `chia peer <node_type>` targets (`farmer`, `wallet`, `harvester`, `data_layer`, `simulator`, `solver`, …) use the same option shape with that service’s RPC port — see [Farmer CLI](/reference-client/cli-reference/farmer-cli), [Harvester CLI](/reference-client/cli-reference/harvester-cli), and related pages.
+Other `chia peer <node_type>` targets (`data_layer`, `farmer`, `harvester`, `simulator`, `solver`, `wallet`) use the same option shape with that service's RPC port. See [Farmer CLI](/reference-client/cli-reference/farmer-cli), [Harvester CLI](/reference-client/cli-reference/harvester-cli), and related pages.
 
 ## Related
 
