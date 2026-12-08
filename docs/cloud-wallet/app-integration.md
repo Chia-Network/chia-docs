@@ -23,7 +23,7 @@ Applications that connect through OAuth are built and run by third parties, not 
 
 - An active [Chia Cloud Wallet](https://vault.chia.net/) account
 - An organization administrator, who registers the application
-- An HTTPS redirect URI that your application controls (HTTP is allowed for `localhost` while developing)
+- An HTTPS redirect URI that your application controls. While developing, or for a desktop or command-line app, you can use HTTP for `localhost` in the forms described under [Register an application](#register-an-application).
 
 ## Register an application
 
@@ -43,7 +43,7 @@ An organization administrator registers an application. The `OAuth Apps` tab onl
 4. Fill in the form:
    - `Name`: up to 50 characters.
    - `Description`: optional, up to 1,000 characters.
-   - `Redirect URIs`: up to 10, each at most 100 characters, unique, without a fragment. Use HTTPS, or HTTP for `localhost`. Select `Add Redirect URI` for more than one.
+   - `Redirect URIs`: up to 10, each at most 100 characters, unique, without a fragment. Use HTTPS. HTTP is accepted only for `localhost`, written as `http://localhost/path` or `http://localhost:PORT/path` with a port other than `80`. A URI registered without a port lets the app use any port when it is authorized, which suits a desktop or command-line app that listens on a random port. A URI registered with a port must be used with exactly that port. Port `80`, other loopback spellings such as `127.0.0.1` or `[::1]`, and a username or password in the URI are refused. The port rule is enforced by the API when the app is created. Select `Add Redirect URI` for more than one.
    - `Requested Scopes`: select at least one permission that the application may ask users for. See [Choose scopes](#choose-scopes).
 
 <div style={{ textAlign: 'left', marginBottom: '1rem' }}>
@@ -159,7 +159,7 @@ authorizeUrl.searchParams.set("code_challenge_method", "S256");
 console.log(authorizeUrl.toString());
 ```
 
-Send the user's browser to that URL. The `redirect_uri` must exactly match one of the redirect URIs you registered. The user logs in to Cloud Wallet if needed, reviews the permissions on the consent screen, and chooses which vaults to grant them for.
+Send the user's browser to that URL. The `redirect_uri` must exactly match one of the redirect URIs you registered. The one exception is a `localhost` URI registered without a port: it matches any port, as RFC 8252 recommends for native apps, so an app registered with `http://localhost/callback` can listen on a random port and send `http://localhost:54321/callback`. The scheme, host, path and query must still match, and a `localhost` URI registered with a port matches only that port. The user logs in to Cloud Wallet if needed, reviews the permissions on the consent screen, and chooses which vaults to grant them for.
 
 <div style={{ textAlign: 'left', marginBottom: '1rem' }}>
   <img src="/img/cloud-wallet/app-integration-06_consent_light.png" alt="Consent screen titled Connection Request from the application, with Applies To set to one selected vault, Wallet Read and Offline Access" width="100%" className="theme-image-light"/>
@@ -174,7 +174,7 @@ When Cloud Wallet redirects back to your application:
 
 2. If the response has an `error` parameter, handle it instead of looking for a code.
 
-3. Exchange the authorization `code` immediately. A code can be used only once.
+3. Exchange the authorization `code` immediately. A code can be used only once. Send the same `redirect_uri` as in the authorization request, including the port your app chose if it used a `localhost` URI registered without one.
 
 ```sh
 curl https://api.vault.chiatest.net/token \
