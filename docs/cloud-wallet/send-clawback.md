@@ -77,6 +77,14 @@ The funds return to your vault after the clawback transaction confirms. This req
   <img src="/img/cloud-wallet/send-clawback-03_claw_back_dark.png" alt="Claw Back Transaction confirmation" width="100%" className="theme-image-dark"/>
 </div>
 
+### When a clawback has to wait
+
+A clawback has to confirm before the window ends, so the Cloud Wallet lets it go ahead of the vault's other pending activity: an open offer or a transaction that is still waiting for a signature does not block it, and it is also allowed while a [recovery of the vault is in progress](/cloud-wallet/recovery#activity-during-a-recovery).
+
+The one case where it waits is a vault whose first transaction after a recovery or [vault upgrade](/cloud-wallet/vault-upgrade) has not settled yet. Until then the vault runs one transaction at a time, and `Claw Back Transaction` is rejected while another transaction from the vault is in the mempool: `This vault has a transaction waiting to be confirmed. Wait for it to settle before clawing back.` Wait for that transaction to settle, then claw back again. In that state, an open offer or unsigned transaction from the vault can also become invalid once the claw back confirms; recreate it afterwards.
+
+`Finalize Transaction` and `Push Through` are ordinary vault transactions and follow the usual rules: they wait while a recovery is in progress, and while the first transaction of a brand-new, recovered, or upgraded vault is still processing. See [Pending transactions and open offers](/cloud-wallet/offers#pending-transactions-and-open-offers).
+
 ## Finalize before expiry
 
 If the recipient confirms they can see the incoming XCH and you want to release it early, use `Finalize Transaction` on the same confirmed transaction details screen.
@@ -103,4 +111,5 @@ The app may show: you can no longer claw back this transaction, but you can stil
 - `Claw Back`, `Finalize`, and `Push Through` appear only after the original send confirms on-chain (not while it is in the mempool)
 - Under fee pressure, use a sufficient fee so confirmation is unlikely to outlast your clawback window
 - Claw back, finalize, and push through each need a fee and a new signature
+- If the app says the vault has a transaction waiting to be confirmed, another transaction from the vault is in the mempool and the vault cannot yet run transactions in parallel; wait for it to settle. See [When a clawback has to wait](#when-a-clawback-has-to-wait)
 - For additional support, use [In App Support](/cloud-wallet/in-app-support)

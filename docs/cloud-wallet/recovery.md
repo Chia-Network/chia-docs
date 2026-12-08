@@ -55,7 +55,7 @@ If you lose both your spend key and your recovery key (with no usable backup), n
 
 1. Open the vault, click the more actions button (`⋯`), then click `Recover Vault`.
 
-2. Choose `Choose Instant Recovery` or `Choose Timelocked Recovery`. The buttons stay disabled while the vault has a pending transaction; wait for it to settle first.
+2. Choose `Choose Instant Recovery` or `Choose Timelocked Recovery`. The buttons stay disabled while the vault has a pending transaction (one that is waiting for a signature or waiting in the mempool), with the reason `This vault currently has a pending transaction. Please wait for it to settle before initiating a recovery.` Wait for it to settle, or cancel the unsigned transaction or offer, then try again.
 
 <div style={{ textAlign: 'left', marginBottom: '1rem' }}>
   <img src="/img/cloud-wallet/recovery-01_options_light.png" alt="Recover Vault page with Instant Recovery and Timelocked Recovery" width="100%" className="theme-image-light"/>
@@ -77,6 +77,17 @@ Timelocked Recovery uses the same first step:
 </div>
 
 4. Click `Next`, check `Review & Start Recovery`, and sign: Instant Recovery with your current spend key, Timelocked Recovery with your recovery key.
+
+## Activity during a recovery
+
+While a recovery is pending (an Instant Recovery waiting to confirm, or a Timelocked Recovery in its clawback window or waiting to complete), the vault is read-only. Opening the vault takes you to its recovery page, which shows `Vault in Recovery` and warns that the vault can continue to receive funds but cannot send them until the recovery is completed or canceled. On the vault's asset pages, `Send` and `Create Offer` are disabled with `Action not available while in recovery`, and any new transaction or offer from the vault is rejected with `This vault has a recovery in progress. Wait for it to settle, or cancel it, before creating another transaction.`
+
+Two actions are still allowed:
+
+- Cancelling the recovery with `Cancel Recovery` during the recovery clawback window.
+- Clawing back a transfer you sent earlier with a clawback window, so the window is not missed while the recovery runs. See [Send Clawback](/cloud-wallet/send-clawback#when-a-clawback-has-to-wait).
+
+The block lifts when the recovery completes or its cancellation settles. The vault's first transaction after a recovery must then settle before it can run another transaction or offer; see [Pending transactions and open offers](/cloud-wallet/offers#pending-transactions-and-open-offers).
 
 ## Which should I use?
 
