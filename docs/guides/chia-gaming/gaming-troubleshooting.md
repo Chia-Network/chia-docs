@@ -102,17 +102,19 @@ The simulator uses a **single** port: 5800 for HTTP (`GET|POST /health`) and Web
 
 The hub defaults to port 5801 if `PORT` is not set. Always set `PORT` explicitly:
 
-From a **source checkout** (local demo):
+From a **source checkout** (local demo; this is the command `run-local-demo.sh` runs):
 
 ```bash
-PORT=3003 node hub/hub-service/dist/index-rollup.cjs --self 'http://localhost:3003' --dir ./hub/hub-frontend/serve
+PORT=3003 node hub/hub-service/dist/index-rollup.cjs --self 'http://localhost:3003' --dir ./hub/hub-frontend/serve --redirect-html-to 'http://localhost:3002'
 ```
 
 From a **release zip** (`service.js` at the archive root):
 
 ```bash
-PORT=3003 node service.js --self 'http://localhost:3003' --dir /path/to/extracted-hub-archive
+PORT=3003 node service.js --self 'http://localhost:3003' --dir /path/to/extracted-hub-archive --redirect-html-to 'http://localhost:3002'
 ```
+
+`--redirect-html-to` is optional: it sends anyone who opens the hub URL in a browser tab to the player app (here `http://localhost:3002`). To host the hub under a directory, put that directory in `--self` (for example `--self 'http://localhost:3003/hubs/beta/'`); the hub then serves everything, including both WebSocket endpoints, under that prefix, and players enter the full URL in the hub picker. Both options need a hub from 0.4.0-beta.2 or later, or a build from `main`. See the [Developers Guide](/guides/gaming-developers-guide) for details.
 
 ### Player App
 
@@ -130,6 +132,13 @@ The player app reads `build-meta.json` from the server root to determine the ass
 
 ### Hub
 
+**Opening the hub URL in a browser shows the player app instead of the hub:**
+
+- This is expected when the hub was started with `--redirect-html-to`: a top-level visit to `/` or any `.html` page on the hub (a request whose `Sec-Fetch-Dest` header is `document`) gets a `302` to the player app. The local demo does this, so `http://localhost:3003` in a browser lands on `http://localhost:3002`.
+- The hub UI is only meant to be shown inside the player app. Enter the hub URL in the player app's hub picker instead of opening it directly.
+- The hub itself is still serving: `curl http://localhost:3003` returns the hub HTML because `curl` sends no `Sec-Fetch-Dest` header, and the iframe and WebSocket connections from the player app are not redirected.
+- On a hostname that starts with `hub.`, the redirect goes to `player.` on the same domain (for example `hub.example.com` to `//player.example.com/`), keeping the path of the `--redirect-html-to` URL. If that player host does not exist, change the hub's hostname or leave the flag off.
+
 **Hub picker shows the wrong hub, or "Enter a valid URL":**
 
 - The field is prefilled with the public hub `https://hub.nokitlan.com`, or with the last hub you connected to; open the suggestions with the arrow at the right of the field
@@ -141,13 +150,15 @@ The player app reads `build-meta.json` from the server root to determine the ass
 
 - Verify the hub is running on a **different origin** from the player app
 - Check the browser console for CSP (Content Security Policy) errors
-- Verify the `--self` flag matches the public URL of the hub
+- Verify the `--self` flag matches the public URL of the hub, including any directory it is hosted under (for example `/hubs/beta/` on the hub's domain); the hub mounts its HTML, assets and WebSocket endpoints under that path
+- If the hub is hosted under a directory, enter the full URL including the directory in the hub picker. A request for the directory without its trailing slash gets a `308` redirect to the slash form
 - **Electron:** the hub origin must be on the desktop allowlist (`hubOrigins` in the app `config.json`, or typed into the in-app picker). A newly trusted hub reloads the window once. See [`desktop/README.md`](https://github.com/Chia-Network/chia-gaming/blob/main/desktop/README.md).
 
 **WebSocket connection failures:**
 
 - Verify the hub's `--self` URL is accessible from both players' browsers or desktop apps
 - Check for firewall or proxy rules blocking WebSocket upgrades
+- If a reverse proxy sits in front of a directory-hosted hub, it must forward the directory prefix unchanged, including WebSocket upgrades for `<prefix>/ws/hub` and `<prefix>/ws/game`; stripping or rewriting the prefix breaks both endpoints
 - Ensure the hub process is still running
 
 **A player shows as Busy and cannot be challenged:**
@@ -259,6 +270,7 @@ For documented limitations and workarounds, see [Known Issues](/guides/gaming-kn
 - Ensure your network allows WebSocket connections (HTTP Upgrade)
 - If behind a corporate proxy, WebSocket traffic may be blocked
 - The hub uses standard HTTP ports; configure your proxy to allow WebSocket upgrades on the hub's port
+- If the hub lives under a directory (its URL has a path, such as `/hubs/beta/`), the proxy must pass that path through unchanged for the WebSocket upgrades too
 
 ## Getting Additional Help
 
