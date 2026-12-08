@@ -105,6 +105,8 @@ Only share offers with people you intend to trade with. Anyone who has the offer
 
 6. Click `Accept Offer`, then confirm and sign (`Sign and Send` for a passkey, or approve the request in the Chia Signer app).
 
+If the offer asks for one of your NFTs, the Cloud Wallet compares the royalty the offer states for that NFT with the royalty set on the NFT itself. When they differ, clicking `Accept Offer` shows an error: `This offer states the wrong royalty for NFT nft1…, so it can't be taken. Ask whoever created it for a new one.` Without this check, an offer that states no royalty would move the NFT without paying its royalty recipient. The offer cannot be taken as written. Ask the maker to create a new offer for that NFT and accept that one instead.
+
 You cannot accept an offer with the same vault that created it. Accepted offers appear under `Offers you accepted`.
 
 ## Manage created Offers
@@ -154,5 +156,6 @@ See [Known Issues](/cloud-wallet/known-issues) for related cancellation limitati
 
 - If the vault is still being minted, wait until this clears: `This vault is currently being minted. You cannot perform transactions until the minting process is complete.`
 - For create or accept failures, check balances, NFT ownership, and that the offer has not expired or already been taken
+- If accepting fails with `This offer states the wrong royalty for NFT nft1…, so it can't be taken. Ask whoever created it for a new one.`, the offer records a royalty for an NFT you would give that does not match the royalty set on the NFT. No setting in the Cloud Wallet changes this. Ask the maker for a new offer for that NFT (see [Accept an Offer](#accept-an-offer))
 - For signing problems, confirm your Chia Signer app or passkey can approve the `Confirm Offer` request
 - For additional support, use [In App Support](/cloud-wallet/in-app-support)
