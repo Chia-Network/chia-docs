@@ -35,7 +35,7 @@ Live WalletConnect testing requires **two separate wallet installations** (for e
 
 :::note Handshaking Timing
 
-Each peak (block) on mainnet takes approximately 1 minute. Opening a channel still lands as **one** on-chain funding transaction. During the A–D handshake each player signs their own funding half; each side then locally combines the C and D halves and submits the assembled spend (see `OVERVIEW.md` in the chia-gaming repository). Each wallet must still approve **several** WalletConnect requests (coin selection, funding offers, and pushing the transaction), not just one prompt. Each wallet must see that transaction confirm and the channel reach **Active** before play begins, so expect several minutes of waiting. The UI shows handshake progress during this period.
+Each peak (block) on mainnet takes approximately 1 minute. Opening a channel still lands as **one** on-chain funding transaction. During the A–D handshake each player signs their own funding half; each side then locally combines the C and D halves and submits the assembled spend (see `OVERVIEW.md` in the chia-gaming repository). Each wallet must still approve **several** WalletConnect requests (coin selection, funding offers, and pushing the transaction), not just one prompt. Each wallet must see that transaction confirm and the channel reach **Active** before play begins, so expect several minutes of waiting. The UI shows handshake progress during this period. If you reject a funding request in the wallet, the player app (0.4.0-beta.3 or later) reports that the wallet did not fund the channel and offers **Retry** to ask the wallet again or **Dismiss** to cancel the session.
 
 :::
 
@@ -73,7 +73,7 @@ Handshaking on-chain takes a long time. Before the game starts, the channel-crea
 
 :::warning Pending WalletConnect Requests
 
-If the handshake seems to hang, check your Chia wallet for any pending WalletConnect requests. The wallet may have a request waiting for approval that needs to be confirmed before the handshake can proceed.
+If the handshake seems to hang, check your Chia wallet for any pending WalletConnect requests. The wallet may have a request waiting for approval that needs to be confirmed before the handshake can proceed. If you already rejected a request, the player app shows **The wallet did not fund the channel** with the wallet's reason: choose **Retry** to send the request again and approve it in the wallet, or **Dismiss** to cancel the session. See [Troubleshooting](/guides/gaming-troubleshooting) for details.
 
 :::
 
@@ -85,7 +85,7 @@ Buy-ins can be equal or different per player. The per-hand stake is derived from
 
 ## Game Completion
 
-After a game completes, you'll see the results screen with options to start a new hand or end the session. Clean shutdown returns channel funds when both players cooperate and keep the app open until shutdown finishes.
+After a game completes, you'll see the results screen with options to start a new hand or end the session. Clean shutdown returns channel funds when both players cooperate and keep the app open until shutdown finishes. The **Channel** status in the Game tab dashboard reads **Shutting Down**, then **Finalizing clean shutdown** while the close confirms, and **Clean shutdown successful** when the session is finished. A session that went on chain instead shows **Unrolled to chain** until every hand has resolved, then **All games complete**.
 
 ## Troubleshooting
 
