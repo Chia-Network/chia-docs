@@ -120,6 +120,8 @@ Flags:
 
 Press Ctrl-C to stop all services.
 
+The hub URL is meant to be entered in the player app's hub picker, not opened on its own. `run-local-demo.sh` starts the hub with `--redirect-html-to http://localhost:3002` (the `GAME_PORT` value), so opening `http://localhost:3003` directly in a browser tab lands on the player app. The hub's iframe inside the player app and its WebSocket connections are unaffected (see [Deploy to Production](#deploy-to-production)).
+
 You can play on the simulator or on live chain with the files hosted locally. Live WalletConnect play needs Chia Wallet **2.7.1 or later** with spendable funds (the repository documents a practical minimum of **1000 mojos** for mainnet smoke tests). To try the same player bundle as a desktop app instead of `:3002`, keep the hub (and simulator, if you need it) from this script and launch Electron from [`desktop/README.md`](https://github.com/Chia-Network/chia-gaming/blob/main/desktop/README.md) — the desktop UI hides the simulator.
 
 ### Using Release Artifacts
@@ -148,8 +150,18 @@ The macOS and Windows installers in this beta are **unsigned**. macOS Gatekeeper
 To run the hub from a release zip:
 
 ```bash
-PORT=3003 node service.js --self 'https://your-hub.example' --dir /path/to/extracted-hub-archive
+PORT=3003 node service.js --self "https://$HUB_HOST/" --dir /path/to/extracted-hub-archive --redirect-html-to "https://$PLAYER_HOST/"
 ```
+
+Here `HUB_HOST` and `PLAYER_HOST` stand for the public hostnames of the hub and the player app. `--self` is the hub's public URL and `--dir` is the extracted archive root. `--redirect-html-to` (optional) names the public URL of the player app; with it, a top-level browser visit to the hub (`/` or any `.html` page) is answered with a `302` to the player app instead of the bare hub page. Only navigations are redirected (requests whose `Sec-Fetch-Dest` header is `document`); the iframe the player app loads and the WebSocket connections keep working. When the hub's hostname starts with `hub.`, the redirect goes to `player.` on the same domain with the same scheme the browser used (for example `hub.example.com` sends players to `//player.example.com/`, keeping the path of the `--redirect-html-to` URL); any other hostname redirects to the `--redirect-html-to` URL as given.
+
+To host the hub under a directory instead of at the domain root, include that directory in `--self`:
+
+```bash
+PORT=3003 node service.js --self "https://$HUB_HOST/hubs/beta/" --dir /path/to/extracted-hub-archive --redirect-html-to "https://$PLAYER_HOST/player/"
+```
+
+The hub then serves its HTML, `build-meta.json`, assets and both WebSocket endpoints (`/ws/hub` and `/ws/game`) under `/hubs/beta/`. Players enter that full URL, directory included, in the hub picker. A reverse proxy in front of the hub must forward the prefix unchanged, including WebSocket upgrades. When `--redirect-html-to` is combined with a directory-hosted player app, give the full player URL including its directory. Both options need the hub service from **0.4.0-beta.2** or later, or a build from `main`; the 0.4.0-beta.1 hub archive does not have them.
 
 ### Building Step by Step
 
@@ -259,6 +271,12 @@ After building and launching the system, verify it's working correctly:
    curl http://localhost:5800/health  # Simulator
    ```
 
+   The hub check returns the hub HTML because `curl` sends no `Sec-Fetch-Dest` header. To see the redirect a browser gets for a top-level visit, send that header and expect a `302` with a `Location` of `http://localhost:3002`:
+
+   ```bash
+   curl -I -H 'Sec-Fetch-Dest: document' http://localhost:3003/
+   ```
+
 2. **Test with Simulator**:
    - Navigate to `http://localhost:3002`
    - Choose **Continue with Simulator**
@@ -278,10 +296,30 @@ For detailed deployment instructions including asset layout, caching rules, and 
 Key points:
 
 - The **hosted** player app and hub must be served from **different origins** (the hub UI loads inside an iframe)
+- The hub's `--self` URL must match its public URL, including any directory it is hosted under (for example `/hubs/beta/` on the hub's domain). Its HTML, assets and both WebSocket endpoints are mounted under that path, so a reverse proxy must forward the prefix unchanged, including WebSocket upgrades. Players enter the full URL in the hub picker.
+- Start the hub with `--redirect-html-to <player app URL>` so that anyone who opens the hub URL in a browser tab is sent to the player app instead of the bare hub page. Iframe loads and WebSocket connections are not redirected. On a `hub.<domain>` hostname the hub redirects to `player.<domain>` with the same scheme; otherwise it redirects to the URL you gave. If the player app is hosted under a directory, give the full URL including it (see [Using Release Artifacts](#using-release-artifacts)).
 - WASM files and compiled CLVM artifacts must be under the same `basePath` as `index.js`
 - No simulator in a production **hosted** deploy or in the **Electron** app: players connect a Chia wallet via WalletConnect (`Link Wallet`)
 - Cloud Wallet integration is not complete; do not require it for a production deploy yet
 - Use `tools/build-deploy.sh` for hosted zip/tgz archives; use `tools/build-electron.sh` for desktop installers. Both wrap the same `front-end/` bundle. The hub is packaged only with `build-deploy.sh`. The 0.4.0-beta.1 macOS and Windows installers are unsigned; verify downloads against the published SHA-256 checksums.
+
+To try the production archives locally, including directory hosting, run `./tools/stage-production.sh` (builds and extracts both archives into `.stage-player/` and `.stage-hub/`) and then `./tools/run-production.sh`, which starts the player app's static server and the hub with `--redirect-html-to` pointing at the player app. Its environment variables:
+
+- `GAME_PORT` (default `3002`): player app port
+- `HUB_PORT` (default `3003`): hub port
+- `HOST` (default `127.0.0.1`): address the servers listen on; use `0.0.0.0` for access from another machine
+- `PUBLIC_HOST` (default: the `HOST` value): hostname or IP that other machines reach this one by; used in the printed URLs, the hub's `--self` and its `--redirect-html-to`
+- `PLAYER_PATH` (default `/`): directory to serve the player app under (an absolute URL path with no `..` segments, query or fragment)
+- `HUB_PATH` (default `/`): directory to serve the hub under (same rules)
+
+For example:
+
+```bash
+./tools/stage-production.sh
+HOST=0.0.0.0 PUBLIC_HOST=192.168.1.50 PLAYER_PATH=/gaming/player/ HUB_PATH=/gaming/hub/ ./tools/run-production.sh
+```
+
+This serves the player app at `http://192.168.1.50:3002/gaming/player/` and the hub at `http://192.168.1.50:3003/gaming/hub/`. The separate ports keep the two on separate origins. Enter the printed hub URL in the player app. Mounts are chosen when the servers start and need no rebuild.
 
 ## Manual Configuration
 
@@ -326,4 +364,4 @@ GAME_PORT=4000 HUB_PORT=4001 ./run-local-demo.sh
 
 The hub process itself still defaults to port **5801** if `PORT` is not set. Always set `PORT` (or `HUB_PORT` via the demo script) so it does not collide with other local services.
 
-For production deployments, see [DEVELOPMENT.md](https://github.com/Chia-Network/chia-gaming/blob/main/DEVELOPMENT.md) in the repository for port and domain configuration.
+For production deployments, see [DEVELOPMENT.md](https://github.com/Chia-Network/chia-gaming/blob/main/DEVELOPMENT.md) in the repository for port and domain configuration. To serve the production archives on other ports, hosts or directories from a checkout, use the `GAME_PORT`, `HUB_PORT`, `HOST`, `PUBLIC_HOST`, `PLAYER_PATH` and `HUB_PATH` variables of `tools/run-production.sh` (see [Deploy to Production](#deploy-to-production)).
