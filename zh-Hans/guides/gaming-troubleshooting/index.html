@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#122957">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.13.24/dist/katex.min.css" integrity="sha384-odtC+0UGzzFL/6PNoE8rX/SPcQDXBJ+uRepguP4QkPCm2LBxH3FA3y+fKSiJ+AmM" crossorigin="anonymous">
 <script src="/js/matomo.js" async defer="defer"></script><link rel="stylesheet" href="/zh-Hans/assets/css/styles.84bd3281.css">
-<script src="/zh-Hans/assets/js/runtime~main.55e7e616.js" defer="defer"></script>
+<script src="/zh-Hans/assets/js/runtime~main.dde166f0.js" defer="defer"></script>
 <script src="/zh-Hans/assets/js/main.69adb32e.js" defer="defer"></script>
 </head>
 <body>
@@ -135,9 +135,18 @@
 <ol>
 <li class="">Check your wallet for pending approval requests (a WalletConnect prompt in the Chia or Sage wallet, or a Cloud Wallet signature request in its approval window or your system browser)</li>
 <li class="">Confirm each wallet is connected, synced, and has no pending approvals</li>
+<li class="">If you rejected or cancelled a funding request in the wallet, look for the refusal notice in the player app and choose <strong>Retry</strong> (see below)</li>
 <li class="">Check the browser console for WebSocket errors</li>
 <li class="">Ensure both players are connected to the same hub and the same network</li>
 </ol>
+<p><strong>Wallet did not fund the channel:</strong></p>
+<ul>
+<li class="">If the wallet refuses a channel funding request (for example you reject the <code>chia_createOfferForIds</code> prompt, so the wallet reports <code>Operation cancelled by user</code>), the player app shows <strong>The wallet did not fund the channel: <em>reason</em>. Retry to ask the wallet again, or dismiss to cancel this session.</strong> with <strong>Retry</strong> and <strong>Dismiss</strong> buttons</li>
+<li class=""><strong>Retry</strong> (or <strong>Enter</strong>) sends the same funding request to the wallet again; approve it there to continue the handshake</li>
+<li class=""><strong>Dismiss</strong> (or <strong>Escape</strong>) gives up the request and cancels this session</li>
+<li class="">The refusal is saved with the session, so a reload shows the same notice until you choose</li>
+<li class="">This needs the 0.4.0-beta.3 player app or later; earlier builds failed the session as soon as the wallet refused</li>
+</ul>
 <p><strong>&quot;Setting up channel…&quot; with a 2048 board:</strong></p>
 <p>This is normal. The game pane shows a small 2048 challenge while the funding transaction confirms; it has no effect on the channel and disappears when the channel becomes <strong>Active</strong> or setup fails. Channel setup takes several minutes on mainnet. See <a class="" href="/zh-Hans/guides/gaming-users-guide/#the-2048-challenge">The 2048 challenge</a>.</p>
 <p><strong>Cloud Wallet approval window blocked or closed:</strong></p>
@@ -189,12 +198,15 @@
 <ul>
 <li class="">Both players should keep the app open until shutdown completes</li>
 <li class="">Check each wallet for pending approvals (WalletConnect requests, or Cloud Wallet signature requests)</li>
+<li class="">Follow the <strong>Channel</strong> status in the Game tab dashboard. A cooperative close shows <strong>Shutting Down</strong>, then <strong>Finalizing clean shutdown</strong> while the close confirms, and <strong>Clean shutdown successful</strong> once the session is finished. A session that went on chain shows <strong>Going On Chain</strong>, <strong>Unrolling</strong>, then <strong>Unrolled to chain</strong> while hands are still being resolved on chain, and <strong>All games complete</strong> once every hand has resolved. If the chain resolved from a stale channel state, the detail next to <strong>Unrolled to chain</strong> reads <strong>Stale channel state</strong></li>
+<li class="">The dashboard action shows <strong>Done</strong> once the channel has resolved; nothing more is needed from you</li>
 </ul>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="session-management-issues">Session Management Issues<a href="#session-management-issues" class="hash-link" aria-label="Session Management Issues的直接链接" title="Session Management Issues的直接链接" translate="no">​</a></h3>
 <p><strong>Resume Session / Start over after reload:</strong></p>
 <ul>
 <li class="">A normal reload should restore the session from IndexedDB</li>
 <li class="">If the previously-saved-state dialog appears, choose <strong>Resume Session</strong> unless you intend to abandon the local copy</li>
+<li class="">Resuming a session that is still in progress switches to the Game tab. Resuming a session that already finished with a clean shutdown keeps the tab you were on; the dashboard shows <strong>Clean shutdown successful</strong></li>
 <li class="">Clearing site data cannot be undone from the server; channel coins may remain on-chain until timeout if you abandon mid-game</li>
 </ul>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="firewall--proxy">Firewall / Proxy<a href="#firewall--proxy" class="hash-link" aria-label="Firewall / Proxy的直接链接" title="Firewall / Proxy的直接链接" translate="no">​</a></h3>
