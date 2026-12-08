@@ -25,15 +25,18 @@ The **player app** is one React + WASM bundle (`front-end/`). It contains the wa
 | ------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | What it is          | Static HTML/JS/CSS/WASM on any web server                     | Native installer wrapping that same bundle in a hardened Electron shell (`desktop/`)                                                                               |
 | How players open it | Browser URL (local demo: `http://localhost:3002`)             | Installed app (`chiagaming://app`)                                                                                                                                 |
-| Simulator           | Available in the local/web build                              | Hidden — use **Link Wallet** for live play                                                                                                                         |
+| Wallets             | Cloud Wallet, Link Wallet (WalletConnect), Sage Wallet        | Same three; Cloud Wallet sign-in and approvals open in the system browser                                                                                          |
+| Simulator           | Development (`--dev`) builds only, under Advanced options     | `--dev` desktop builds only; production installers omit it                                                                                                         |
 | Hub                 | Still required (iframe + WebSocket on a **different origin**) | Same hub; the shell allowlists hub origins                                                                                                                         |
-| Build               | `./run-local-demo.sh` or `./tools/build-deploy.sh`            | `./tools/build-electron.sh --platform=mac` (or `win` / `linux`), or download [0.4.0-beta.1](https://github.com/Chia-Network/chia-gaming/releases/tag/0.4.0-beta.1) |
+| Build               | `./run-local-demo.sh` or `./tools/build-deploy.sh`            | `./tools/build-electron.sh --platform=mac` (or `win` / `linux`), or download [0.4.0-beta.3](https://github.com/Chia-Network/chia-gaming/releases/tag/0.4.0-beta.3) |
 
-A **hub** is a separate service: matchmaking UI (iframe inside the player app) and a WebSocket relay between peers. Hubs are third-party code; anyone can run one. The desktop app does **not** replace the hub — you still run or join one.
+The hosted player app is published at [chia-network.github.io/chia-gaming/player](https://chia-network.github.io/chia-gaming/player/); each release becomes the default player there.
 
-Details of the desktop shell (CSP, network allowlist, `config.json`) are in [`desktop/README.md`](https://github.com/Chia-Network/chia-gaming/blob/main/desktop/README.md). The **0.4.0-beta.1** macOS and Windows installers are unsigned; macOS Gatekeeper and Windows SmartScreen warnings are expected. Verify downloads against the SHA-256 checksum files on the same release.
+A **hub** is a separate service: matchmaking UI (iframe inside the player app) and a WebSocket relay between peers. Hubs are third-party code; anyone can run one. The desktop app does **not** replace the hub — you still run or join one. The player app's hub picker is prefilled with the public hub `https://hub.nokitlan.com` (`KNOWN_HUBS` in `front-end/src/components/HubPicker.tsx`; the desktop default allowlist in `desktop/src/main/config.ts`) and remembers the last hub a player connected to.
 
-A **Cloud Wallet** connection option is under development and is not ready for use. For live testing, use **Link Wallet** (WalletConnect).
+Details of the desktop shell (CSP, network allowlist, `config.json`) are in [`desktop/README.md`](https://github.com/Chia-Network/chia-gaming/blob/main/desktop/README.md). Release CI signs the macOS and Windows installers only when its signing credentials are configured; a release with unsigned installers says so in its notes, and macOS Gatekeeper and Windows SmartScreen warnings are then expected. Verify downloads against the SHA-256 checksum files on the same release.
+
+The player app connects to **Cloud Wallet**, a Chia wallet over **Link Wallet** (WalletConnect), or **Sage Wallet**; see [Connecting a wallet](/guides/gaming-users-guide#connecting-a-wallet) in the Users Guide for what each shows. Cloud Wallet endpoints are fixed per network in `front-end/src/constants/env.ts` (`MAINNET_CLOUD_WALLET`, `TESTNET_CLOUD_WALLET`), with `CHIA_GAMING_CLOUD_WALLET_*` overrides for development.
 
 To follow this guide, you will need:
 
@@ -86,8 +89,9 @@ For information about becoming a gaming partner, see the [Gaming Partner RFP](/g
 
 - **Chia wallet**: **2.7.1 or later** (light wallet is sufficient; a local full node is not required for players)
 - **WalletConnect (live play)**: Each player connects their wallet via **Link Wallet**. The player app uses wallet RPC methods (for example `chia_getCoinRecordsByNames`, `chia_createOfferForIds`, `chia_cancelOffer`, `chia_pushTransactions`) through that connection (`front-end/src/hooks/RealBlockchainInterface.ts`). Set a **transaction fee** in the Wallet tab for live spends; the default is **100,000,000 mojos** (0.0001 XCH). The field accepts any nonnegative amount, including **0**; `DEFAULT_TRANSACTION_FEE_MOJOS` in `front-end/src/constants/fees.ts` is an initial preference, not a network minimum. Starting with version 2.7.6, farmers by default don't include transactions paying less than 4 mojos per cost in the blocks they create, so a zero-fee spend can stay in the mempool and never confirm (see [Minimum Fee for Block Inclusion](/chia-blockchain/architecture/mempool/fees/#minimum-block-fee)). Admission depends on the fee rate (fee divided by the transaction's cost) and on mempool congestion. Reconnect the same wallet account that funded the session; a different account is treated as a mismatch and is not used for funding or cleanup.
-- **Simulator (development)**: For testing without real XCH, use simulator mode and the `chia-gaming-sim` binary started by `run-local-demo.sh` (single port 5800: HTTP `/health` and WebSocket `/ws`; see `front-end/src/settings.ts`).
-- **Cloud Wallet**: Integration is in progress but not complete. Do not rely on the Cloud Wallet button for testing yet.
+- **Sage Wallet**: Each player can instead pair a Sage wallet from the **Sage Wallet** button. Sage uses the same WalletConnect transport with its own method set (`SageMethod` in `front-end/src/constants/wallet-connect.ts`; `front-end/src/lib/wallet/SageBlockchainInterface.ts`).
+- **Cloud Wallet**: **Continue with Cloud Wallet** signs the player in with OAuth against the Cloud Wallet for the selected network and funds the session from one of the vaults the sign-in granted (`front-end/src/lib/wallet/CloudBlockchainInterface.ts`). Spends are approved as Cloud Wallet signature requests in a pop-up (browser) or the system browser (desktop). The Wallet tab and the challenge dialog add **Buy XCH** (mainnet only; the public testnet Cloud Wallet sells no XCH) and **Deposit** (`front-end/src/components/WalletTopUp.tsx`), and a **Play with** vault selector when more than one vault was granted.
+- **Simulator (development)**: For testing without real XCH, use simulator mode and the `chia-gaming-sim` binary started by `run-local-demo.sh` (single port 5800: HTTP `/health` and WebSocket `/ws`; see `front-end/src/settings.ts`). The **Continue with Simulator** button is under **Advanced options** and is compiled in only for `--dev` player builds (`__DEV_BUILD__` in `front-end/src/components/Shell.tsx`).
 
 :::tip Common Issues
 
@@ -120,16 +124,16 @@ Flags:
 
 Press Ctrl-C to stop all services.
 
-You can play on the simulator or on live chain with the files hosted locally. Live WalletConnect play needs Chia Wallet **2.7.1 or later** with spendable funds (the repository documents a practical minimum of **1000 mojos** for mainnet smoke tests). To try the same player bundle as a desktop app instead of `:3002`, keep the hub (and simulator, if you need it) from this script and launch Electron from [`desktop/README.md`](https://github.com/Chia-Network/chia-gaming/blob/main/desktop/README.md) — the desktop UI hides the simulator.
+You can play on the simulator or on live chain with the files hosted locally. Live WalletConnect play needs Chia Wallet **2.7.1 or later** with spendable funds (the repository documents a practical minimum of **1000 mojos** for mainnet smoke tests). To try the same player bundle as a desktop app instead of `:3002`, keep the hub (and simulator, if you need it) from this script and launch a development desktop build (`CHIA_GAMING_DESKTOP_DEV=1 pnpm --filter chia-gaming-desktop start`) from [`desktop/README.md`](https://github.com/Chia-Network/chia-gaming/blob/main/desktop/README.md). Development desktop builds include the simulator and the local hub; production installers do not.
 
 ### Using Release Artifacts
 
 **Local development:** `./run-local-demo.sh` builds everything, assembles the nonce-based staging trees (`build-meta.json`, assets under `app/<nonce>/`), and starts the player app, hub, and simulator.
 
-**Release binaries:** The current cut is **[0.4.0-beta.1](https://github.com/Chia-Network/chia-gaming/releases/tag/0.4.0-beta.1)**. Hosted player and hub archives come from `tools/build-deploy.sh` (`.zip` and `.tgz` with the same contents):
+**Release binaries:** The current cut is **[0.4.0-beta.3](https://github.com/Chia-Network/chia-gaming/releases/tag/0.4.0-beta.3)**. One GitHub tag owns every artifact; the release workflow builds them all and then deploys the player archive to GitHub Pages, so each published release becomes the default hosted player at [chia-network.github.io/chia-gaming/player](https://chia-network.github.io/chia-gaming/player/) (the workflow also copies the versioned `app/<nonce>/` assets of up to three previous releases into the Pages build, so a versioned URL keeps serving the same build). Hosted player and hub archives come from `tools/build-deploy.sh` (`.zip` and `.tgz` with the same contents):
 
-- `chia-gaming-0.4.0-beta.1.zip` / `.tgz`: **hosted** player app (`index.html`, `build-meta.json`, `app/<nonce>/` with JS, CSS, WASM, and compiled CLVM)
-- `chia-gaming-hub-0.4.0-beta.1.zip` / `.tgz`: hub (same staging layout, plus `service.js` at the archive root)
+- `chia-gaming-0.4.0-beta.3.zip` / `.tgz`: **hosted** player app (`index.html`, `build-meta.json`, `app/<nonce>/` with JS, CSS, WASM, and compiled CLVM)
+- `chia-gaming-hub-0.4.0-beta.3.zip` / `.tgz`: hub (same staging layout, plus `service.js` at the archive root)
 
 Those archives are what you extract onto a web server. They are **not** the Electron installers. Local builds that omit `--release-version` still use a date-and-hash stamp instead of the tag name.
 
@@ -137,13 +141,18 @@ Build the hosted archives with `./tools/build-deploy.sh` (see [DEVELOPMENT.md](h
 
 **Electron desktop:** Installers are on the same release, or you can build them with `./tools/build-electron.sh --platform=mac` (or `win` / `linux`). That packages the same player bundle under `desktop/release/`. The hub is still a separate process.
 
-0.4.0-beta.1 desktop files:
+0.4.0-beta.3 desktop files:
 
-- macOS: `chia-gaming-0.4.0-beta.1-mac-universal.dmg` and `.zip`
-- Windows: `chia-gaming-0.4.0-beta.1-win-x64.exe`
-- Linux: `chia-gaming-0.4.0-beta.1-linux-x86_64.AppImage` and `chia-gaming-0.4.0-beta.1-linux-amd64.deb`
+- macOS: `chia-gaming-0.4.0-beta.3-mac-universal.dmg` and `chia-gaming-0.4.0-beta.3-mac-universal.zip`
+- Windows: `chia-gaming-0.4.0-beta.3-win-x64.exe`
+- Linux: `chia-gaming-0.4.0-beta.3-linux-x86_64.AppImage` and `chia-gaming-0.4.0-beta.3-linux-amd64.deb`
 
-The macOS and Windows installers in this beta are **unsigned**. macOS Gatekeeper and Windows SmartScreen warnings are expected. Verify downloads against `SHA256SUMS-mac.txt`, `SHA256SUMS-win.txt`, `SHA256SUMS-linux.txt`, or `SHA256SUMS-web.txt` on the same release. See [`desktop/README.md`](https://github.com/Chia-Network/chia-gaming/blob/main/desktop/README.md).
+Checksums and provenance on the same release:
+
+- `SHA256SUMS-web.txt` (player and hub archives), `SHA256SUMS-mac.txt`, `SHA256SUMS-win.txt`, `SHA256SUMS-linux.txt`
+- `RELEASE-SOURCE.txt` plus `SOURCE-web.txt`, `SOURCE-mac.txt`, `SOURCE-win.txt`, `SOURCE-linux.txt`: the application commit and the workflow commit each artifact was built from
+
+Release CI signs and notarizes the macOS installers and signs the Windows installers only when its signing credentials are configured; when a release ships unsigned installers, its release notes say so and macOS Gatekeeper and Windows SmartScreen warnings are expected (the 0.4.0-beta.1 installers were unsigned). Verify downloads against the `SHA256SUMS-*.txt` files before allowing them. See [`desktop/README.md`](https://github.com/Chia-Network/chia-gaming/blob/main/desktop/README.md).
 
 To run the hub from a release zip:
 
@@ -220,23 +229,23 @@ For development, it is recommended to use the simulator for testing game logic w
 
 1. Start the local demo with `./run-local-demo.sh`
 2. Navigate to the player app URL (`http://localhost:3002`)
-3. Choose **Continue with Simulator**
-4. Connect both browsers to the same hub (`http://localhost:3003` in the local demo)
+3. Open **Advanced options** on the Choose Connection screen and choose **Continue with Simulator**
+4. Connect both browsers to the same hub (`http://localhost:3003` in the local demo; the hub picker also has a `dev: connect to local hub` shortcut in `--dev` builds)
 5. Open a different web browser, user profile, or incognito/private window
-6. Challenge the other player from the hub UI and accept the challenge
+6. Challenge the other player from the hub UI and accept the challenge. While the channel is set up, the game pane shows a 2048 challenge (`front-end/src/components/Setup2048.tsx`); it disappears once the channel is **Active**
 
-**Using Live WalletConnect (Advanced Testing):**
+**Using Live Wallets (Advanced Testing):**
 
-:::important Two Separate Wallet Instances Required
+:::important Two Separate Wallets Required
 
-When testing with live WalletConnect (not simulator), you **must** use two different Chia wallet instances. You cannot use the same wallet or installation for both players. The easiest approach is to deploy the gaming system to a URL accessible by both computers and use two different systems with separate wallet installations.
+When testing on live chain (not simulator), you **must** use two different wallets: two Chia wallet installations, two Sage wallets, two Cloud Wallet accounts, or any mix. You cannot use the same wallet or installation for both players. The easiest approach is to deploy the gaming system to a URL accessible by both computers (or use the published player app) and use two different systems with separate wallets.
 
 :::
 
-1. Deploy the gaming system to a URL accessible by both computers (does not need to be publicly accessible; local network, VPN, or other private network setup is sufficient)
-2. Use two different computers or systems, each with its own Chia wallet installation (2.7.1 or later)
-3. Each player connects their separate wallet via WalletConnect and, for live chain, sets a **transaction fee** in the Wallet tab (default 100,000,000 mojos; see [Manual Configuration](#manual-configuration))
-4. Both players connect to the **same hub**, then one player challenges the other
+1. Deploy the gaming system to a URL accessible by both computers (does not need to be publicly accessible; local network, VPN, or other private network setup is sufficient), or use the [published player app](https://chia-network.github.io/chia-gaming/player/)
+2. Use two different computers or systems, each with its own wallet: a Chia wallet installation (2.7.1 or later), Sage, or a Cloud Wallet account
+3. Each player connects their wallet (**Continue with Cloud Wallet**, **Link Wallet**, or **Sage Wallet**) after checking the **Network** toggle under **Advanced options**, and, for live chain, sets a **transaction fee** in the Wallet tab (default 100,000,000 mojos; see [Manual Configuration](#manual-configuration))
+4. Both players connect to the **same hub**, then one player challenges the other. On **Accept** the app first asks the wallet whether it can fund the buy-in plus the fee (**Checking funds…**); a shortfall keeps the dialog open with **Wallet cannot fund this session**, and with Cloud Wallet the dialog offers **Buy XCH** (mainnet) and **Deposit**
 
 ### Viewing Logs
 
@@ -261,15 +270,15 @@ After building and launching the system, verify it's working correctly:
 
 2. **Test with Simulator**:
    - Navigate to `http://localhost:3002`
-   - Choose **Continue with Simulator**
+   - Open **Advanced options** and choose **Continue with Simulator**
    - Connect to the local hub and challenge a second browser
 
-3. **Test with Live WalletConnect**:
-   - Connect a Chia wallet (2.7.1 or later) via WalletConnect
-   - Confirm the player-app network setting matches the wallet (mainnet or testnet11)
+3. **Test with a live wallet**:
+   - Connect Cloud Wallet, a Chia wallet (2.7.1 or later) via **Link Wallet**, or **Sage Wallet**
+   - Confirm the **Network** toggle under **Advanced options** matches the wallet (mainnet or testnet11)
    - Connect to a hub and test a challenge
 
-4. **Check WalletConnect (live play only)**: Confirm each test wallet is connected, synced, and approving pending requests in the Chia wallet UI.
+4. **Check approvals (live play only)**: Confirm each test wallet is connected, synced, and approving pending requests: WalletConnect prompts in the Chia or Sage wallet, or signature requests in the Cloud Wallet approval window (the system browser for the desktop app).
 
 ## Deploy to Production
 
@@ -279,9 +288,9 @@ Key points:
 
 - The **hosted** player app and hub must be served from **different origins** (the hub UI loads inside an iframe)
 - WASM files and compiled CLVM artifacts must be under the same `basePath` as `index.js`
-- No simulator in a production **hosted** deploy or in the **Electron** app: players connect a Chia wallet via WalletConnect (`Link Wallet`)
-- Cloud Wallet integration is not complete; do not require it for a production deploy yet
-- Use `tools/build-deploy.sh` for hosted zip/tgz archives; use `tools/build-electron.sh` for desktop installers. Both wrap the same `front-end/` bundle. The hub is packaged only with `build-deploy.sh`. The 0.4.0-beta.1 macOS and Windows installers are unsigned; verify downloads against the published SHA-256 checksums.
+- No simulator in a production **hosted** deploy or in the **Electron** installers (it is compiled in only for `--dev` builds): players connect Cloud Wallet, a Chia wallet via WalletConnect (`Link Wallet`), or Sage
+- Cloud Wallet needs no server of yours: the player app talks to the fixed per-network endpoints in `front-end/src/constants/env.ts`. The Cloud Wallet OAuth client must allow your deployment's callback, `<player URL>/oauth/callback` (for the published player, the player URL above plus `oauth/callback`); the desktop app returns through a loopback callback on `127.0.0.1` at `/oauth/callback` instead. The player archive can be served from any directory URL ending in `/`; its assets and OAuth callback resolve within that installation
+- Use `tools/build-deploy.sh` for hosted zip/tgz archives; use `tools/build-electron.sh` for desktop installers. Both wrap the same `front-end/` bundle. The hub is packaged only with `build-deploy.sh`. When a release ships unsigned installers its notes say so; verify downloads against the published SHA-256 checksums.
 
 ## Manual Configuration
 
@@ -289,15 +298,19 @@ Key points:
 
 ### Network
 
-The player app has a **mainnet / testnet** preference. WalletConnect uses `chia:mainnet` or `chia:testnet` (testnet11 genesis challenge) from `front-end/src/constants/env.ts`. The local simulator always verifies spends against the hardcoded **mainnet** `AGG_SIG_ME` additional data, so simulator sessions use mainnet genesis even if the UI preference says otherwise.
+The player app has a **mainnet / testnet** preference: the **Network** toggle under **Advanced options** on the Choose Connection screen (locked while a session is open). WalletConnect uses `chia:mainnet` or `chia:testnet` (testnet11 genesis challenge) from `front-end/src/constants/env.ts`; the same preference picks the mainnet or testnet Cloud Wallet (`MAINNET_CLOUD_WALLET`, `TESTNET_CLOUD_WALLET`), and the UI labels amounts `XCH` or `TXCH` accordingly. The local simulator always verifies spends against the hardcoded **mainnet** `AGG_SIG_ME` additional data, so simulator sessions use mainnet genesis even if the UI preference says otherwise.
 
-Live play requires the connected wallet to be on the same network the player app selected. A cross-network match is rejected before consent. For development without real XCH, use the **simulator**.
+Live play requires the connected wallet to be on the same network the player app selected. A cross-network match is rejected before consent. For development without real XCH, use the **simulator** in a `--dev` build.
 
 Optional CI/testing overrides: `CHIA_GAMING_CHAIN_ID` and `CHIA_GAMING_GENESIS_CHALLENGE` (or the matching `window.__CHIA_GAMING_*__` values).
 
 ### Transaction fees
 
 Live WalletConnect spends can include a fee from the player app **Wallet** tab (`defaultFee` in session preferences). The default is **100,000,000 mojos** (0.0001 XCH). That default is an initial preference (`DEFAULT_TRANSACTION_FEE_MOJOS` in `front-end/src/constants/fees.ts`), not a network minimum; the editor accepts any nonnegative amount, including **0**. Starting with version 2.7.6, farmers by default don't include transactions paying less than 4 mojos per cost in the blocks they create, so a zero-fee spend can stay in the mempool and never confirm (see [Minimum Fee for Block Inclusion](/chia-blockchain/architecture/mempool/fees/#minimum-block-fee)). Whether a node admits the spend depends on its fee rate (fee divided by the complete bundle's cost) and on congestion. When its mempool is full, a node rejects anything below **5 mojos per cost unit** with `INVALID_FEE_TOO_CLOSE_TO_ZERO`; a zero fee does not bypass that check. `INVALID_FEE_LOW_FEE` means the rate does not beat competing transactions. The app rewrites both errors into that explanation and suggests a higher fee for a new attempt or waiting for congestion to ease. A nonzero fee is built as a validate-only `chia_createOfferForIds` offer, converted in WASM, and aggregated into the protocol bundle before `chia_pushTransactions`. If the wallet cannot sign that fee offer, the app still submits the protocol spend **without** a fee and warns. Simulator play does not use this path.
+
+### Cloud Wallet endpoints
+
+The player app uses fixed Cloud Wallet endpoints per network (`front-end/src/constants/env.ts`): the API at `api.vault.chia.net` and the UI at `vault.chia.net` on mainnet, `api.vault.chiatest.net` and `vault.chiatest.net` on testnet (all over https). For a development build you can point it at another Cloud Wallet with `CHIA_GAMING_CLOUD_WALLET_API_URL`, `CHIA_GAMING_CLOUD_WALLET_UI_URL`, and `CHIA_GAMING_CLOUD_WALLET_CLIENT_ID` (or the matching `window.__CLOUD_WALLET_*__` values). The desktop shell additionally allowlists those origins in `cloudWalletOrigins` in its `config.json`; it opens only https pages on those origins in the system browser and relays token requests only to their `/token` endpoints ([`desktop/README.md`](https://github.com/Chia-Network/chia-gaming/blob/main/desktop/README.md)).
 
 ### WalletConnect Project Info Updates
 
