@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#122957">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.13.24/dist/katex.min.css" integrity="sha384-odtC+0UGzzFL/6PNoE8rX/SPcQDXBJ+uRepguP4QkPCm2LBxH3FA3y+fKSiJ+AmM" crossorigin="anonymous">
 <script src="/js/matomo.js" async defer="defer"></script><link rel="stylesheet" href="/assets/css/styles.b198d3dc.css">
-<script src="/assets/js/runtime~main.3a4523e9.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.b54a7214.js" defer="defer"></script>
 <script src="/assets/js/main.fed1e091.js" defer="defer"></script>
 </head>
 <body>
@@ -54,6 +54,8 @@
 <p>This recompiles all <code>.clsp</code> sources (same script used by <code>run-local-demo.sh</code> and <code>tools/build-deploy.sh</code>). The compiler emits <code>.hex</code> and then <code>.clvm.bin</code> runtime artifacts.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="runtime-issues">Runtime Issues<a href="#runtime-issues" class="hash-link" aria-label="Direct link to Runtime Issues" title="Direct link to Runtime Issues" translate="no">​</a></h2>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="simulator">Simulator<a href="#simulator" class="hash-link" aria-label="Direct link to Simulator" title="Direct link to Simulator" translate="no">​</a></h3>
+<p><strong>No &quot;Continue with Simulator&quot; option:</strong></p>
+<p>The simulator button lives under <strong>Advanced options</strong> on the Choose Connection screen, and only in development builds (the local demo&#x27;s <code>--dev</code> player bundle, or a desktop build made with <code>--dev</code>). The hosted release and the desktop installers never show it. Run <code>./run-local-demo.sh</code> and open <code>http://localhost:3002</code>, or build the desktop app with <code>tools/build-electron.sh --dev</code>.</p>
 <p><strong>Simulator not responding on port 5800:</strong></p>
 <div class="language-bash chia-code-bar chia-code-label codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#122957;--prism-background-color:#eef0f5"><div class="codeBlockTitle_OeMC">Bash</div><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#122957;background-color:#eef0f5"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#122957"><span class="token plain"># Build and run the simulator</span><br></div><div class="token-line" style="color:#122957"><span class="token plain">cargo build --features sim-server --bin chia-gaming-sim</span><br></div><div class="token-line" style="color:#122957"><span class="token plain">./target/debug/chia-gaming-sim</span><br></div></code></pre></div></div>
 <p>The simulator uses a <strong>single</strong> port: 5800 for HTTP (<code>GET|POST /health</code>) and WebSocket (<code>/ws</code>). Ensure nothing else is using this port.</p>
@@ -74,6 +76,13 @@
 <p>The player app reads <code>build-meta.json</code> from the server root to determine the asset base path. If this file is missing or malformed, assets will fail to load. The <code>run-local-demo.sh</code> script generates this automatically.</p>
 <span id="tracker"></span>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="hub">Hub<a href="#hub" class="hash-link" aria-label="Direct link to Hub" title="Direct link to Hub" translate="no">​</a></h3>
+<p><strong>Hub picker shows the wrong hub, or &quot;Enter a valid URL&quot;:</strong></p>
+<ul>
+<li class="">The field is prefilled with the public hub <code>https://hub.nokitlan.com</code>, or with the last hub you connected to; open the suggestions with the arrow at the right of the field</li>
+<li class="">Type the full hub URL (<code>http://</code> or <code>https://</code>; a bare host gets <code>https://</code> added), then press <strong>Enter</strong> or <strong>Connect</strong></li>
+<li class="">A hub mounted under a path needs that path in the URL, exactly as in the hub&#x27;s <code>--self</code> flag</li>
+<li class="">A warning that the hub uses plain <code>http</code> means the connection is not encrypted; loopback hubs are exempt</li>
+</ul>
 <p><strong>Hub iframe not loading:</strong></p>
 <ul>
 <li class="">Verify the hub is running on a <strong>different origin</strong> from the player app</li>
@@ -87,25 +96,52 @@
 <li class="">Check for firewall or proxy rules blocking WebSocket upgrades</li>
 <li class="">Ensure the hub process is still running</li>
 </ul>
-<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="walletconnect-issues">WalletConnect Issues<a href="#walletconnect-issues" class="hash-link" aria-label="Direct link to WalletConnect Issues" title="Direct link to WalletConnect Issues" translate="no">​</a></h2>
-<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="connection">Connection<a href="#connection" class="hash-link" aria-label="Direct link to Connection" title="Direct link to Connection" translate="no">​</a></h3>
-<p><strong>WalletConnect pairing fails:</strong></p>
+<p><strong>A player shows as Busy and cannot be challenged:</strong></p>
 <ul>
-<li class="">Ensure the Chia wallet is <strong>2.7.1 or later</strong> (minimum)</li>
-<li class="">Check that the wallet&#x27;s WalletConnect feature is enabled</li>
-<li class="">Confirm the player-app network setting matches the wallet (mainnet or testnet11)</li>
-<li class="">Try regenerating the pairing URI by refreshing the player app</li>
+<li class="">The hub marks a player <strong>Busy</strong> while they are in a session, restoring or starting one, or while their wallet or blockchain connection is not ready; the reason is shown only to that player on their own entry</li>
+<li class="">Wait for them to become available, or ask them to finish their session or reconnect their wallet</li>
+<li class="">If <strong>you</strong> cannot challenge anyone, check your own entry: <strong>Wallet disconnected</strong> or <strong>Blockchain not ready</strong> means your wallet connection needs attention first</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="walletconnect-issues">Wallet Issues<a href="#walletconnect-issues" class="hash-link" aria-label="Direct link to Wallet Issues" title="Direct link to Wallet Issues" translate="no">​</a></h2>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="connection">Connection<a href="#connection" class="hash-link" aria-label="Direct link to Connection" title="Direct link to Connection" translate="no">​</a></h3>
+<p><strong>WalletConnect or Sage pairing fails:</strong></p>
+<ul>
+<li class="">For <strong>Link Wallet</strong>, ensure the Chia wallet is <strong>2.7.1 or later</strong> (minimum) and that its WalletConnect feature is enabled</li>
+<li class="">Confirm the network under <strong>Advanced options</strong> matches the wallet (mainnet or testnet11)</li>
+<li class=""><strong>Preparing connection…</strong> means the pairing proposal is still being created; <strong>Setting up connection.</strong> means the wallet has paired and may be asking you to approve operations</li>
+<li class="">If the Wallet tab shows <strong>QR code expired</strong>, the proposal timed out: choose <strong>Generate new QR code</strong> and scan the new code promptly, or <strong>Cancel</strong>. No page refresh is needed</li>
 </ul>
 <p><strong>&quot;No matching key&quot; or namespace errors:</strong></p>
-<p>The gaming system requires specific WalletConnect methods. Ensure your wallet supports the <code>chia</code> namespace with the required methods. See <code>front-end/src/constants/wallet-connect.ts</code> in the repository for the full list.</p>
+<p>The gaming system requires specific WalletConnect methods. Ensure your wallet supports the <code>chia</code> namespace with the required methods. See <code>front-end/src/constants/wallet-connect.ts</code> in the repository for the full list (the reference wallet and Sage use different method sets).</p>
+<p><strong>Cloud Wallet sign-in does not complete:</strong></p>
+<ul>
+<li class=""><strong>Browser:</strong> sign-in opens a Cloud Wallet pop-up. If the browser blocked it, allow pop-ups for the player app&#x27;s site and try again</li>
+<li class=""><strong>Desktop app:</strong> sign-in opens in your <strong>system browser</strong>. Finish signing in there; the app window comes back to the front when it completes. Nothing Cloud Wallet renders inside the app</li>
+<li class=""><strong>Cancel</strong> in the Wallet tab ends a pending sign-in. Starting another sign-in also cancels the previous one, and an unanswered sign-in gives up after five minutes</li>
+<li class="">Check the network under <strong>Advanced options</strong>: the player app talks to the mainnet Cloud Wallet (<code>vault.chia.net</code>) or the testnet one (<code>vault.chiatest.net</code>) depending on that setting</li>
+</ul>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="during-gameplay">During Gameplay<a href="#during-gameplay" class="hash-link" aria-label="Direct link to During Gameplay" title="Direct link to During Gameplay" translate="no">​</a></h3>
 <p><strong>Handshake hangs:</strong></p>
 <ol>
-<li class="">Check your Chia wallet for pending approval requests</li>
-<li class="">Confirm each wallet is connected, synced, and has no pending WalletConnect approvals</li>
+<li class="">Check your wallet for pending approval requests (a WalletConnect prompt in the Chia or Sage wallet, or a Cloud Wallet signature request in its approval window or your system browser)</li>
+<li class="">Confirm each wallet is connected, synced, and has no pending approvals</li>
 <li class="">Check the browser console for WebSocket errors</li>
 <li class="">Ensure both players are connected to the same hub and the same network</li>
 </ol>
+<p><strong>&quot;Setting up channel…&quot; with a 2048 board:</strong></p>
+<p>This is normal. The game pane shows a small 2048 challenge while the funding transaction confirms; it has no effect on the channel and disappears when the channel becomes <strong>Active</strong> or setup fails. Channel setup takes several minutes on mainnet. See <a class="" href="/guides/gaming-users-guide/#the-2048-challenge">The 2048 challenge</a>.</p>
+<p><strong>Cloud Wallet approval window blocked or closed:</strong></p>
+<ul>
+<li class="">The player app shows a notice that the browser blocked the Cloud Wallet approval window, or that it was closed before it finished. Allow pop-ups for the site, then use <strong>Open approval</strong></li>
+<li class="">If the notice says the window is still blocked, check the browser&#x27;s pop-up settings for the player app&#x27;s site and try <strong>Open approval</strong> again</li>
+<li class="">On desktop, approvals open in the system browser; finish them there</li>
+</ul>
+<p><strong>Accept is disabled or says &quot;Checking funds…&quot;:</strong></p>
+<ul>
+<li class=""><strong>Checking funds…</strong> means the app is asking the wallet whether it can cover the buy-in plus the transaction fee; wait for it to finish</li>
+<li class="">If the challenge dialog says you need more XCH to play, <strong>Accept</strong> stays disabled until the balance covers the buy-in. The dialog updates automatically when the funds arrive. With Cloud Wallet, use <strong>Buy XCH</strong> (mainnet only) or <strong>Deposit</strong> right in the dialog; with other wallets, send funds to the connected wallet</li>
+<li class=""><strong>Wallet cannot fund this session</strong> means the wallet&#x27;s check came back short; the dialog stays open, so top up and choose <strong>Accept</strong> again</li>
+</ul>
 <p><strong>Transaction not confirming:</strong></p>
 <ul>
 <li class="">Each transaction block takes approximately 1 minute</li>
@@ -121,15 +157,20 @@
 <li class="">Session data remains in IndexedDB across a page reload; do not clear site data during an active session</li>
 <li class="">If the session is abandoned, channel coins follow on-chain timeout rules (see <a class="" href="/guides/gaming-known-issues/">Known Issues</a>)</li>
 </ul>
-<p><strong>Cloud Wallet button unavailable or incomplete:</strong></p>
+<p><strong>&quot;Finish the session to switch wallets.&quot;:</strong></p>
 <ul>
-<li class="">Cloud Wallet is disabled in the UI (<code>Cloud Wallet is temporarily unavailable</code>)</li>
-<li class="">Use <strong>Link Wallet</strong> (WalletConnect) for live play</li>
+<li class="">The <strong>Play with</strong> vault selector (Cloud Wallet sign-ins that grant more than one vault) is disabled while a session is open. Finish or shut down the session, then switch</li>
+<li class=""><strong>Switching wallets…</strong> means a switch is in progress; <strong>Could not switch wallets</strong> reports why one failed</li>
+</ul>
+<p><strong>&quot;Cloud Wallet would not cancel offer …&quot;:</strong></p>
+<ul>
+<li class="">The protocol tried to withdraw a funding offer and Cloud Wallet refused, so the offer&#x27;s coins stay reserved in the vault</li>
+<li class="">Cancel that offer in Cloud Wallet to release the coins, then <strong>Dismiss</strong> the notice</li>
 </ul>
 <p><strong>Desktop installer blocked by the OS:</strong></p>
 <ul>
-<li class="">0.4.0-beta.1 macOS and Windows installers are unsigned; Gatekeeper and SmartScreen warnings are expected</li>
-<li class="">Verify the file against <code>SHA256SUMS-mac.txt</code> or <code>SHA256SUMS-win.txt</code> on <a href="https://github.com/Chia-Network/chia-gaming/releases/tag/0.4.0-beta.1" target="_blank" rel="noopener noreferrer" class="">0.4.0-beta.1</a> before allowing it</li>
+<li class="">Release CI signs installers only when its signing credentials are configured; when a release ships unsigned installers, its release notes say so, and Gatekeeper and SmartScreen warnings are expected (the 0.4.0-beta.1 installers were unsigned)</li>
+<li class="">Verify the file against <code>SHA256SUMS-mac.txt</code>, <code>SHA256SUMS-win.txt</code>, or <code>SHA256SUMS-linux.txt</code> on the release, for example <a href="https://github.com/Chia-Network/chia-gaming/releases/tag/0.4.0-beta.3" target="_blank" rel="noopener noreferrer" class="">0.4.0-beta.3</a>, before allowing it</li>
 </ul>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="user-troubleshooting">User Troubleshooting<a href="#user-troubleshooting" class="hash-link" aria-label="Direct link to User Troubleshooting" title="Direct link to User Troubleshooting" translate="no">​</a></h2>
 <p>For documented limitations and workarounds, see <a class="" href="/guides/gaming-known-issues/">Known Issues</a>.</p>
@@ -137,7 +178,7 @@
 <p><strong>Shutdown hangs or incomplete:</strong></p>
 <ul>
 <li class="">Both players should keep the app open until shutdown completes</li>
-<li class="">Check each wallet for pending WalletConnect approvals</li>
+<li class="">Check each wallet for pending approvals (WalletConnect requests, or Cloud Wallet signature requests)</li>
 </ul>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="session-management-issues">Session Management Issues<a href="#session-management-issues" class="hash-link" aria-label="Direct link to Session Management Issues" title="Direct link to Session Management Issues" translate="no">​</a></h3>
 <p><strong>Resume Session / Start over after reload:</strong></p>
@@ -173,6 +214,6 @@
 <li class="">
 <p><strong>Support</strong>: For additional support, visit the <a href="https://discord.com/channels/1034523881404370984/1275119503273103381" target="_blank" rel="noopener noreferrer" class="">Gaming channel</a> in the official Chia Discord server.</p>
 </li>
-</ol></div><footer class="theme-doc-footer docusaurus-mt-lg"><div class="row margin-top--sm theme-doc-footer-edit-meta-row"><div class="col noPrint_WFHX"><a href="https://github.com/Chia-Network/chia-docs/blob/main/docs/guides/chia-gaming/gaming-troubleshooting.md" target="_blank" rel="noopener noreferrer" class="theme-edit-this-page"><svg fill="currentColor" height="20" width="20" viewBox="0 0 40 40" class="iconEdit_Z9Sw" aria-hidden="true"><g><path d="m34.5 11.7l-3 3.1-6.3-6.3 3.1-3q0.5-0.5 1.2-0.5t1.1 0.5l3.9 3.9q0.5 0.4 0.5 1.1t-0.5 1.2z m-29.5 17.1l18.4-18.5 6.3 6.3-18.4 18.4h-6.3v-6.2z"></path></g></svg>Edit this page</a></div><div class="col lastUpdated_JAkA"></div></div></footer></article><nav class="docusaurus-mt-lg pagination-nav" aria-label="Docs pages"><a class="pagination-nav__link pagination-nav__link--prev" href="/guides/gaming-krunk-rules/"><div class="pagination-nav__sublabel">Previous</div><div class="pagination-nav__label">Krunk Rules</div></a><a class="pagination-nav__link pagination-nav__link--next" href="/guides/gaming-known-issues/"><div class="pagination-nav__sublabel">Next</div><div class="pagination-nav__label">Known Issues</div></a></nav></div></div><div class="col col--3"><div class="tableOfContents_bqdL thin-scrollbar theme-doc-toc-desktop"><ul class="table-of-contents table-of-contents__left-border"><li><a href="#developer-troubleshooting" class="table-of-contents__link toc-highlight">Developer Troubleshooting</a></li><li><a href="#build-issues" class="table-of-contents__link toc-highlight">Build Issues</a><ul><li><a href="#rust--wasm" class="table-of-contents__link toc-highlight">Rust / WASM</a></li><li><a href="#nodejs--pnpm" class="table-of-contents__link toc-highlight">Node.js / pnpm</a></li><li><a href="#chialisp--hex-files" class="table-of-contents__link toc-highlight">Chialisp / Hex Files</a></li></ul></li><li><a href="#runtime-issues" class="table-of-contents__link toc-highlight">Runtime Issues</a><ul><li><a href="#simulator" class="table-of-contents__link toc-highlight">Simulator</a></li><li><a href="#player-app" class="table-of-contents__link toc-highlight">Player App</a></li><li><a href="#hub" class="table-of-contents__link toc-highlight">Hub</a></li></ul></li><li><a href="#walletconnect-issues" class="table-of-contents__link toc-highlight">WalletConnect Issues</a><ul><li><a href="#connection" class="table-of-contents__link toc-highlight">Connection</a></li><li><a href="#during-gameplay" class="table-of-contents__link toc-highlight">During Gameplay</a></li></ul></li><li><a href="#user-troubleshooting" class="table-of-contents__link toc-highlight">User Troubleshooting</a><ul><li><a href="#connection-issues" class="table-of-contents__link toc-highlight">Connection Issues</a></li><li><a href="#session-management-issues" class="table-of-contents__link toc-highlight">Session Management Issues</a></li><li><a href="#firewall--proxy" class="table-of-contents__link toc-highlight">Firewall / Proxy</a></li></ul></li><li><a href="#getting-additional-help" class="table-of-contents__link toc-highlight">Getting Additional Help</a></li></ul></div></div></div></div></main></div></div></div><footer class="theme-layout-footer footer footer--dark"><div class="container container-fluid"><div class="row footer__links"><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Approach</div><ul class="footer__items clean-list"><li class="footer__item"><a href="https://www.chia.net/white-paper/" target="_blank" rel="noopener noreferrer" class="footer__link-item">White Paper</a></li></ul></div><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Technology</div><ul class="footer__items clean-list"><li class="footer__item"><a class="footer__link-item" href="/chia-blockchain/green-paper/green-paper-abstract/">Green Paper</a></li><li class="footer__item"><a href="https://docs.chia.net/consensus-intro" target="_blank" rel="noopener noreferrer" class="footer__link-item">Consensus 1.1</a></li></ul></div><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Developers</div><ul class="footer__items clean-list"><li class="footer__item"><a href="https://chialisp.com" target="_blank" rel="noopener noreferrer" class="footer__link-item">Chialisp</a></li><li class="footer__item"><a href="https://docs.chia.net/academy-home/" target="_blank" rel="noopener noreferrer" class="footer__link-item">Chia Academy</a></li><li class="footer__item"><a href="https://docs.chia.net/guides/crash-course/introduction" target="_blank" rel="noopener noreferrer" class="footer__link-item">Developer Guides</a></li></ul></div><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Company</div><ul class="footer__items clean-list"><li class="footer__item"><a href="https://www.chia.net/about/" target="_blank" rel="noopener noreferrer" class="footer__link-item">About</a></li><li class="footer__item"><a href="https://www.chia.net/blog/" target="_blank" rel="noopener noreferrer" class="footer__link-item">Blog</a></li><li class="footer__item"><a href="https://www.chia.net/contact/" target="_blank" rel="noopener noreferrer" class="footer__link-item">Contact</a></li></ul></div></div><div class="footer__bottom text--center"><div class="margin-bottom--sm"><a href="https://www.chia.net/" rel="noopener noreferrer" class="footerLogoLink_BH7S"><img src="/svg/chia-logo-on-dark.svg" alt="Chia" class="footer__logo themedComponent_mlkZ themedComponent--light_NVdE" width="96" height="37"><img src="/svg/chia-logo-on-dark.svg" alt="Chia" class="footer__logo themedComponent_mlkZ themedComponent--dark_xIcU" width="96" height="37"></a></div><div class="footer__copyright">© 2026 Chia Network Inc., Licensed under the <a href="https://github.com/Chia-Network/chia-docs/blob/main/LICENSE" target="_blank">Apache License, Version 2.0</a> | <a href="https://www.chia.net/terms/">Terms</a></div></div></div></footer></div>
+</ol></div><footer class="theme-doc-footer docusaurus-mt-lg"><div class="row margin-top--sm theme-doc-footer-edit-meta-row"><div class="col noPrint_WFHX"><a href="https://github.com/Chia-Network/chia-docs/blob/main/docs/guides/chia-gaming/gaming-troubleshooting.md" target="_blank" rel="noopener noreferrer" class="theme-edit-this-page"><svg fill="currentColor" height="20" width="20" viewBox="0 0 40 40" class="iconEdit_Z9Sw" aria-hidden="true"><g><path d="m34.5 11.7l-3 3.1-6.3-6.3 3.1-3q0.5-0.5 1.2-0.5t1.1 0.5l3.9 3.9q0.5 0.4 0.5 1.1t-0.5 1.2z m-29.5 17.1l18.4-18.5 6.3 6.3-18.4 18.4h-6.3v-6.2z"></path></g></svg>Edit this page</a></div><div class="col lastUpdated_JAkA"></div></div></footer></article><nav class="docusaurus-mt-lg pagination-nav" aria-label="Docs pages"><a class="pagination-nav__link pagination-nav__link--prev" href="/guides/gaming-krunk-rules/"><div class="pagination-nav__sublabel">Previous</div><div class="pagination-nav__label">Krunk Rules</div></a><a class="pagination-nav__link pagination-nav__link--next" href="/guides/gaming-known-issues/"><div class="pagination-nav__sublabel">Next</div><div class="pagination-nav__label">Known Issues</div></a></nav></div></div><div class="col col--3"><div class="tableOfContents_bqdL thin-scrollbar theme-doc-toc-desktop"><ul class="table-of-contents table-of-contents__left-border"><li><a href="#developer-troubleshooting" class="table-of-contents__link toc-highlight">Developer Troubleshooting</a></li><li><a href="#build-issues" class="table-of-contents__link toc-highlight">Build Issues</a><ul><li><a href="#rust--wasm" class="table-of-contents__link toc-highlight">Rust / WASM</a></li><li><a href="#nodejs--pnpm" class="table-of-contents__link toc-highlight">Node.js / pnpm</a></li><li><a href="#chialisp--hex-files" class="table-of-contents__link toc-highlight">Chialisp / Hex Files</a></li></ul></li><li><a href="#runtime-issues" class="table-of-contents__link toc-highlight">Runtime Issues</a><ul><li><a href="#simulator" class="table-of-contents__link toc-highlight">Simulator</a></li><li><a href="#player-app" class="table-of-contents__link toc-highlight">Player App</a></li><li><a href="#hub" class="table-of-contents__link toc-highlight">Hub</a></li></ul></li><li><a href="#walletconnect-issues" class="table-of-contents__link toc-highlight">Wallet Issues</a><ul><li><a href="#connection" class="table-of-contents__link toc-highlight">Connection</a></li><li><a href="#during-gameplay" class="table-of-contents__link toc-highlight">During Gameplay</a></li></ul></li><li><a href="#user-troubleshooting" class="table-of-contents__link toc-highlight">User Troubleshooting</a><ul><li><a href="#connection-issues" class="table-of-contents__link toc-highlight">Connection Issues</a></li><li><a href="#session-management-issues" class="table-of-contents__link toc-highlight">Session Management Issues</a></li><li><a href="#firewall--proxy" class="table-of-contents__link toc-highlight">Firewall / Proxy</a></li></ul></li><li><a href="#getting-additional-help" class="table-of-contents__link toc-highlight">Getting Additional Help</a></li></ul></div></div></div></div></main></div></div></div><footer class="theme-layout-footer footer footer--dark"><div class="container container-fluid"><div class="row footer__links"><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Approach</div><ul class="footer__items clean-list"><li class="footer__item"><a href="https://www.chia.net/white-paper/" target="_blank" rel="noopener noreferrer" class="footer__link-item">White Paper</a></li></ul></div><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Technology</div><ul class="footer__items clean-list"><li class="footer__item"><a class="footer__link-item" href="/chia-blockchain/green-paper/green-paper-abstract/">Green Paper</a></li><li class="footer__item"><a href="https://docs.chia.net/consensus-intro" target="_blank" rel="noopener noreferrer" class="footer__link-item">Consensus 1.1</a></li></ul></div><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Developers</div><ul class="footer__items clean-list"><li class="footer__item"><a href="https://chialisp.com" target="_blank" rel="noopener noreferrer" class="footer__link-item">Chialisp</a></li><li class="footer__item"><a href="https://docs.chia.net/academy-home/" target="_blank" rel="noopener noreferrer" class="footer__link-item">Chia Academy</a></li><li class="footer__item"><a href="https://docs.chia.net/guides/crash-course/introduction" target="_blank" rel="noopener noreferrer" class="footer__link-item">Developer Guides</a></li></ul></div><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Company</div><ul class="footer__items clean-list"><li class="footer__item"><a href="https://www.chia.net/about/" target="_blank" rel="noopener noreferrer" class="footer__link-item">About</a></li><li class="footer__item"><a href="https://www.chia.net/blog/" target="_blank" rel="noopener noreferrer" class="footer__link-item">Blog</a></li><li class="footer__item"><a href="https://www.chia.net/contact/" target="_blank" rel="noopener noreferrer" class="footer__link-item">Contact</a></li></ul></div></div><div class="footer__bottom text--center"><div class="margin-bottom--sm"><a href="https://www.chia.net/" rel="noopener noreferrer" class="footerLogoLink_BH7S"><img src="/svg/chia-logo-on-dark.svg" alt="Chia" class="footer__logo themedComponent_mlkZ themedComponent--light_NVdE" width="96" height="37"><img src="/svg/chia-logo-on-dark.svg" alt="Chia" class="footer__logo themedComponent_mlkZ themedComponent--dark_xIcU" width="96" height="37"></a></div><div class="footer__copyright">© 2026 Chia Network Inc., Licensed under the <a href="https://github.com/Chia-Network/chia-docs/blob/main/LICENSE" target="_blank">Apache License, Version 2.0</a> | <a href="https://www.chia.net/terms/">Terms</a></div></div></div></footer></div>
 </body>
 </html>
