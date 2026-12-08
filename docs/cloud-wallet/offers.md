@@ -144,15 +144,28 @@ After an off-chain cancel, if the offer becomes open (for example, a pending cre
 
 See [Known Issues](/cloud-wallet/known-issues) for related cancellation limitations.
 
+## Pending transactions and open offers
+
+An open offer is a pending spend from your vault: the coins it offers stay reserved until the offer is taken, cancelled, or expires. In most cases this does not hold up other activity. Once a vault has settled at least one transaction since it was created, recovered, or upgraded, it can have several transactions and offers in flight at the same time, and the Cloud Wallet keeps them valid whichever one confirms first.
+
+The vault runs one transaction at a time in these cases:
+
+- **A brand-new vault.** Until the vault's first transaction has settled, you cannot create a second transaction or offer. The app shows `This new vault's first transaction is still processing. Please wait for it to settle before creating additional transactions or offers.` If that first action was an offer, the vault stays blocked while the offer is open: `Cannot create multiple vault transactions from a fresh vault. Cancel your open offer and perform a transfer to enable parallel transactions.` Cancel the offer, make a transfer (for example, send a small amount to yourself), and create the offer again once the transfer has settled.
+- **After a recovery or vault upgrade.** The first transaction after the vault's keys or puzzle change must settle before you create another transaction or offer: `This vault's first transaction after updating keys is still processing. Please wait for it to settle before creating additional transactions or offers.` See [Recovery](/cloud-wallet/recovery) and [Vault Upgrade](/cloud-wallet/vault-upgrade).
+- **A recovery in progress.** While a recovery is pending, the vault cannot create transactions or offers until the recovery completes or is cancelled. The app shows `This vault has a recovery in progress. Wait for it to settle, or cancel it, before creating another transaction.` See [Activity during a recovery](/cloud-wallet/recovery#activity-during-a-recovery).
+
+A transaction or offer that is still waiting for a signature counts as pending. Sign it (for offers, from `Pending Signature`) or cancel it to free the vault. You can always cancel the offer that is blocking the vault. Clawing back a transfer you sent with a clawback window is not held up by an open offer; see [Send Clawback](/cloud-wallet/send-clawback#when-a-claw-back-has-to-wait).
+
 ## Tips
 
 - Keep `Split coins first` selected for most creates so less of your spendable balance stays reserved for the offer.
 - Coins reserved by an open offer can reduce your spendable balance until the offer settles or is cancelled.
-- If a brand-new vault cannot create an offer yet, send a small amount to yourself first, then try again. See [Known Issues](/cloud-wallet/known-issues).
+- A brand-new vault runs one transaction or offer at a time until its first one settles. If you created an offer first, cancel it and make a transfer before creating another. See [Pending transactions and open offers](#pending-transactions-and-open-offers) and [Known Issues](/cloud-wallet/known-issues).
 
 ## Troubleshooting
 
 - If the vault is still being minted, wait until this clears: `This vault is currently being minted. You cannot perform transactions until the minting process is complete.`
+- If the app says the vault's first transaction is still processing, that it cannot create multiple transactions from a fresh vault, or that a recovery is in progress, see [Pending transactions and open offers](#pending-transactions-and-open-offers)
 - For create or accept failures, check balances, NFT ownership, and that the offer has not expired or already been taken
 - For signing problems, confirm your Chia Signer app or passkey can approve the `Confirm Offer` request
 - For additional support, use [In App Support](/cloud-wallet/in-app-support)
