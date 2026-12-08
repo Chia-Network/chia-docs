@@ -195,8 +195,17 @@ The gaming system requires specific WalletConnect methods. Ensure your wallet su
 
 1. Check your wallet for pending approval requests (a WalletConnect prompt in the Chia or Sage wallet, or a Cloud Wallet signature request in its approval window or your system browser)
 2. Confirm each wallet is connected, synced, and has no pending approvals
-3. Check the browser console for WebSocket errors
-4. Ensure both players are connected to the same hub and the same network
+3. If you rejected or cancelled a funding request in the wallet, look for the refusal notice in the player app and choose **Retry** (see below)
+4. Check the browser console for WebSocket errors
+5. Ensure both players are connected to the same hub and the same network
+
+**Wallet did not fund the channel:**
+
+- If the wallet refuses a channel funding request (for example you reject the `chia_createOfferForIds` prompt, so the wallet reports `Operation cancelled by user`), the player app shows **The wallet did not fund the channel: _reason_. Retry to ask the wallet again, or dismiss to cancel this session.** with **Retry** and **Dismiss** buttons
+- **Retry** (or **Enter**) sends the same funding request to the wallet again; approve it there to continue the handshake
+- **Dismiss** (or **Escape**) gives up the request and cancels this session
+- The refusal is saved with the session, so a reload shows the same notice until you choose
+- This needs the 0.4.0-beta.3 player app or later; earlier builds failed the session as soon as the wallet refused
 
 **"Setting up channel…" with a 2048 board:**
 
@@ -254,6 +263,8 @@ For documented limitations and workarounds, see [Known Issues](/guides/gaming-kn
 
 - Both players should keep the app open until shutdown completes
 - Check each wallet for pending approvals (WalletConnect requests, or Cloud Wallet signature requests)
+- Follow the **Channel** status in the Game tab dashboard. A cooperative close shows **Shutting Down**, then **Finalizing clean shutdown** while the close confirms, and **Clean shutdown successful** once the session is finished. A session that went on chain shows **Going On Chain**, **Unrolling**, then **Unrolled to chain** while hands are still being resolved on chain, and **All games complete** once every hand has resolved. If the chain resolved from a stale channel state, the detail next to **Unrolled to chain** reads **Stale channel state**
+- The dashboard action shows **Done** once the channel has resolved; nothing more is needed from you
 
 ### Session Management Issues
 
@@ -261,6 +272,7 @@ For documented limitations and workarounds, see [Known Issues](/guides/gaming-kn
 
 - A normal reload should restore the session from IndexedDB
 - If the previously-saved-state dialog appears, choose **Resume Session** unless you intend to abandon the local copy
+- Resuming a session that is still in progress switches to the Game tab. Resuming a session that already finished with a clean shutdown keeps the tab you were on; the dashboard shows **Clean shutdown successful**
 - Clearing site data cannot be undone from the server; channel coins may remain on-chain until timeout if you abandon mid-game
 
 ### Firewall / Proxy
