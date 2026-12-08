@@ -26,10 +26,17 @@ Airdrops cannot be undone once sent, except through a clawback.
 
 ## Open the Create Airdrop page
 
-You can start an airdrop from two places in your vault. Both send from that vault, so you only choose the token and the recipients.
+You can start an airdrop from your vault or from a token's snapshot of holders.
 
-- Vault page: open the vault `More` menu and click `Create Airdrop`.
+From your vault, the airdrop sends from that vault:
+
+- Vault page: open the vault's `⋯` (More) menu and click `Create Airdrop`. You choose the token and the recipients.
 - A token in the vault: go to the vault's `Tokens` tab, open the token and click `Create Airdrop`. The token is already selected.
+
+From a token's page, the token is already selected and you choose the vault to send from (it's picked for you when only one of your vaults holds the token). `Download Template` then lists the snapshot's holder addresses, without your sending vault, with the amounts left for you to fill in:
+
+- `Saved Snapshots` tab: click `Airdrop` on a saved snapshot.
+- `Token History` tab: open the snapshot's `⋯` menu and click `Create Airdrop`. It's disabled when the snapshot has no holders.
 
 <div style={{ textAlign: 'left', marginBottom: '1rem' }}>
   <img src="/img/cloud-wallet/airdrops-01_vault_menu_light.png" alt="Vault More menu with the Create Airdrop item" width="100%" className="theme-image-light"/>
@@ -38,7 +45,7 @@ You can start an airdrop from two places in your vault. Both send from that vaul
 
 ## Prepare the CSV file
 
-Click `Download Template` in the `Recipients` card to get `Airdrop_Template.csv`, which has the header row and one example row to replace. The file has one recipient per row with these columns:
+Click `Download Template` in the `Recipients` card to get `Airdrop_Template.csv`, which has the header row and one example row to replace (from a snapshot, one row per holder instead). The file has one recipient per row with these columns:
 
 | Column                         | Description                                                                                                                             |
 | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
