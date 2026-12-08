@@ -11,11 +11,14 @@ The Chia Gaming system enables trustless two-player games using **state channels
 
 The system consists of:
 
-- **Player app (hosted)**: Static HTML/JS/CSS/WASM on any web server. Players open it in a browser. The local demo includes a **simulator** option for play without real XCH.
-- **Player app (Electron desktop)**: The **same** React + WASM bundle, packaged as a native installer (`desktop/`, `tools/build-electron.sh`). Origin is `chiagaming://app`. The desktop shell hides the simulator, allowlists hub origins, and does not replace the hub.
-- **Hub**: Matchmaking UI and WebSocket relay. Provides a player list and challenges, and ferries game messages between peers. Hubs are third-party code; anyone can run one. Required for both hosted and desktop players.
-- **Chia wallet (live play)**: Connected via WalletConnect (`Link Wallet`). The player app reads chain state and submits transactions through the wallet (for example `chia_getCoinRecordsByNames`, `chia_pushTransactions`). A full node on the same machine is not required for players; the wallet handles chain interaction. A **Cloud Wallet** connection path is in progress but not complete; use WalletConnect for live play today.
-- **Simulator (development, hosted/web build only)**: Optional local service (`chia-gaming-sim`, port 5800: HTTP `/health` and WebSocket `/ws`) used instead of WalletConnect when testing without real XCH. Configured in `front-end/src/settings.ts`. Not shown in the Electron app.
+- **Player app (hosted)**: Static HTML/JS/CSS/WASM on any web server. Players open it in a browser; the project publishes each release at [chia-network.github.io/chia-gaming/player](https://chia-network.github.io/chia-gaming/player/). Development builds include a **simulator** option for play without real XCH.
+- **Player app (Electron desktop)**: The **same** React + WASM bundle, packaged as a native installer (`desktop/`, `tools/build-electron.sh`). Origin is `chiagaming://app`. The desktop shell allowlists hub origins and Cloud Wallet origins, opens Cloud Wallet sign-in and approvals in the system browser, and does not replace the hub. Production installers omit the simulator.
+- **Hub**: Matchmaking UI and WebSocket relay. Provides a player list (with **Busy** and **Playing vs** presence) and challenges, and ferries game messages between peers. Hubs are third-party code; anyone can run one. Required for both hosted and desktop players. The player app suggests the public hub `https://hub.nokitlan.com` and remembers the last hub used.
+- **Wallet (live play)**: One of three wallet connections signs spends and reads chain state; a full node on the same machine is not required for players.
+  - **Cloud Wallet** (`Continue with Cloud Wallet`): the player app signs in with OAuth against the Cloud Wallet for the selected network (`api.vault.chia.net` / `vault.chia.net` on mainnet, `api.vault.chiatest.net` / `vault.chiatest.net` on testnet; `front-end/src/constants/env.ts`) and funds the session from one of the vaults the sign-in granted (`front-end/src/lib/wallet/CloudBlockchainInterface.ts`). Spends become Cloud Wallet signature requests that the player approves in a Cloud Wallet window (a pop-up in the browser, the system browser on desktop); the app polls the request for the result. Cloud Wallet also supplies a deposit address and, on mainnet, a **Buy XCH** purchase page.
+  - **Chia wallet** (`Link Wallet`): connected via WalletConnect. The player app reads chain state and submits transactions through the wallet (for example `chia_getCoinRecordsByNames`, `chia_pushTransactions`; `front-end/src/lib/wallet/RealBlockchainInterface.ts`).
+  - **Sage Wallet** (`Sage Wallet`): also paired over WalletConnect, with the CHIP-0002 method set Sage implements (`SageMethod` in `front-end/src/constants/wallet-connect.ts`; `front-end/src/lib/wallet/SageBlockchainInterface.ts`).
+- **Simulator (development builds only)**: Optional local service (`chia-gaming-sim`, port 5800: HTTP `/health` and WebSocket `/ws`) used instead of a wallet when testing without real XCH. Configured in `front-end/src/settings.ts`. Shown under **Advanced options** only in `--dev` builds of the player bundle.
 
 ## State Channels
 
@@ -77,7 +80,7 @@ Per the connectivity model in the chia-gaming repository (`CONNECTIVITY.md`), th
 
 | Axis    | Purpose                                     | How it is reached                                                                                                           |
 | ------- | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Wallet  | Sign spends, read balances and coin records | WalletConnect (live). Simulator in the hosted/web build only; hidden in Electron. Cloud Wallet integration is not ready yet |
+| Wallet  | Sign spends, read balances and coin records | Cloud Wallet (OAuth sign-in, signature requests); a Chia or Sage wallet over WalletConnect; simulator only in --dev builds. |
 | Hub     | Matchmaking UI (iframe) and message relay   | WebSocket to the hub you joined (desktop: origin must be allowlisted)                                                       |
 | Peer    | Opponent game traffic                       | Relayed over the hub's WebSocket                                                                                            |
 | Session | In-progress channel obligation              | Local state + on-chain coins; not a socket                                                                                  |
@@ -88,7 +91,7 @@ Durable session state is stored in **IndexedDB** (one complete session record). 
 
 The **hub** connection auto-reconnects with backoff after transient outages (`CONNECTIVITY.md`). Peer traffic rides on the hub WebSocket: if the hub is down, the peer is down. Transient hub or peer loss degrades the session (yellow “Peer pings look stuck”) rather than automatically going on-chain; the player can reconnect or choose **Go On Chain**. Clearing site data (hosted) or app data (desktop) loses the local session; the on-chain obligation remains until shutdown or timeout. Wallet disconnect stalls signing until the wallet is reconnected.
 
-A live session binds to one wallet account (provider scope). Reconnecting that same account resumes work. Connecting a different account is treated as a mismatch: the app does not apply funding or cleanup to the wrong wallet.
+A live session binds to one wallet account (provider scope). Reconnecting that same account resumes work. Connecting a different account is treated as a mismatch: the app does not apply funding or cleanup to the wrong wallet. With Cloud Wallet, that account is the vault chosen in the **Play with** selector; the selector is locked until the session finishes.
 
 <span id="tracker-availability"></span>
 
@@ -100,6 +103,10 @@ The hub is only required for:
 - Relaying messages between peers during gameplay
 
 It is **not** required for on-chain settlement. If the hub disappears permanently, players can still close the channel on-chain using their locally stored state.
+
+### Hub presence
+
+Each player app tells the hub whether it is available. While a session is live, being restored or started, or while the wallet or blockchain connection is not ready, the app reports itself **busy** with a reason (`in-session`, `restoring`, `starting`, `wallet-disconnected`, `blockchain-not-ready`; `front-end/src/lib/application/Application.ts`). The hub service broadcasts only the busy flag and strips the reasons from the roster it sends to other players (`withoutBusyReasons` in `hub/hub-service/src/index.ts`); each player receives their own reasons privately. The hub UI renders other players as **Busy** (or **Playing vs** an opponent) and shows the reason labels only on the player's own entry (`hub/hub-frontend/src/hub.tsx`).
 
 ## WalletConnect Integration
 
@@ -121,9 +128,11 @@ The player app communicates with the Chia wallet via WalletConnect using the `ch
 | `chia_getPuzzleAndSolution`  | Get puzzle/solution for spent coins                    |
 | `chia_getFullNodePeerCount`  | Wallet peer-count check                                |
 
+Sage pairs over the same WalletConnect transport but advertises its own method set (`SageMethod` in `front-end/src/constants/wallet-connect.ts`); the player app picks the namespace profile (`chia-wallet` or `sage`) from the button the player chose.
+
 ### Channel open (handshake)
 
-Opening a channel still lands as **one** on-chain funding transaction, but each wallet goes through **several** WalletConnect steps during the A–D handshake (for example `chia_selectCoins`, `chia_createOfferForIds` for that player’s funding share and for an optional fee offer, and `chia_pushTransactions`). Handshake D is the receiver’s acceptance; each player locally combines the C and D halves, validates the result, and submits the assembled spend. Approve each request in the Chia wallet; a missing approval can make the handshake look stuck even though only one transaction is submitted on chain.
+Opening a channel still lands as **one** on-chain funding transaction, but each wallet goes through **several** WalletConnect steps during the A–D handshake (for example `chia_selectCoins`, `chia_createOfferForIds` for that player’s funding share and for an optional fee offer, and `chia_pushTransactions`). Handshake D is the receiver’s acceptance; each player locally combines the C and D halves, validates the result, and submits the assembled spend. Approve each request in the Chia wallet; a missing approval can make the handshake look stuck even though only one transaction is submitted on chain. With Cloud Wallet the equivalent steps are signature requests, approved in the Cloud Wallet approval window (the system browser on desktop); if Cloud Wallet refuses to cancel a withdrawn offer, the app shows a notice and the offer's coins stay reserved until the player cancels it in Cloud Wallet. Before accepting, the app asks the wallet whether it can cover the buy-in plus the fee (**Checking funds…**) and keeps the consent dialog open with a **Wallet cannot fund this session** message if it cannot. While the funding transaction confirms, the game pane shows a 2048 challenge (`front-end/src/components/Setup2048.tsx`) until the channel is **Active** or setup fails.
 
 Live WalletConnect play can attach a **transaction fee** from the player app Wallet tab (mojos or XCH). The default is **100,000,000 mojos** (0.0001 XCH). Any nonnegative amount is accepted, including **0**; the default is an initial preference (`DEFAULT_TRANSACTION_FEE_MOJOS` in `front-end/src/constants/fees.ts`), not a network minimum. Starting with version 2.7.6, farmers by default don't include transactions paying less than 4 mojos per cost in the blocks they create, so a zero-fee spend can stay in the mempool and never confirm (see [Minimum Fee for Block Inclusion](/chia-blockchain/architecture/mempool/fees/#minimum-block-fee)). Whether a node admits the spend depends on its fee rate (fee divided by the complete bundle's cost) and on congestion; when its mempool is full it rejects rates below 5 mojos per cost unit (`INVALID_FEE_TOO_CLOSE_TO_ZERO`, which a zero fee does not bypass) and rates that do not beat competing transactions (`INVALID_FEE_LOW_FEE`). A configured fee is a validate-only `chia_createOfferForIds` offer, converted in WASM and aggregated into the protocol bundle. If that offer cannot be signed, the protocol spend is still submitted without a fee and the UI warns. Simulator sessions do not use this fee path.
 
@@ -135,7 +144,7 @@ The security of the system rests on several guarantees:
 2. **Latest state wins**: Higher sequence numbers always supersede lower ones
 3. **Timeout protection**: If one player disappears during an on-chain dispute, the other can claim funds after a timeout
 4. **Hub is a relay, not a co-signer**: The hub ferries matchmaking and game messages; it does not hold channel keys or settle balances. Players still rely on signed off-chain state and on-chain puzzles for security.
-5. **Wallet isolation**: The player app never has access to private keys; live signing happens in the connected wallet (WalletConnect today)
+5. **Wallet isolation**: The player app never has access to private keys; live signing happens in the connected wallet (a WalletConnect wallet's approval prompts, or Cloud Wallet's signature-request approvals)
 
 ## Frontend Architecture
 
@@ -147,28 +156,29 @@ The **hosted** form of the player bundle (static files in a browser):
 
 - Fully static (HTML/JS/CSS/WASM): no server-side logic
 - Contains the WASM game engine compiled from Rust
-- Handles WalletConnect integration (`Link Wallet`) for live play
+- Offers three wallet connections on the Choose Connection screen: **Continue with Cloud Wallet**, **Link Wallet** (WalletConnect), and **Sage Wallet**; the **Network** toggle sits under **Advanced options**
+- Cloud Wallet sign-in, approvals, and **Buy XCH** open in pop-up windows on the player app's origin; its OAuth callback is `<player URL>/oauth/callback`
 - Persists durable session state in IndexedDB
 - Loads the hub's matchmaking UI in an iframe (session credential via origin-restricted `postMessage`, not in the iframe URL)
-- Local/web builds can use the simulator
-- Cloud Wallet support is under development and not ready for use
+- Development (`--dev`) builds add **Continue with Simulator** under **Advanced options** and a local-hub shortcut
 
 ### Player App (Electron desktop)
 
 - Same `front-end/` bundle as the hosted app, inside a sandboxed Electron shell (`desktop/`)
 - Custom scheme `chiagaming://app` (not `file://`), so storage and WASM behave like the hosted origin
-- Simulator button is hidden; use **Link Wallet** (WalletConnect) for live play
-- Still talks to a **hosted hub** over the network; the shell allowlists hub origins (`config.json` `hubOrigins`, plus hubs entered in the picker)
-- Does not include the hub service. Build with `tools/build-electron.sh`, or download desktop installers from [0.4.0-beta.1](https://github.com/Chia-Network/chia-gaming/releases/tag/0.4.0-beta.1). The macOS and Windows installers in that beta are unsigned. See [`desktop/README.md`](https://github.com/Chia-Network/chia-gaming/blob/main/desktop/README.md).
+- Production installers ship with **Cloud Wallet**, **Link Wallet**, and **Sage Wallet**; the simulator and local-hub shortcut exist only in `--dev` desktop builds
+- Cloud Wallet sign-in and signature approvals open in the **system browser** (Electron has no passkey support). Sign-in returns through a one-time loopback listener on `127.0.0.1`; approvals need no return path because the app polls the signature request; token requests are relayed by the main process (`desktop/src/main/cloudWalletBrowser.ts`). The allowed Cloud Wallet origins are `cloudWalletOrigins` in `config.json`
+- Still talks to a **hosted hub** over the network; the shell allowlists hub origins (`config.json` `hubOrigins`, defaulting to `https://hub.nokitlan.com`, plus hubs entered in the picker)
+- Does not include the hub service. Build with `tools/build-electron.sh`, or download desktop installers from [0.4.0-beta.3](https://github.com/Chia-Network/chia-gaming/releases/tag/0.4.0-beta.3). A release whose installers are unsigned says so in its notes; verify downloads against the checksum files. See [`desktop/README.md`](https://github.com/Chia-Network/chia-gaming/blob/main/desktop/README.md).
 
 <span id="tracker-lobby--relay"></span>
 
 ### Hub (Matchmaking + Relay)
 
 - Express + WebSocket service
-- Serves the hub UI (player list, challenges, optional different buy-ins per player)
+- Serves the hub UI (player list with **Busy** / **Playing vs** presence, challenges, optional different buy-ins per player)
 - Relays game messages between connected peers
 - Loaded inside an iframe within the player app (hosted or Electron)
 - Must be on a **different origin** from the player app (security boundary). The player app passes a hub session credential with origin-restricted `postMessage`, not in the iframe URL.
 
-This separation ensures that the hub (which is third-party code) cannot access the player app's WalletConnect session or game state.
+This separation ensures that the hub (which is third-party code) cannot access the player app's wallet session or game state.

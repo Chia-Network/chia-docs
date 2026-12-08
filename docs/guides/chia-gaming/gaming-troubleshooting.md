@@ -84,6 +84,10 @@ This recompiles all `.clsp` sources (same script used by `run-local-demo.sh` and
 
 ### Simulator
 
+**No "Continue with Simulator" option:**
+
+The simulator button lives under **Advanced options** on the Choose Connection screen, and only in development builds (the local demo's `--dev` player bundle, or a desktop build made with `--dev`). The hosted release and the desktop installers never show it. Run `./run-local-demo.sh` and open `http://localhost:3002`, or build the desktop app with `tools/build-electron.sh --dev`.
+
 **Simulator not responding on port 5800:**
 
 ```bash
@@ -126,6 +130,13 @@ The player app reads `build-meta.json` from the server root to determine the ass
 
 ### Hub
 
+**Hub picker shows the wrong hub, or "Enter a valid URL":**
+
+- The field is prefilled with the public hub `https://hub.nokitlan.com`, or with the last hub you connected to; open the suggestions with the arrow at the right of the field
+- Type the full hub URL (`http://` or `https://`; a bare host gets `https://` added), then press **Enter** or **Connect**
+- A hub mounted under a path needs that path in the URL, exactly as in the hub's `--self` flag
+- A warning that the hub uses plain `http` means the connection is not encrypted; loopback hubs are exempt
+
 **Hub iframe not loading:**
 
 - Verify the hub is running on a **different origin** from the player app
@@ -139,29 +150,58 @@ The player app reads `build-meta.json` from the server root to determine the ass
 - Check for firewall or proxy rules blocking WebSocket upgrades
 - Ensure the hub process is still running
 
-## WalletConnect Issues
+**A player shows as Busy and cannot be challenged:**
+
+- The hub marks a player **Busy** while they are in a session, restoring or starting one, or while their wallet or blockchain connection is not ready; the reason is shown only to that player on their own entry
+- Wait for them to become available, or ask them to finish their session or reconnect their wallet
+- If **you** cannot challenge anyone, check your own entry: **Wallet disconnected** or **Blockchain not ready** means your wallet connection needs attention first
+
+## Wallet Issues {#walletconnect-issues}
 
 ### Connection
 
-**WalletConnect pairing fails:**
+**WalletConnect or Sage pairing fails:**
 
-- Ensure the Chia wallet is **2.7.1 or later** (minimum)
-- Check that the wallet's WalletConnect feature is enabled
-- Confirm the player-app network setting matches the wallet (mainnet or testnet11)
-- Try regenerating the pairing URI by refreshing the player app
+- For **Link Wallet**, ensure the Chia wallet is **2.7.1 or later** (minimum) and that its WalletConnect feature is enabled
+- Confirm the network under **Advanced options** matches the wallet (mainnet or testnet11)
+- **Preparing connection…** means the pairing proposal is still being created; **Setting up connection.** means the wallet has paired and may be asking you to approve operations
+- If the Wallet tab shows **QR code expired**, the proposal timed out: choose **Generate new QR code** and scan the new code promptly, or **Cancel**. No page refresh is needed
 
 **"No matching key" or namespace errors:**
 
-The gaming system requires specific WalletConnect methods. Ensure your wallet supports the `chia` namespace with the required methods. See `front-end/src/constants/wallet-connect.ts` in the repository for the full list.
+The gaming system requires specific WalletConnect methods. Ensure your wallet supports the `chia` namespace with the required methods. See `front-end/src/constants/wallet-connect.ts` in the repository for the full list (the reference wallet and Sage use different method sets).
+
+**Cloud Wallet sign-in does not complete:**
+
+- **Browser:** sign-in opens a Cloud Wallet pop-up. If the browser blocked it, allow pop-ups for the player app's site and try again
+- **Desktop app:** sign-in opens in your **system browser**. Finish signing in there; the app window comes back to the front when it completes. Nothing Cloud Wallet renders inside the app
+- **Cancel** in the Wallet tab ends a pending sign-in. Starting another sign-in also cancels the previous one, and an unanswered sign-in gives up after five minutes
+- Check the network under **Advanced options**: the player app talks to the mainnet Cloud Wallet (`vault.chia.net`) or the testnet one (`vault.chiatest.net`) depending on that setting
 
 ### During Gameplay
 
 **Handshake hangs:**
 
-1. Check your Chia wallet for pending approval requests
-2. Confirm each wallet is connected, synced, and has no pending WalletConnect approvals
+1. Check your wallet for pending approval requests (a WalletConnect prompt in the Chia or Sage wallet, or a Cloud Wallet signature request in its approval window or your system browser)
+2. Confirm each wallet is connected, synced, and has no pending approvals
 3. Check the browser console for WebSocket errors
 4. Ensure both players are connected to the same hub and the same network
+
+**"Setting up channel…" with a 2048 board:**
+
+This is normal. The game pane shows a small 2048 challenge while the funding transaction confirms; it has no effect on the channel and disappears when the channel becomes **Active** or setup fails. Channel setup takes several minutes on mainnet. See [The 2048 challenge](/guides/gaming-users-guide#the-2048-challenge).
+
+**Cloud Wallet approval window blocked or closed:**
+
+- The player app shows a notice that the browser blocked the Cloud Wallet approval window, or that it was closed before it finished. Allow pop-ups for the site, then use **Open approval**
+- If the notice says the window is still blocked, check the browser's pop-up settings for the player app's site and try **Open approval** again
+- On desktop, approvals open in the system browser; finish them there
+
+**Accept is disabled or says "Checking funds…":**
+
+- **Checking funds…** means the app is asking the wallet whether it can cover the buy-in plus the transaction fee; wait for it to finish
+- If the challenge dialog says you need more XCH to play, **Accept** stays disabled until the balance covers the buy-in. The dialog updates automatically when the funds arrive. With Cloud Wallet, use **Buy XCH** (mainnet only) or **Deposit** right in the dialog; with other wallets, send funds to the connected wallet
+- **Wallet cannot fund this session** means the wallet's check came back short; the dialog stays open, so top up and choose **Accept** again
 
 **Transaction not confirming:**
 
@@ -178,15 +218,20 @@ The gaming system requires specific WalletConnect methods. Ensure your wallet su
 - Session data remains in IndexedDB across a page reload; do not clear site data during an active session
 - If the session is abandoned, channel coins follow on-chain timeout rules (see [Known Issues](/guides/gaming-known-issues))
 
-**Cloud Wallet button unavailable or incomplete:**
+**"Finish the session to switch wallets.":**
 
-- Cloud Wallet is disabled in the UI (`Cloud Wallet is temporarily unavailable`)
-- Use **Link Wallet** (WalletConnect) for live play
+- The **Play with** vault selector (Cloud Wallet sign-ins that grant more than one vault) is disabled while a session is open. Finish or shut down the session, then switch
+- **Switching wallets…** means a switch is in progress; **Could not switch wallets** reports why one failed
+
+**"Cloud Wallet would not cancel offer …":**
+
+- The protocol tried to withdraw a funding offer and Cloud Wallet refused, so the offer's coins stay reserved in the vault
+- Cancel that offer in Cloud Wallet to release the coins, then **Dismiss** the notice
 
 **Desktop installer blocked by the OS:**
 
-- 0.4.0-beta.1 macOS and Windows installers are unsigned; Gatekeeper and SmartScreen warnings are expected
-- Verify the file against `SHA256SUMS-mac.txt` or `SHA256SUMS-win.txt` on [0.4.0-beta.1](https://github.com/Chia-Network/chia-gaming/releases/tag/0.4.0-beta.1) before allowing it
+- Release CI signs installers only when its signing credentials are configured; when a release ships unsigned installers, its release notes say so, and Gatekeeper and SmartScreen warnings are expected (the 0.4.0-beta.1 installers were unsigned)
+- Verify the file against `SHA256SUMS-mac.txt`, `SHA256SUMS-win.txt`, or `SHA256SUMS-linux.txt` on the release, for example [0.4.0-beta.3](https://github.com/Chia-Network/chia-gaming/releases/tag/0.4.0-beta.3), before allowing it
 
 ## User Troubleshooting
 
@@ -197,7 +242,7 @@ For documented limitations and workarounds, see [Known Issues](/guides/gaming-kn
 **Shutdown hangs or incomplete:**
 
 - Both players should keep the app open until shutdown completes
-- Check each wallet for pending WalletConnect approvals
+- Check each wallet for pending approvals (WalletConnect requests, or Cloud Wallet signature requests)
 
 ### Session Management Issues
 

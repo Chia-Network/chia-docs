@@ -27,19 +27,25 @@ For steps to resolve common problems, see the [Troubleshooting Guide](/guides/ga
 
 ## Game Availability
 
-**California Poker (CalPoker)**, **Space Poker**, and **Krunk** are available as beta reference games. On-chain Chialisp, rules, and UI are still undergoing changes.
+**California Poker (CalPoker)**, **Space Poker**, and **Krunk** are available as beta reference games. On-chain rules and UI are still undergoing changes.
 
-### Cloud Wallet not ready
+<span id="cloud-wallet-not-ready"></span>
 
-**Problem**: The player app may show a **Cloud Wallet** control, but that integration is not complete.
+### Cloud Wallet
 
-**Workaround**: Use **Link Wallet** (WalletConnect) for live testing. Treat Cloud Wallet as unavailable until the product enables it.
+**Status:** Supported. **Continue with Cloud Wallet** is the first option on the Choose Connection screen in the hosted player app and the desktop app, alongside **Link Wallet** (WalletConnect) and **Sage Wallet**. Earlier guides said the integration was incomplete; that no longer applies. See [Connecting a wallet](/guides/gaming-users-guide#connecting-a-wallet) in the Users Guide and the Cloud Wallet entries under [User-Facing Issues](#user-facing-issues) below.
 
-### Unsigned desktop installers (0.4.0-beta.1)
+### Simulator only in development builds
 
-**Problem**: The macOS and Windows installers in **[0.4.0-beta.1](https://github.com/Chia-Network/chia-gaming/releases/tag/0.4.0-beta.1)** are unsigned. macOS Gatekeeper and Windows SmartScreen warnings are expected.
+**Problem**: **Continue with Simulator** (under **Advanced options**) appears only in development builds: the local demo (`./run-local-demo.sh`) and desktop builds made with `--dev`. The hosted release and the desktop installers do not show it.
 
-**Workaround**: Verify the download against the SHA-256 checksum file on the same release (`SHA256SUMS-mac.txt` or `SHA256SUMS-win.txt`). Allow the app through the OS prompt only if the checksum matches.
+**Workaround**: Build from source for simulator testing. For live play, connect Cloud Wallet, a Chia wallet via **Link Wallet**, or **Sage Wallet**.
+
+### Desktop installers may be unsigned {#unsigned-desktop-installers-040-beta1}
+
+**Problem**: Release CI signs the macOS and Windows installers only when its signing credentials are configured. When they are not, the release ships unsigned installers and its release notes say so; macOS Gatekeeper and Windows SmartScreen warnings are then expected. The 0.4.0-beta.1 installers were unsigned.
+
+**Workaround**: Verify the download against the SHA-256 checksum file on the same release (`SHA256SUMS-mac.txt`, `SHA256SUMS-win.txt`, or `SHA256SUMS-linux.txt`), for example on [0.4.0-beta.3](https://github.com/Chia-Network/chia-gaming/releases/tag/0.4.0-beta.3). Allow the app through the OS prompt only if the checksum matches.
 
 ## Developer Issues
 
@@ -69,7 +75,7 @@ The config-directory workflow described in older material is not available. Netw
 
 ### Handshake progress feedback (fixed in Alpha 2)
 
-**Status:** Fixed. The UI shows progress during the handshake and channel-confirmation phases.
+**Status:** Fixed. The UI shows progress during the handshake and channel-confirmation phases, and a [2048 challenge](/guides/gaming-users-guide#the-2048-challenge) to pass the time until the channel is **Active**.
 
 ### Funds left on-chain after shutdown (fixed in Alpha 2)
 
@@ -77,7 +83,7 @@ The config-directory workflow described in older material is not available. Netw
 
 ### Handshake Timing
 
-**Problem**: Opening a channel requires one on-chain spend bundle to confirm; both wallets must see the channel reach **Active**, which takes several minutes on mainnet (~1 minute per peak). During the handshake, each wallet must also approve **several** WalletConnect requests (`chia_selectCoins`, `chia_createOfferForIds` including an optional fee offer, and `chia_pushTransactions`), not a single tap.
+**Problem**: Opening a channel requires one on-chain spend bundle to confirm; both wallets must see the channel reach **Active**, which takes several minutes on mainnet (~1 minute per peak). During the handshake, each wallet must also approve **several** requests, not a single tap: over WalletConnect these are `chia_selectCoins`, `chia_createOfferForIds` (including an optional fee offer), and `chia_pushTransactions`; with Cloud Wallet they are signature requests approved in the Cloud Wallet approval window.
 
 **Impact**: The challenged player may wait a long time before the channel is playable. This is expected for on-chain handshakes. If progress stalls, check both wallets for pending approvals.
 
@@ -86,6 +92,36 @@ The config-directory workflow described in older material is not available. Netw
 **Problem**: The Chia wallet may have pending WalletConnect requests that are not immediately visible, so the handshake or gameplay can appear stuck.
 
 **Workaround**: Check the Chia wallet application for pending approval requests. The Chia Wallet may not come to the foreground for WalletConnect; switch to the wallet app manually when approval is needed.
+
+### Cloud Wallet sign-in and approvals need a pop-up or the system browser
+
+**Problem**: In the browser, Cloud Wallet sign-in, signature approvals, and **Buy XCH** open in a pop-up window. If the browser blocks it, sign-in does not complete and the player app shows a notice that the approval window was blocked (or closed before it finished). In the desktop app, sign-in and approvals open in the **system browser** instead, because the desktop shell has no passkey support; nothing Cloud Wallet renders inside the app.
+
+**Workaround**: Allow pop-ups for the player app's site, then use the notice's **Open approval** button. On desktop, finish the step in the browser tab that opened; the app window returns to the front when sign-in completes. **Cancel** in the Wallet tab ends a pending sign-in, which otherwise gives up after five minutes.
+
+### Buy XCH is unavailable on testnet
+
+**Problem**: With Cloud Wallet connected on **Testnet**, the Wallet tab and the challenge dialog show **Deposit** but not **Buy XCH**. The public testnet Cloud Wallet sells no XCH.
+
+**Workaround**: Fund the vault with a transfer: open **Deposit**, then scan the QR code or use **Copy address**. On mainnet, **Buy XCH** opens the Cloud Wallet purchase page; a bank microdeposit takes 1-2 business days and must be confirmed in Cloud Wallet before the funds arrive.
+
+### Cannot switch vaults during a session
+
+**Problem**: When a Cloud Wallet sign-in grants more than one vault, the **Play with** selector in the Wallet tab is disabled while a session is open, with the note **Finish the session to switch wallets.**
+
+**Workaround**: Finish or shut down the session, then pick another vault. A session is bound to the wallet that funded it.
+
+### Cloud Wallet refused to cancel an offer
+
+**Problem**: When the protocol withdraws a funding offer but Cloud Wallet refuses the cancellation, the player app shows a notice: "Cloud Wallet would not cancel offer `<id>`, so its coins stay reserved. Cloud Wallet said: `<reason>`." The coins stay reserved in the vault until the offer is cancelled.
+
+**Workaround**: Cancel that offer in Cloud Wallet to release the coins, then **Dismiss** the notice.
+
+### Expired pairing QR code
+
+**Problem**: A **Link Wallet** or **Sage Wallet** pairing proposal that is not scanned in time expires. The Wallet tab then shows **QR code expired**: "This connection request timed out. Generate a new QR code to connect your wallet."
+
+**Workaround**: Choose **Generate new QR code** and scan the new code promptly, or **Cancel** to return to Choose Connection. A page refresh is not needed.
 
 ### Wallet account mismatch on reconnect
 
@@ -100,6 +136,12 @@ The config-directory workflow described in older material is not available. Netw
 **Impact**: Channel coins remain on-chain until timeout or shutdown. Funds are not necessarily lost permanently, but they can stay locked until the protocol resolves.
 
 **Workaround**: Do not clear site data during an active session. A normal page reload should restore the session; if the previously-saved-state dialog appears, choose **Resume Session** unless you intend to abandon the local copy.
+
+### Busy players cannot be challenged
+
+**Problem**: A player who is in a session, restoring or starting one, or whose wallet or blockchain connection is not ready shows **Busy** in the hub player list and has no **Challenge** button. Other players are not told the reason; only the busy player sees it on their own entry (for example **Wallet disconnected**).
+
+**Impact**: This is expected. Wait for the player to become available, or ask them to finish their session or reconnect their wallet.
 
 <span id="tracker-websocket-relay"></span>
 
