@@ -85,7 +85,7 @@ While a recovery is pending (an Instant Recovery waiting to confirm, or a Timelo
 Two actions are still allowed:
 
 - Cancelling the recovery with `Cancel Recovery` during the recovery clawback window.
-- Clawing back a transfer you sent earlier with a clawback window, so the window is not missed while the recovery runs. See [Send Clawback](/cloud-wallet/send-clawback#when-a-claw-back-has-to-wait).
+- Clawing back a transfer you sent earlier with a clawback window, so the window is not missed while the recovery runs. See [Send Clawback](/cloud-wallet/send-clawback#when-a-clawback-has-to-wait).
 
 The block lifts when the recovery completes or its cancellation settles. The vault's first transaction after a recovery must then settle before it can run another transaction or offer; see [Pending transactions and open offers](/cloud-wallet/offers#pending-transactions-and-open-offers).
 

@@ -154,7 +154,7 @@ The vault runs one transaction at a time in these cases:
 - **After a recovery or vault upgrade.** The first transaction after the vault's keys or puzzle change must settle before you create another transaction or offer: `This vault's first transaction after updating keys is still processing. Please wait for it to settle before creating additional transactions or offers.` See [Recovery](/cloud-wallet/recovery) and [Vault Upgrade](/cloud-wallet/vault-upgrade).
 - **A recovery in progress.** While a recovery is pending, the vault cannot create transactions or offers until the recovery completes or is cancelled. The app shows `This vault has a recovery in progress. Wait for it to settle, or cancel it, before creating another transaction.` See [Activity during a recovery](/cloud-wallet/recovery#activity-during-a-recovery).
 
-A transaction or offer that is still waiting for a signature counts as pending. Sign it (for offers, from `Pending Signature`) or cancel it to free the vault. You can always cancel the offer that is blocking the vault. Clawing back a transfer you sent with a clawback window is not held up by an open offer; see [Send Clawback](/cloud-wallet/send-clawback#when-a-claw-back-has-to-wait).
+A transaction or offer that is still waiting for a signature counts as pending. Sign it (for offers, from `Pending Signature`) or cancel it to free the vault. You can always cancel the offer that is blocking the vault. Clawing back a transfer you sent with a clawback window is not held up by an open offer; see [Send Clawback](/cloud-wallet/send-clawback#when-a-clawback-has-to-wait).
 
 ## Tips
 
