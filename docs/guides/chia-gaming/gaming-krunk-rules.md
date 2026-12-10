@@ -5,7 +5,7 @@ title: Krunk Rules
 
 :::note Beta
 
-Krunk is a beta reference game (an atomic pair of Wordle-style hands). On-chain Chialisp, rules, and UI may still change.
+Krunk is a beta reference game (an atomic pair of Wordle-style hands). On-chain Rue puzzles, rules, and UI may still change.
 
 :::
 
@@ -49,8 +49,8 @@ Krunk is a word guessing game where players try to guess each other's chosen wor
 In this example:
 
 - First guess "RATES" had one letter (S) in the word but wrong position
-- Second guess "SPOIL" had two letters (S and L) in wrong positions
-- Third guess "MOUSY" had three letters correct (O, U, Y) in right positions
+- Second guess "SPOIL" had two letters (S and O) in wrong positions
+- Third guess "MOUSY" had three letters correct (O, S, Y) in right positions
 - Fourth guess "BOSSY" was correct
 
 ## Scoring and Rewards

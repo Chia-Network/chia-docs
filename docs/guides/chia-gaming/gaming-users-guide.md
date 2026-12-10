@@ -11,7 +11,7 @@ Chia Gaming is in **early beta**. In the project's own words, the games work end
 
 :::note Session persistence
 
-Game sessions are persisted in the player app (IndexedDB, with a few small preferences in localStorage). Reloading should restore an in-progress session. Clearing site data, wiping Electron app data, using a different browser profile, or choosing **Start over** still abandons the local copy of that session. Channel coins on-chain are independent of the client: if you abandon a live session, funds follow on-chain timeout and shutdown rules.
+Game sessions are persisted in the player app (IndexedDB, with a few small preferences in localStorage). Reloading restores an in-progress session automatically (0.4.0-beta.2 and later; 0.4.0-beta.1 asks whether to **Resume Session** or **Start over**). Clearing site data, wiping Electron app data, using a different browser profile, or erasing the app's local data yourself (**Full reset** on the Wallet tab, or **Erase local data** and **Start over** on a recovery screen; each asks for confirmation in 0.4.0-beta.3, while earlier builds confirm only **Full reset**) still abandons the local copy of that session. Channel coins on-chain are independent of the client: if you abandon a live session, funds follow on-chain timeout and shutdown rules. See the [Troubleshooting Guide](/guides/gaming-troubleshooting) for each recovery screen.
 
 :::
 

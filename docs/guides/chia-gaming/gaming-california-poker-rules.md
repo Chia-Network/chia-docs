@@ -5,7 +5,7 @@ title: California Poker Rules
 
 :::note Beta
 
-California Poker (CalPoker) is a beta reference game. On-chain Chialisp, rules, and UI may still change.
+California Poker (CalPoker) is a beta reference game. On-chain Rue puzzles, rules, and UI may still change.
 
 :::
 
