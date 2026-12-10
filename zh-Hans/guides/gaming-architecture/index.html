@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#122957">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.13.24/dist/katex.min.css" integrity="sha384-odtC+0UGzzFL/6PNoE8rX/SPcQDXBJ+uRepguP4QkPCm2LBxH3FA3y+fKSiJ+AmM" crossorigin="anonymous">
 <script src="/js/matomo.js" async defer="defer"></script><link rel="stylesheet" href="/zh-Hans/assets/css/styles.84bd3281.css">
-<script src="/zh-Hans/assets/js/runtime~main.dde166f0.js" defer="defer"></script>
+<script src="/zh-Hans/assets/js/runtime~main.bf0c8098.js" defer="defer"></script>
 <script src="/zh-Hans/assets/js/main.69adb32e.js" defer="defer"></script>
 </head>
 <body>
@@ -45,7 +45,7 @@
 <ul>
 <li class=""><strong>Channel Coin</strong>: Holds the channel funds after the handshake. Controlled by a 2-of-2 aggregate key; off-chain play updates signed unroll commitments without moving the channel coin until shutdown or dispute.</li>
 <li class=""><strong>Unroll Coin</strong>: Represents the latest mutually-agreed state with a sequence number. A higher sequence number preempts a lower one during dispute resolution.</li>
-<li class=""><strong>Game coins</strong>: Created when a game is forced on-chain. Each is governed by a referee puzzle (Chialisp) for that game type; on-chain moves are validated against that puzzle if a dispute is forced.</li>
+<li class=""><strong>Game coins</strong>: Created when a game is forced on-chain. Each is governed by a referee puzzle (written in Rue, <code>puzzles/referee/</code>) for that game type; on-chain moves are validated against that puzzle if a dispute is forced.</li>
 </ul>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="the-potato-protocol">The Potato Protocol<a href="#the-potato-protocol" class="hash-link" aria-label="The Potato Protocol的直接链接" title="The Potato Protocol的直接链接" translate="no">​</a></h2>
 <p>The &quot;potato&quot; is a conceptual token that alternates between players, determining whose turn it is to act. The protocol ensures:</p>
@@ -57,7 +57,7 @@
 </ul>
 <p>The name comes from &quot;hot potato&quot;: you hold it when it&#x27;s your turn, and pass it when you&#x27;ve made your move. Each potato pass is a batch of game actions plus half-signatures over the new unroll commitment. See <code>OVERVIEW.md</code> in the chia-gaming repository for the batch protocol, handshake (messages A–D), and handler phases.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="referee-pattern">Referee Pattern<a href="#referee-pattern" class="hash-link" aria-label="Referee Pattern的直接链接" title="Referee Pattern的直接链接" translate="no">​</a></h2>
-<p>Each game type implements a <strong>referee</strong>: a Chialisp puzzle that can validate game moves on-chain. During normal play, the referee is never invoked because both players agree on the game state. However, if a dispute arises:</p>
+<p>Each game type implements a <strong>referee</strong>: a puzzle written in Rue (<code>puzzles/referee/</code>) that can validate game moves on-chain. During normal play, the referee is never invoked because both players agree on the game state. However, if a dispute arises:</p>
 <ol>
 <li class="">Either player posts the game state on-chain</li>
 <li class="">The referee puzzle validates each subsequent move</li>
@@ -66,8 +66,8 @@
 <p>The referee ensures that even if the off-chain communication breaks down, the game can always be completed fairly, on-chain (albeit more slowly and at transaction cost).</p>
 <span id="game-handlers"></span>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="game-packages">Game packages<a href="#game-packages" class="hash-link" aria-label="Game packages的直接链接" title="Game packages的直接链接" translate="no">​</a></h3>
-<p>Each game is a <strong>package</strong> under <code>games/&lt;key&gt;/</code> with CLVM rules (<code>clsp/</code>), a TypeScript/React UI (<code>ui/</code>), and optional Rust tests. Packages register in <code>games/registry.json</code>. Off-chain <strong>handlers</strong> and on-chain <strong>validators</strong> are Chialisp programs inside the package; the Rust host (<code>src/session_phases/</code>, <code>src/channel_state/</code>, <code>src/referee/</code>) runs the channel, potato, and referee without game-specific presentation logic.</p>
-<p>To add a game, follow <a href="https://github.com/Chia-Network/chia-gaming/blob/main/GAME_WRITING_GUIDE.md" target="_blank" rel="noopener noreferrer" class=""><code>GAME_WRITING_GUIDE.md</code></a>. Handler calling conventions are in <a href="https://github.com/Chia-Network/chia-gaming/blob/main/HANDLER_GUIDE.md" target="_blank" rel="noopener noreferrer" class=""><code>HANDLER_GUIDE.md</code></a> and <code>clsp/handler_api.md</code>.</p>
+<p>Each game is a <strong>package</strong>. Its rules are Rue sources under <code>puzzles/games/&lt;key&gt;/</code>, compiled to <code>.clvm.bin</code> artifacts; its TypeScript/React UI lives under <code>games/&lt;key&gt;/ui/</code>, and optional Rust tests under <code>games/&lt;key&gt;/rust/</code>. Packages register in <code>games/registry.json</code>. Off-chain <strong>handlers</strong> and on-chain <strong>validators</strong> are Rue programs; the Rust host (<code>src/session_phases/</code>, <code>src/channel_state/</code>, <code>src/referee/</code>) runs the channel, potato, and referee without game-specific presentation logic.</p>
+<p>To add a game, follow <a href="https://github.com/Chia-Network/chia-gaming/blob/main/GAME_WRITING_GUIDE.md" target="_blank" rel="noopener noreferrer" class=""><code>GAME_WRITING_GUIDE.md</code></a>. Handler calling conventions are in <a href="https://github.com/Chia-Network/chia-gaming/blob/main/HANDLER_GUIDE.md" target="_blank" rel="noopener noreferrer" class=""><code>HANDLER_GUIDE.md</code></a>.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="connection-types">Connection Types<a href="#connection-types" class="hash-link" aria-label="Connection Types的直接链接" title="Connection Types的直接链接" translate="no">​</a></h2>
 <p>Per the connectivity model in the chia-gaming repository (<code>CONNECTIVITY.md</code>), the <strong>blockchain itself is not a connection</strong>; it is the ground truth. What you connect to in the player app are three operational axes plus session state:</p>
 <table><thead><tr><th>Axis</th><th>Purpose</th><th>How it is reached</th></tr></thead><tbody><tr><td>Wallet</td><td>Sign spends, read balances and coin records</td><td>Cloud Wallet (OAuth sign-in, signature requests); a Chia or Sage wallet over WalletConnect; simulator only in --dev builds.</td></tr><tr><td>Hub</td><td>Matchmaking UI (iframe) and message relay</td><td>WebSocket to the hub you joined (desktop: origin must be allowlisted)</td></tr><tr><td>Peer</td><td>Opponent game traffic</td><td>Relayed over the hub&#x27;s WebSocket</td></tr><tr><td>Session</td><td>In-progress channel obligation</td><td>Local state + on-chain coins; not a socket</td></tr></tbody></table>
