@@ -41,7 +41,7 @@ Funding coins (one per player) → launcher → Channel Coin
 
 - **Channel Coin**: Holds the channel funds after the handshake. Controlled by a 2-of-2 aggregate key; off-chain play updates signed unroll commitments without moving the channel coin until shutdown or dispute.
 - **Unroll Coin**: Represents the latest mutually-agreed state with a sequence number. A higher sequence number preempts a lower one during dispute resolution.
-- **Game coins**: Created when a game is forced on-chain. Each is governed by a referee puzzle (Chialisp) for that game type; on-chain moves are validated against that puzzle if a dispute is forced.
+- **Game coins**: Created when a game is forced on-chain. Each is governed by a referee puzzle (written in Rue, `puzzles/referee/`) for that game type; on-chain moves are validated against that puzzle if a dispute is forced.
 
 ## The Potato Protocol
 
@@ -56,7 +56,7 @@ The name comes from "hot potato": you hold it when it's your turn, and pass it w
 
 ## Referee Pattern
 
-Each game type implements a **referee**: a Chialisp puzzle that can validate game moves on-chain. During normal play, the referee is never invoked because both players agree on the game state. However, if a dispute arises:
+Each game type implements a **referee**: a puzzle written in Rue (`puzzles/referee/`) that can validate game moves on-chain. During normal play, the referee is never invoked because both players agree on the game state. However, if a dispute arises:
 
 1. Either player posts the game state on-chain
 2. The referee puzzle validates each subsequent move
@@ -70,9 +70,9 @@ The referee ensures that even if the off-chain communication breaks down, the ga
 
 ### Game packages
 
-Each game is a **package** under `games/<key>/` with CLVM rules (`clsp/`), a TypeScript/React UI (`ui/`), and optional Rust tests. Packages register in `games/registry.json`. Off-chain **handlers** and on-chain **validators** are Chialisp programs inside the package; the Rust host (`src/session_phases/`, `src/channel_state/`, `src/referee/`) runs the channel, potato, and referee without game-specific presentation logic.
+Each game is a **package**. Its rules are Rue sources under `puzzles/games/<key>/`, compiled to `.clvm.bin` artifacts; its TypeScript/React UI lives under `games/<key>/ui/`, and optional Rust tests under `games/<key>/rust/`. Packages register in `games/registry.json`. Off-chain **handlers** and on-chain **validators** are Rue programs; the Rust host (`src/session_phases/`, `src/channel_state/`, `src/referee/`) runs the channel, potato, and referee without game-specific presentation logic.
 
-To add a game, follow [`GAME_WRITING_GUIDE.md`](https://github.com/Chia-Network/chia-gaming/blob/main/GAME_WRITING_GUIDE.md). Handler calling conventions are in [`HANDLER_GUIDE.md`](https://github.com/Chia-Network/chia-gaming/blob/main/HANDLER_GUIDE.md) and `clsp/handler_api.md`.
+To add a game, follow [`GAME_WRITING_GUIDE.md`](https://github.com/Chia-Network/chia-gaming/blob/main/GAME_WRITING_GUIDE.md). Handler calling conventions are in [`HANDLER_GUIDE.md`](https://github.com/Chia-Network/chia-gaming/blob/main/HANDLER_GUIDE.md).
 
 ## Connection Types
 

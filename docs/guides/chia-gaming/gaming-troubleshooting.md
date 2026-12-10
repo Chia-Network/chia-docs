@@ -32,17 +32,22 @@ title: Troubleshooting
 **`wasm-pack` not found or wrong version:**
 
 ```bash
-cargo install wasm-pack --version 0.15.0
+cargo install wasm-pack --version 0.15.0 --locked
 ```
 
-**WASM build fails with clang errors (macOS):**
+**WASM build fails with clang errors or undefined `blst_*` symbols (macOS):**
 
 ```bash
-brew install llvm
-# Build scripts auto-detect Homebrew LLVM paths
+brew install llvm   # or: tools/check-build-deps.sh --install
+# The build scripts source tools/wasm-toolchain.sh, which finds Homebrew LLVM (keg-only is fine)
+(cd wasm && cargo clean --release --target wasm32-unknown-unknown -p blst)   # once, if a build already failed
 ```
 
+The `clang` used for the wasm32 build must list `wasm32` in `clang --print-targets`, and the archiver must be `llvm-ar`. `tools/check-build-deps.sh` reports both when they are missing.
+
 **`wasm32-unknown-unknown` target not installed:**
+
+`rust-toolchain.toml` pins the toolchain and this target, so rustup installs both the first time you build inside the clone. If a build still reports the target missing:
 
 ```bash
 rustup target add wasm32-unknown-unknown
@@ -59,26 +64,29 @@ corepack prepare pnpm@10.33.0 --activate
 
 **`ERR_PNPM_IGNORED_BUILDS` warnings:**
 
-This is harmless. Silence with:
+This is harmless. The approvals live in `allowBuilds` in the root `pnpm-workspace.yaml`, which already approves `@parcel/watcher`, `esbuild`, and `electron`, so a current checkout should not warn. If it does, run this from the repository root and commit the updated `pnpm-workspace.yaml`:
 
 ```bash
-cd front-end && pnpm approve-builds
-cd hub && pnpm approve-builds
+pnpm approve-builds
 ```
 
 **Node version too old:**
 
-The project requires Node.js 22+. Check your version with `node --version`.
+The project requires Node.js 24 (the version in the repo's `.nvmrc`). Check your version with `node --version`.
 
-### Chialisp / Hex Files
+**Pre-commit hook blocks a commit:**
+
+`pnpm install` sets up a husky pre-commit hook that formats and lints the staged files. A lint error that cannot be auto-fixed, or a `rue-cli` that does not match the version pinned in `Rue.toml`, blocks the commit; the hook prints the `cargo install rue-cli` command to run. Use `git commit --no-verify` to bypass it when you must (CI runs the same checks). See [Formatting, Linting, and Git Hooks](/guides/gaming-developers-guide#formatting-linting-and-git-hooks).
+
+### Rue puzzles / compiled CLVM {#chialisp--hex-files}
 
 **Missing compiled CLVM artifacts:**
 
 ```bash
-./tools/build-chialisp.sh
+./tools/build-rue.sh
 ```
 
-This recompiles all `.clsp` sources (same script used by `run-local-demo.sh` and `tools/build-deploy.sh`). The compiler emits `.hex` and then `.clvm.bin` runtime artifacts.
+The puzzles are a Rue project (`Rue.toml`, sources under `puzzles/`, programs listed in `RUE_PROGRAMS` in `build.rs`). The script runs `cargo build --locked --features sim-server` with `RUE_COMPILE` set, so `build.rs` compiles them and writes `.hex`, `.clvm.bin`, and `.debug.clvm.bin` files under `clsp/` and `games/<key>/clsp/`, plus a `factory_prepared.clvm.bin` per game. Ordinary Cargo commands do not compile the puzzles. The script skips the build when `.build-rue.state` matches the current inputs and outputs; `run-local-demo.sh` and `tools/build-deploy.sh` run it for you.
 
 ## Runtime Issues
 
@@ -121,7 +129,7 @@ PORT=3003 node service.js --self 'http://localhost:3003' --dir /path/to/extracte
 **Blank page or JS errors:**
 
 - Verify WASM files exist in `front-end/dist/` (`chia_gaming_wasm.js`, `chia_gaming_wasm_bg.wasm`)
-- Verify Chialisp build artifacts exist (run `./tools/build-chialisp.sh`)
+- Verify the compiled puzzle artifacts exist (run `./tools/build-rue.sh`)
 - Check browser console for 404 errors on assets
 
 **`build-meta.json` errors:**
@@ -268,12 +276,33 @@ For documented limitations and workarounds, see [Known Issues](/guides/gaming-kn
 
 ### Session Management Issues
 
-**Resume Session / Start over after reload:**
+The player app keeps the session in IndexedDB and restores it when the page or Electron window reloads. The controls below erase that local copy; none of them can be undone, and channel coins stay on-chain until timeout or shutdown if you abandon a live session (see [Known Issues](/guides/gaming-known-issues)).
 
-- A normal reload should restore the session from IndexedDB
-- If the previously-saved-state dialog appears, choose **Resume Session** unless you intend to abandon the local copy
-- Resuming a session that is still in progress switches to the Game tab. Resuming a session that already finished with a clean shutdown keeps the tab you were on; the dashboard shows **Clean shutdown successful**
-- Clearing site data cannot be undone from the server; channel coins may remain on-chain until timeout if you abandon mid-game
+**Session after a reload:**
+
+- A normal reload restores the session from IndexedDB. From 0.4.0-beta.2 this is automatic: the app shows **Restoring your session…** with no prompt
+- Restoring a session that is still in progress switches to the Game tab. Restoring a session that already finished with a clean shutdown keeps the tab you were on; the dashboard shows **Clean shutdown successful**
+- 0.4.0-beta.1 shows a **Previously saved state** dialog instead; choose **Resume Session** unless you intend to abandon the local copy
+- Do not clear site data (or wipe Electron app data) during an active session
+
+**Saved session unavailable after a reload:**
+
+This screen means the saved session is unsupported or could not be loaded (for example, a save written by an older, incompatible build).
+
+- Try **Reload** first (0.4.0-beta.3 and later). It leaves the saved data untouched
+- **Erase local data** deletes everything the app saved in this browser or Electron profile (the session, the WalletConnect pairing, and preferences such as the hub URL), disconnects the wallet, and reloads. A confirmation (**Erase local data?**) appears first; **Cancel** keeps the data. If a session was in progress you lose the ability to resolve it from this client and may lose the funds in it
+- **Retry Hard Reset** appears only after an erase you already confirmed was blocked, with the message `Close other app tabs and wallet connections, then retry`. Close every other tab or window of the player app and any wallet connection, then click it; it runs without a second confirmation
+- 0.4.0-beta.1 and 0.4.0-beta.2 show only **Retry Hard Reset** on this screen, and it erases immediately
+
+**Restore failed on the Game tab:**
+
+- The saved session loaded but could not be restored into the game engine. The Game tab shows **Restore failed** with the error and a **Start over** button
+- **Start over** erases local data the same way as **Erase local data** above. From 0.4.0-beta.3 it asks for confirmation first (the same **Erase local data?** dialog); 0.4.0-beta.1 and 0.4.0-beta.2 erase immediately
+
+**Full reset from the Wallet tab (0.4.0-beta.2 and later):**
+
+- The **Full reset** button at the top right of the Wallet tab erases all local app data the same way, after a **Reset everything?** confirmation. The button reads **Resetting…** while it runs, then the app reloads
+- Use it only when no live session is open, or when you accept losing the ability to resolve one from this client
 
 ### Firewall / Proxy
 

@@ -55,9 +55,9 @@ The config-directory workflow described in older material is not available. Netw
 
 ### WASM Build Failures on macOS
 
-**Problem**: WASM builds may fail with clang-related errors on macOS.
+**Problem**: The WASM build fails with clang errors, or the final link fails with undefined `blst_*` symbols. C dependencies such as `blst` must be compiled by a `clang` that targets `wasm32` and archived with `llvm-ar`; the macOS `ar` cannot index WebAssembly objects.
 
-**Workaround**: Install Homebrew LLVM (`brew install llvm`). Build scripts detect Homebrew LLVM paths automatically. See the [Developers Guide](/guides/gaming-developers-guide) prerequisites.
+**Workaround**: Install LLVM (`brew install llvm`, or `tools/check-build-deps.sh --install`). Homebrew's LLVM can stay keg-only: the build scripts source `tools/wasm-toolchain.sh`, which finds it. If a build already failed with undefined `blst_*` symbols, clear the cached library once with `(cd wasm && cargo clean --release --target wasm32-unknown-unknown -p blst)`. See the [Developers Guide](/guides/gaming-developers-guide#developer-dependencies) prerequisites.
 
 ### `ERR_PNPM_IGNORED_BUILDS` Warning
 
@@ -65,7 +65,7 @@ The config-directory workflow described in older material is not available. Netw
 
 **Impact**: This is harmless. Those packages ship pre-built native binaries as fallbacks, so the build completes without running those scripts.
 
-**Resolution**: Run `pnpm approve-builds` once in the relevant package directory (`front-end/` or `hub/`) and commit the updated `.pnpm-approve-builds` file to silence the warning.
+**Resolution**: The approvals live in `allowBuilds` in the root `pnpm-workspace.yaml`, which already approves `@parcel/watcher`, `esbuild`, and `electron`, so a current checkout should not warn. If it does, run `pnpm approve-builds` from the repository root and commit the updated `pnpm-workspace.yaml`.
 
 ## User-Facing Issues
 
@@ -131,11 +131,11 @@ The config-directory workflow described in older material is not available. Netw
 
 ### Session Persistence
 
-**Problem**: Durable session state lives in IndexedDB (plus small preferences in localStorage). Clearing site data, using another profile, wiping Electron app data, or choosing **Start over** drops the local session.
+**Problem**: Durable session state lives in IndexedDB (plus small preferences in localStorage). Clearing site data, using another profile, wiping Electron app data, or erasing the app's local data yourself (**Full reset** on the Wallet tab, or **Erase local data** and **Start over** on a recovery screen) drops the local session.
 
 **Impact**: Channel coins remain on-chain until timeout or shutdown. Funds are not necessarily lost permanently, but they can stay locked until the protocol resolves.
 
-**Workaround**: Do not clear site data during an active session. A normal page reload should restore the session; if the previously-saved-state dialog appears, choose **Resume Session** unless you intend to abandon the local copy.
+**Workaround**: Do not clear site data during an active session. A normal page reload restores the session automatically (0.4.0-beta.2 and later; 0.4.0-beta.1 shows a **Previously saved state** dialog, where you choose **Resume Session** unless you intend to abandon the local copy). If the **Saved session unavailable** screen appears instead, try **Reload** before **Erase local data** (both 0.4.0-beta.3 and later). **Full reset** asks for confirmation from 0.4.0-beta.2, **Erase local data** and **Start over** from 0.4.0-beta.3; **Retry Hard Reset**, offered after a confirmed erase was blocked, runs without one. See the [Troubleshooting Guide](/guides/gaming-troubleshooting) for each screen.
 
 ### Busy players cannot be challenged
 
