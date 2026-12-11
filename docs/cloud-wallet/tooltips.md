@@ -1,6 +1,7 @@
 ---
 title: Tooltips
 slug: /cloud-wallet/tooltips
+sidebar_label: Glossary
 ---
 
 import Tabs from '@theme/Tabs';
@@ -10,13 +11,13 @@ This page contains tooltip links from the Cloud Wallet. It provides some basic i
 
 ## Recovery
 
-This is the process of rekeying a vault. It will allow you to change any combination of your vault's spend key, recovery key, and recovery timelock. There are two types of recovery, explained in the following sections: Instant and Timelocked.
+This is the process of rekeying a vault. It will allow you to change any combination of your vault's spend key, recovery key, and recovery timelock. There are two types of recovery, explained in the following sections: Instant and Timelocked. More information about recovery is available on the [Recovery](/cloud-wallet/recovery) guide.
 
 ### Instant Recovery
 
 If you still have access to your spend key, you can recover your vault without having to wait for the clawback period to expire. There are three primary use cases for Instant Recovery (also known as Instant Rekey):
 
-1. **New Device** -- If you use the Chia Signer app, then your vault's spend key is stored in your smartphone's Secure Element. It can never be copied or moved to another device, so when you obtain a new phone, you will need to recover your vault. As long as you still have your original phone, you can instantly rekey your vault to use your new device.
+1. **New Device** -- If you use the Chia Signer app, then your vault's spend key is stored in hardware-protected storage on your smartphone. It can never be copied or moved to another device, so when you obtain a new phone, you will need to recover your vault. As long as you still have your original phone, you can instantly rekey your vault to use your new device.
 
 2. **Emergency Recovery** -- If an adversary obtains a copy of your recovery key (for example, your 24-word phrase), then the adversary can attempt to recover your vault in order to drain its funds. However, they will need to wait for the recovery clawback period to expire before doing so. You will receive an email as a warning that the recovery attempt is in progress. As long as you still have your spend key (e.g. your smart phone or your passkey), you can cancel the recovery attempt, and instantly rekey your vault's recovery phrase to a new one. The adversary will no longer be able to attempt to steal your funds.
 
@@ -54,7 +55,11 @@ If you delete your vault, and fail to retain a copy of its most recent config, t
 
 ## Transaction Fee
 
-A fee for speeding up your transaction’s confirmation time if the network is busy. Testnet11 is often being dusted with small transactions, so we recommend including a fee whenever possible. Typically 0.001 TXCH is sufficient for fast confirmation on testnet11.
+A fee for speeding up your transaction’s confirmation time if the network is busy.
+
+On mainnet, this fee is expressed in `XCH`. The recommended amount will depend on how busy the network is.
+
+On testnets, this fee is expressed in `TXCH`. A fee of 0.001 TXCH is often necessary -- and typically sufficient -- on these networks.
 
 ## Recovery Clawback
 
@@ -66,22 +71,26 @@ If you use a BLS key as the recovery key, you will be given a series of 24 words
 
 ## Recovery Timer
 
-This is the amount of time you must wait before a recovery operation can be completed. The timer is set upon the vault’s creation, and it can only be modified during a recovery. For example, when you create a vault, if you set this timer to 3 days, then after you initiate a recovery, you will need to wait for 3 days to complete it. During that time, you can cancel the recovery. The reason this timer exists is so that if someone steals your recovery key, you can cancel any recovery attempts, and send your assets to a new vault.
+This is the amount of time you must wait before a recovery operation can be completed. The timer is set upon the vault’s creation, and it can only be modified during a recovery. For example, when you create a vault, if you set this timer to 3 days, then after you initiate a recovery, you will need to wait for 3 days to complete it. During that time, you can cancel the recovery. The reason this timer exists is so that if someone steals your recovery key, you can cancel recovery attempts during the window, then use Instant Recovery to rotate your recovery key while you still have your spend key. See the [Recovery](/cloud-wallet/recovery) guide.
 
 ## Signer App
 
-A smartphone app initially available for iPhones made after 2013. The app stores a spend key in its Secure Enclave. This key cannot be copied or removed from the phone, so the only way to steal it is to gain physical access to the device. For this reason, we strongly recommend that you secure the Signer app using your phone’s biometrics.
+A smartphone app for **iOS** and **Android** (Android is in **beta**). The app stores a spend key in hardware-protected storage on the device (Secure Enclave on iOS; hardware-backed keystore / StrongBox on supported Android devices). This key cannot be copied or removed from the phone, so the only way to steal it is to gain physical access to the device. For this reason, we strongly recommend that you secure the Signer app using your phone’s biometrics. **iOS:** [App Store](https://apps.apple.com/app/chia-signer/id6504493785). **Android** (beta): [Google Play](https://play.google.com/store/apps/details?id=net.chia.android.signer).
 
 ## Clawback
 
-You can optionally add a time span to a transaction during which you can claw it back. During this time, the recipient can see the incoming transaction, but cannot access the funds. Clawback is primarily useful to prevent sending funds to the wrong address.
+You can optionally add a time span to an XCH, token (CAT), or NFT send during which you can claw it back. During this time, the recipient can see the incoming transaction, but cannot access the funds. Clawback is primarily useful to prevent sending funds to the wrong address. Step-by-step instructions are in the [Send Clawback](/cloud-wallet/send-clawback) guide.
 
 For example, Alice sends 1 XCH to Bob, and she adds a 1-hour clawback.
 
 - For the next hour, Bob can see the incoming XCH in his vault's transaction list, but he cannot access it.
 - Let's say Alice accidentally sent the XCH to the wrong address. During the 1-hour clawback period, she can claw the 1 XCH back to her vault.
 - On the other hand, maybe Bob contacts Alice to let her know that he can see the incoming XCH. In this case, Alice can finalize the transaction before the 1-hour timer has expired.
-- After the 1-hour timer has expired, Alice can no longer claw back the funds. The 1 XCH is now automatically counted with Bob's vault balance.
+- After the 1-hour timer has expired, Alice can no longer claw back the funds. If Bob’s wallet supports clawbacks, the XCH settles to him; if not, Alice can still push the funds through.
+
+## XCHandles
+
+An XCHandle is a human-readable name (for example `@alice`) that resolves to a Chia wallet address. In the Cloud Wallet Send form you can enter an XCHandle instead of pasting an address. The app looks the handle up, shows the resolved address, and records the handle on outbound transfers when available. Handles use `@` plus 3–63 lowercase letters or digits. See the [XCHandles](/cloud-wallet/xch-handles) guide and [xchandles.com](https://xchandles.com/).
 
 ## Key Types
 
@@ -91,7 +100,7 @@ Please read this section before deciding on which types of keys to use in your v
 
 ### App (Hardware key)
 
-Create a key in your iPhone's Secure Enclave (coming soon for Android phones). This key can never be removed from your device. See our [Getting Started Guide](/chia-signer/getting-started/) for more info.
+Create a hardware-backed key in your device's secure hardware (Secure Enclave on iOS; hardware-backed keystore on Android, currently in beta). This key can never be removed from your device. See our [Getting Started Guide](/chia-signer/getting-started/) for more info.
 
 #### Bottom Line
 

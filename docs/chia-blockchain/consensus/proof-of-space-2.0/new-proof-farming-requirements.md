@@ -9,7 +9,7 @@ import TabItem from '@theme/TabItem';
 
 :::note
 
-This information was updated on March 3, 2026.
+This information was updated on December 2, 2026.
 
 :::
 
@@ -32,6 +32,8 @@ After a sufficiently high-quality Quality String is found, the solver reconstruc
 
 Strengths +5 and above are capped at effective plot filter 8192 until the scheduled filter adjustments take effect.
 
+At activation the maximum allowed strength will be 8 (`+6`). The `+7`, `+8` and `+n` rows are for reference only: plots above the maximum strength are invalid until the base filter is reduced.
+
 :::note
 See the [reference code](https://github.com/Chia-Network/pos2-chip) for benchmarking your own system on the Solver.
 :::
@@ -42,26 +44,28 @@ HDD activity depends on plot grouping, plot strength, and disk capacity. The tab
 
 | Disk Capacity | Strength (eff. plot filter) | Group Size | Max load/challenge | Avg load | Bandwidth/day |
 | ------------- | --------------------------- | ---------- | ------------------ | -------- | ------------- |
-| 5 TB          | base (512)                  | 1          | ~4.48%             | ~2.09%   | ~42 MB        |
-| 5 TB          | base (512)                  | 16         | ~0.85%             | ~0.13%   | ~42 MB        |
-| 5 TB          | +1 (1024)                   | 16         | ~0.64%             | ~0.07%   | ~21 MB        |
-| 5 TB          | +2 (2048)                   | 16         | ~0.43%             | ~0.03%   | ~10 MB        |
-| 5 TB          | +3 (4096)                   | 16         | ~0.21%             | ~0.01%   | ~5 MB         |
-| 20 TB         | base (512)                  | 1          | ~12.4%             | ~8.4%    | ~170 MB       |
-| 20 TB         | base (512)                  | 2          | ~7.4%              | ~4.2%    | ~170 MB       |
-| 20 TB         | base (512)                  | 16         | ~2.2%              | ~0.52%   | ~170 MB       |
-| 20 TB         | base (512)                  | 32         | ~1.31%             | ~0.27%   | ~170 MB       |
-| 20 TB         | base (512)                  | 64         | ~0.89%             | ~0.14%   | ~170 MB       |
-| 20 TB         | base (512)                  | 100        | ~0.69%             | ~0.09%   | ~170 MB       |
-| 20 TB         | base (512)                  | 1000       | ~0.47%             | ~0.01%   | ~170 MB       |
-| 100 TB        | base (512)                  | 32         | ~3.42%             | ~1.32%   | ~850 MB       |
-| 100 TB        | base (512)                  | 64         | ~2.15%             | ~0.65%   | ~850 MB       |
-| 100 TB        | base (512)                  | 100        | ~1.85%             | ~0.46%   | ~850 MB       |
-| 100 TB        | base (512)                  | 1000       | ~0.47%             | ~0.05%   | ~850 MB       |
+| 5 TB          | base (512)                  | 1          | ~8.96%             | ~4.19%   | ~85 MB        |
+| 5 TB          | base (512)                  | 16         | ~1.71%             | ~0.26%   | ~84 MB        |
+| 5 TB          | +1 (1024)                   | 16         | ~1.28%             | ~0.13%   | ~44 MB        |
+| 5 TB          | +2 (2048)                   | 16         | ~0.85%             | ~0.06%   | ~20 MB        |
+| 5 TB          | +3 (4096)                   | 16         | ~0.85%             | ~0.03%   | ~9 MB         |
+| 20 TB         | base (512)                  | 1          | ~26.46%            | ~16.90%  | ~343 MB       |
+| 20 TB         | base (512)                  | 2          | ~15.79%            | ~8.45%   | ~343 MB       |
+| 20 TB         | base (512)                  | 16         | ~4.70%             | ~1.03%   | ~333 MB       |
+| 20 TB         | base (512)                  | 32         | ~3.00%             | ~0.54%   | ~347 MB       |
+| 20 TB         | base (512)                  | 64         | ~1.72%             | ~0.26%   | ~337 MB       |
+| 20 TB         | base (512)                  | 100        | ~1.29%             | ~0.17%   | ~335 MB       |
+| 20 TB         | base (512)                  | 1000       | ~0.93%             | ~0.02%   | ~303 MB       |
+| 100 TB        | base (512)                  | 32         | ~7.28%             | ~2.64%   | ~1.71 GB      |
+| 100 TB        | base (512)                  | 64         | ~4.29%             | ~1.30%   | ~1.67 GB      |
+| 100 TB        | base (512)                  | 100        | ~3.88%             | ~0.85%   | ~1.71 GB      |
+| 100 TB        | base (512)                  | 1000       | ~0.93%             | ~0.09%   | ~1.72 GB      |
 
-Plots in a group can be assigned a `meta_group` (up to 256). The effective plot filter guarantees that grouped plots with different meta groups never pass the same challenge, reducing peak load toward the average. For example, 202 meta groups × 100 grouped plots = 20,200 plots, where peak load converges to ~0.09%.
+Plots in a group can be assigned a collection index, `collection_index` (up to 256; the protocol and code call this field `meta_group`). The effective plot filter guarantees that grouped plots from different collections never pass the same challenge, reducing peak load toward the average. For example, 202 collections × 100 grouped plots = 20,200 plots, where peak load converges to ~0.09%.
 
 Total daily bandwidth is low, so even large group counts can be read well within the challenge response window.
+
+To estimate HDD activity for your own setup, use `./analytics simdiskusage` in the [reference code](https://github.com/Chia-Network/pos2-chip).
 
 #### Harvester Farm Size Support
 

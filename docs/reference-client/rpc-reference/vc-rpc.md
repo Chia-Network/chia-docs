@@ -26,6 +26,63 @@ chia rpc wallet create_new_wallet '{\"wallet_type\": \"nft_wallet\"}'
 
 </details>
 
+These methods are [wallet RPC](/reference-client/rpc-reference/wallet-rpc) calls: use `chia rpc wallet` with the command name (for example `vc_mint`). They are implemented on `WalletRpcApi` in the Chia reference client, together with the rest of the wallet. The HTTP server also registers shared routes from `RpcServer` (connections, version, logging, health, and so on). The full sorted list of all wallet HTTP paths is given in [get_routes on the wallet RPC page](/reference-client/rpc-reference/wallet-rpc#get_routes).
+
+### `get_routes`
+
+Functionality: List every path on the wallet RPC server: all `WalletRpcApi` handlers plus the shared `RpcServer` routes.
+
+Usage: chia rpc wallet [OPTIONS] get_routes [REQUEST]
+
+Options:
+
+| Short Command | Long Command | Type     | Required | Description                                                                           |
+| :------------ | :----------- | :------- | :------- | :------------------------------------------------------------------------------------ |
+| -j            | --json-file  | FILENAME | False    | Optionally instead of REQUEST you can provide a json file containing the request data |
+| -h            | --help       | None     | False    | Show a help message and exit                                                          |
+
+Request Parameters: None
+
+<details>
+<summary>Example</summary>
+
+```json
+chia rpc wallet get_routes
+```
+
+Response (shortened; the routes appear in the order the wallet registers them, so the seven `vc_` paths sit together after the data layer routes):
+
+````mdx-code-block
+```json
+{
+  "routes": [
+    "/log_in",
+    "/get_logged_in_fingerprint",
+    "/get_public_keys",
+    …
+    "/vc_mint",
+    "/vc_get",
+    "/vc_get_list",
+    "/vc_spend",
+    "/vc_add_proofs",
+    "/vc_get_proofs_for_root",
+    "/vc_revoke",
+    …
+    "/get_log_level",
+    "/set_log_level",
+    "/reset_log_level"
+  ],
+  "success": true
+}
+```
+````
+
+The full list is kept in one place: [Wallet RPC, get_routes](/reference-client/rpc-reference/wallet-rpc#get_routes).
+
+</details>
+
+---
+
 ## Reference
 
 ### `vc_add_proofs`
@@ -36,10 +93,10 @@ Usage: chia rpc wallet [OPTIONS] vc_add_proofs [REQUEST]
 
 Options:
 
-| Short Command | Long Command | Type | Required | Description                                                         |
-| :------------ | :----------- | :--- | :------- | :------------------------------------------------------------------ |
-| -j            | --json-file  | TEXT | False    | Instead of REQUEST, provide a json file containing the request data |
-| -h            | --help       | None | False    | Show a help message and exit                                        |
+| Short Command | Long Command | Type     | Required | Description                                                         |
+| :------------ | :----------- | :------- | :------- | :------------------------------------------------------------------ |
+| -j            | --json-file  | FILENAME | False    | Instead of REQUEST, provide a json file containing the request data |
+| -h            | --help       | None     | False    | Show a help message and exit                                        |
 
 Request Parameters:
 
@@ -58,11 +115,13 @@ chia rpc wallet vc_add_proofs '{"proofs": {"example_proof_1": "example_value_1",
 
 Response:
 
-```
+````mdx-code-block
+```json
 {
-    "success": true
+  "success": true
 }
 ```
+````
 
 </details>
 
@@ -76,10 +135,10 @@ Usage: chia rpc wallet [OPTIONS] vc_get [REQUEST]
 
 Options:
 
-| Short Command | Long Command | Type | Required | Description                                                         |
-| :------------ | :----------- | :--- | :------- | :------------------------------------------------------------------ |
-| -j            | --json-file  | TEXT | False    | Instead of REQUEST, provide a json file containing the request data |
-| -h            | --help       | None | False    | Show a help message and exit                                        |
+| Short Command | Long Command | Type     | Required | Description                                                         |
+| :------------ | :----------- | :------- | :------- | :------------------------------------------------------------------ |
+| -j            | --json-file  | FILENAME | False    | Instead of REQUEST, provide a json file containing the request data |
+| -h            | --help       | None     | False    | Show a help message and exit                                        |
 
 Request Parameters:
 
@@ -141,24 +200,24 @@ Usage: chia rpc wallet [OPTIONS] vc_get_list [REQUEST]
 
 Options:
 
-| Short Command | Long Command | Type | Required | Description                                                         |
-| :------------ | :----------- | :--- | :------- | :------------------------------------------------------------------ |
-| -j            | --json-file  | TEXT | False    | Instead of REQUEST, provide a json file containing the request data |
-| -h            | --help       | None | False    | Show a help message and exit                                        |
+| Short Command | Long Command | Type     | Required | Description                                                         |
+| :------------ | :----------- | :------- | :------- | :------------------------------------------------------------------ |
+| -j            | --json-file  | FILENAME | False    | Instead of REQUEST, provide a json file containing the request data |
+| -h            | --help       | None     | False    | Show a help message and exit                                        |
 
 Request Parameters:
 
-| Parameter | Type    | Required | Description                                           |
-| :-------- | :------ | :------- | :---------------------------------------------------- |
-| start     | INTEGER | False    | The index to start the list at [default: 0]           |
-| count     | INTEGER | False    | The maximum number of results to return [default: 50] |
+| Parameter | Type    | Required | Description                                                                                                |
+| :-------- | :------ | :------- | :--------------------------------------------------------------------------------------------------------- |
+| start     | INTEGER | False    | The index to start the list at [default: 0]                                                                |
+| end       | INTEGER | False    | The maximum number of records to return. Despite its name, this is a count, not an end index [default: 50] |
 
 This RPC returns all `vc_records` in the specified range, along with any proofs associated with the roots contained within.
 
 <details>
 <summary>Example</summary>
 
-In this example, there are two existing credentials:
+In this example, there is one existing credential:
 
 ```json
 chia rpc wallet vc_get_list
@@ -213,10 +272,10 @@ Usage: chia rpc wallet [OPTIONS] vc_get_proofs_for_root [REQUEST]
 
 Options:
 
-| Short Command | Long Command | Type | Required | Description                                                         |
-| :------------ | :----------- | :--- | :------- | :------------------------------------------------------------------ |
-| -j            | --json-file  | TEXT | False    | Instead of REQUEST, provide a json file containing the request data |
-| -h            | --help       | None | False    | Show a help message and exit                                        |
+| Short Command | Long Command | Type     | Required | Description                                                         |
+| :------------ | :----------- | :------- | :------- | :------------------------------------------------------------------ |
+| -j            | --json-file  | FILENAME | False    | Instead of REQUEST, provide a json file containing the request data |
+| -h            | --help       | None     | False    | Show a help message and exit                                        |
 
 Request Parameters:
 
@@ -224,7 +283,7 @@ Request Parameters:
 | :-------- | :----- | :------- | :----------------------------------------------------------------------- |
 | root      | STRING | True     | The tree hash of a set of proofs that have been stored in the dictionary |
 
-This RPC returns a dictionary of root hashes mapped to dictionaries of key value pairs of 'proofs'.
+This RPC returns the key/value pairs stored for the specified root as a single `proofs` dictionary. It is not keyed by root. If no proofs are stored for that root, the call fails with `no proofs found for specified root`.
 
 <details>
 <summary>Example</summary>
@@ -257,10 +316,10 @@ Usage: chia rpc wallet [OPTIONS] vc_mint [REQUEST]
 
 Options:
 
-| Short Command | Long Command | Type | Required | Description                                                         |
-| :------------ | :----------- | :--- | :------- | :------------------------------------------------------------------ |
-| -j            | --json-file  | TEXT | False    | Instead of REQUEST, provide a json file containing the request data |
-| -h            | --help       | None | False    | Show a help message and exit                                        |
+| Short Command | Long Command | Type     | Required | Description                                                         |
+| :------------ | :----------- | :------- | :------- | :------------------------------------------------------------------ |
+| -j            | --json-file  | FILENAME | False    | Instead of REQUEST, provide a json file containing the request data |
+| -h            | --help       | None     | False    | Show a help message and exit                                        |
 
 Request Parameters:
 
@@ -430,21 +489,21 @@ Usage: chia rpc wallet [OPTIONS] vc_spend [REQUEST]
 
 Options:
 
-| Short Command | Long Command | Type | Required | Description                                                         |
-| :------------ | :----------- | :--- | :------- | :------------------------------------------------------------------ |
-| -j            | --json-file  | TEXT | False    | Instead of REQUEST, provide a json file containing the request data |
-| -h            | --help       | None | False    | Show a help message and exit                                        |
+| Short Command | Long Command | Type     | Required | Description                                                         |
+| :------------ | :----------- | :------- | :------- | :------------------------------------------------------------------ |
+| -j            | --json-file  | FILENAME | False    | Instead of REQUEST, provide a json file containing the request data |
+| -h            | --help       | None     | False    | Show a help message and exit                                        |
 
 Request Parameters:
 
-| Parameter              | Type   | Required | Description                                                                                                         |
-| :--------------------- | :----- | :------- | :------------------------------------------------------------------------------------------------------------------ |
-| vc_id                  | STRING | True     | The launcher ID of the Verifiable Credential to spend                                                               |
-| new_puzhash            | None   | False    | The puzzle hash where the VC will be sent (can be derived from an XCH address)                                      |
-| new_proof_hash         | None   | False    | Can be used to update the vc's proofs -- the new root/proof hash                                                    |
-| provider_inner_puzhash | STRING | False    | Can be used to update the vc's proofs -- the proof provider's inner puzzle hash                                     |
-| reuse_puzhash          | None   | False    | If this flag is set, then send the VC back to the same puzzle hash it came from [Default: generate new puzzle hash] |
-| fee                    | None   | False    | An optional blockchain fee, in mojos                                                                                |
+| Parameter              | Type    | Required | Description                                                                                                         |
+| :--------------------- | :------ | :------- | :------------------------------------------------------------------------------------------------------------------ |
+| vc_id                  | STRING  | True     | The launcher ID of the Verifiable Credential to spend                                                               |
+| new_puzhash            | STRING  | False    | The puzzle hash (32-byte hex, not an address) to send the VC to [Default: a new puzzle hash from the wallet]        |
+| new_proof_hash         | STRING  | False    | Can be used to update the vc's proofs -- the new root/proof hash (32-byte hex)                                      |
+| provider_inner_puzhash | STRING  | False    | Can be used to update the vc's proofs -- the proof provider's inner puzzle hash                                     |
+| reuse_puzhash          | BOOLEAN | False    | If this flag is set, then send the VC back to the same puzzle hash it came from [Default: generate new puzzle hash] |
+| fee                    | INTEGER | False    | An optional blockchain fee, in mojos                                                                                |
 
 <details>
 <summary>Example</summary>
@@ -596,46 +655,55 @@ Response:
 
 The holder can now view the VC and proofs:
 
-```json
+````mdx-code-block
+```bash
 chia rpc wallet vc_get_list
+```
+````
+
+Response:
+
+````mdx-code-block
+```json
 {
-    "proofs": {
-        "96c9597578333c840f895f30af6d40b9f6c0d69100db1a13ae2e26e4c94acdd3": {
-            "example_proof_1": "example_value_1",
-            "example_proof_2": "example_value_2"
+  "proofs": {
+    "96c9597578333c840f895f30af6d40b9f6c0d69100db1a13ae2e26e4c94acdd3": {
+      "example_proof_1": "example_value_1",
+      "example_proof_2": "example_value_2"
+    }
+  },
+  "success": true,
+  "vc_records": [
+    {
+      "coin_id": "0x1b65e459f3b4c884735469f2dc0934282b98467787cefe19e4a4c241a05aba08",
+      "confirmed_at_height": 2775043,
+      "vc": {
+        "coin": {
+          "amount": 1,
+          "parent_coin_info": "0x34fd912aa84722e41eda77d5bfe70c97af5a4e2305bb9a96e754eb16012abd7c",
+          "puzzle_hash": "0x2c915311c3e0d8f23c5ab2647dd97a8abeb1db53c85ebdc9fea16b8745d1bdf1"
+        },
+        "eml_lineage_proof": {
+          "amount": 1,
+          "inner_puzzle_hash": "0x70c5b7a4e29e3c7e0c39f8714a1590d2d6b96976b8dd4afc7982a63b4c9df4c5",
+          "parent_name": "0xfa301b98f3ce6acb831ecca45793cc9338b84a649012899cc91a38ffe9437b3d",
+          "parent_proof_hash": "0x31ff76539d8585ec1d79e7269a3af3140b57716efc5544e34a28e0aabef14044"
+        },
+        "inner_puzzle_hash": "0x0b56c02785c476c05612e800cb1493d6a2c08d75bde3305159087b179eb736b2",
+        "launcher_id": "0x75ea50e79d6020c655306bc27208fc454d656c3d45246763146a626cca17871d",
+        "proof_hash": "0x96c9597578333c840f895f30af6d40b9f6c0d69100db1a13ae2e26e4c94acdd3",
+        "proof_provider": "0x028a062441add9ab3883c4d4a4417633c83279bcb66c70b6b00ef1b589b4da89",
+        "singleton_lineage_proof": {
+          "amount": 1,
+          "inner_puzzle_hash": "0x571b5d6e68339f3726fdd7452992635b2ebedcabb8e92a93c56137ca360a0e28",
+          "parent_name": "0xfa301b98f3ce6acb831ecca45793cc9338b84a649012899cc91a38ffe9437b3d"
         }
-    },
-    "success": true,
-    "vc_records": [
-        {
-            "coin_id": "0x1b65e459f3b4c884735469f2dc0934282b98467787cefe19e4a4c241a05aba08",
-            "confirmed_at_height": 2775043,
-            "vc": {
-                "coin": {
-                    "amount": 1,
-                    "parent_coin_info": "0x34fd912aa84722e41eda77d5bfe70c97af5a4e2305bb9a96e754eb16012abd7c",
-                    "puzzle_hash": "0x2c915311c3e0d8f23c5ab2647dd97a8abeb1db53c85ebdc9fea16b8745d1bdf1"
-                },
-                "eml_lineage_proof": {
-                    "amount": 1,
-                    "inner_puzzle_hash": "0x70c5b7a4e29e3c7e0c39f8714a1590d2d6b96976b8dd4afc7982a63b4c9df4c5",
-                    "parent_name": "0xfa301b98f3ce6acb831ecca45793cc9338b84a649012899cc91a38ffe9437b3d",
-                    "parent_proof_hash": "0x31ff76539d8585ec1d79e7269a3af3140b57716efc5544e34a28e0aabef14044"
-                },
-                "inner_puzzle_hash": "0x0b56c02785c476c05612e800cb1493d6a2c08d75bde3305159087b179eb736b2",
-                "launcher_id": "0x75ea50e79d6020c655306bc27208fc454d656c3d45246763146a626cca17871d",
-                "proof_hash": "0x96c9597578333c840f895f30af6d40b9f6c0d69100db1a13ae2e26e4c94acdd3",
-                "proof_provider": "0x028a062441add9ab3883c4d4a4417633c83279bcb66c70b6b00ef1b589b4da89",
-                "singleton_lineage_proof": {
-                    "amount": 1,
-                    "inner_puzzle_hash": "0x571b5d6e68339f3726fdd7452992635b2ebedcabb8e92a93c56137ca360a0e28",
-                    "parent_name": "0xfa301b98f3ce6acb831ecca45793cc9338b84a649012899cc91a38ffe9437b3d"
-                }
-            }
-        }
-    ]
+      }
+    }
+  ]
 }
 ```
+````
 
 </details>
 
@@ -649,17 +717,17 @@ Usage: chia rpc wallet [OPTIONS] vc_revoke [REQUEST]
 
 Options:
 
-| Short Command | Long Command | Type | Required | Description                                                         |
-| :------------ | :----------- | :--- | :------- | :------------------------------------------------------------------ |
-| -j            | --json-file  | TEXT | False    | Instead of REQUEST, provide a json file containing the request data |
-| -h            | --help       | None | False    | Show a help message and exit                                        |
+| Short Command | Long Command | Type     | Required | Description                                                         |
+| :------------ | :----------- | :------- | :------- | :------------------------------------------------------------------ |
+| -j            | --json-file  | FILENAME | False    | Instead of REQUEST, provide a json file containing the request data |
+| -h            | --help       | None     | False    | Show a help message and exit                                        |
 
 Request Parameters:
 
 | Parameter     | Type    | Required | Description                                                                                                         |
 | :------------ | :------ | :------- | :------------------------------------------------------------------------------------------------------------------ |
 | vc_parent_id  | STRING  | True     | The parent ID of the VC coin                                                                                        |
-| reuse_puzhash | None    | False    | If this flag is set, then send the VC back to the same puzzle hash it came from [Default: generate new puzzle hash] |
+| reuse_puzhash | BOOLEAN | False    | If this flag is set, then send the VC back to the same puzzle hash it came from [Default: generate new puzzle hash] |
 | fee           | INTEGER | False    | An optional blockchain fee, in mojos                                                                                |
 
 <details>

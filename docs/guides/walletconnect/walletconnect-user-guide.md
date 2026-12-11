@@ -93,7 +93,7 @@ The link has been copied, so you are ready to set up WalletConnect in Chia's ref
 
 ## Configure WalletConnect
 
-1. [Download and install](https://www.chia.net/downloads/) the latest version of Chia's reference wallet
+1. [Download and install](https://www.chia.net/farm/downloads/) the latest version of Chia's reference wallet
 
 2. Set up Chia's testnet
 
@@ -230,8 +230,8 @@ Returning to the sample dApp, a new dialog with the response will appear. In thi
     <img src="/img/walletconnect/07_dapp.png" alt="Showing next address" />
   </div>
   <br />
-  
-  You have now installed, configured, and used the sample dApp. Feel free to test the other functions, as well as create your own!
+
+You have now installed, configured, and used the sample dApp. Feel free to test the other functions, as well as create your own!
 
 ---
 
@@ -254,7 +254,7 @@ Click the gear icon in the lower left corner of the reference wallet, then click
   </div>
   <br />
 
-To configure the commands that are provided to dApps, you can edit (locally) [chia-blockchain-gui/blob/main/packages/gui/src/constants/WalletConnectCommands.tsx](https://github.com/Chia-Network/chia-blockchain-gui/blob/main/packages/gui/src/constants/WalletConnectCommands.tsx).
+To configure the commands that are provided to dApps, you can edit (locally) [chia-blockchain-gui/blob/main/packages/gui/src/electron/commands/Commands.ts](https://github.com/Chia-Network/chia-blockchain-gui/blob/main/packages/gui/src/electron/commands/Commands.ts).
 This file acts as a middle layer between the wallet and the dApp. It can also be used to control privacy settings.
 
 ---

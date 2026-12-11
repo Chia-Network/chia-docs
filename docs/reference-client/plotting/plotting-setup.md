@@ -23,7 +23,7 @@ As explained previously, most new farmers will choose to create plots with some 
 
 And if you plan to set up a large farm of 1 PiB or more, using compressed plots is a no-brainer. The larger your farm, the higher the benefits of using compressed plots.
 
-Of course, if you already have a small farm that is up and running with uncompressed plots, you may not want to go through the trouble of replotting just to increase your rewards by a bit. This is also fine -- uncompressed plots will continue to be supported going forward.
+Of course, if you already have a small farm that is up and running with uncompressed plots, you may not want to go through the trouble of replotting just to increase your rewards by a bit. This is also fine for now. However, all plots in the original format, compressed or uncompressed, will be phased out after the Chia 3.0 hard fork introduces the [new proof format](/chia-blockchain/consensus/proof-of-space-2.0/new-proof-introduction). If you are building a farm now, read about the new proof format before you plot.
 
 ## Choosing a compression level
 

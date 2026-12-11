@@ -14,17 +14,55 @@ This document will use Linux/MacOS RPC syntax. When running rpc commands on Wind
 
 For example, here is a typical RPC command on Linux and MacOS:
 
+````mdx-code-block
 ```powershell
 chia rpc wallet create_new_wallet '{"wallet_type": "nft_wallet"}'
 ```
+````
 
 To run the same command on Windows, you need to escape the quotes, so it looks like this (the braces have been removed to support the formatting for this page. You still need to use them in your actual commands.):
 
+````mdx-code-block
 ```powershell
 chia rpc wallet create_new_wallet '{\"wallet_type\": \"nft_wallet\"}'
 ```
+````
 
 </details>
+
+These methods are [wallet RPC](/reference-client/rpc-reference/wallet-rpc) calls: use `chia rpc wallet` with the command name (for example `nft_mint_nft`). They are implemented on `WalletRpcApi` in the Chia reference client, together with the rest of the wallet. The HTTP server also registers shared routes from `RpcServer` (connections, version, logging, health, and so on). The full sorted list of all wallet HTTP paths is given in [get_routes on the wallet RPC page](/reference-client/rpc-reference/wallet-rpc#get_routes).
+
+### `get_routes`
+
+Functionality: List every path on the wallet RPC server: all `WalletRpcApi` handlers plus the shared `RpcServer` routes.
+
+Usage: chia rpc wallet [OPTIONS] get_routes [REQUEST]
+
+Options:
+
+| Short Command | Long Command | Type     | Required | Description                                                                           |
+| :------------ | :----------- | :------- | :------- | :------------------------------------------------------------------------------------ |
+| -j            | --json-file  | FILENAME | False    | Optionally instead of REQUEST you can provide a json file containing the request data |
+| -h            | --help       | None     | False    | Show a help message and exit                                                          |
+
+Request Parameters: None
+
+<details>
+<summary>Example</summary>
+
+````mdx-code-block
+```json
+chia rpc wallet get_routes
+```
+````
+
+Response:
+
+The response is a JSON object with `success` and a `routes` array. The canonical sorted list is kept in one place: [Wallet RPC — get_routes](/reference-client/rpc-reference/wallet-rpc#get_routes).
+
+</details>
+
+---
 
 ## Reference
 
@@ -45,7 +83,7 @@ Request Parameters:
 
 | Flag          | Type       | Required | Description                                                                                                                                                                              |
 | :------------ | :--------- | :------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| wallet_id     | NUMBER     | True     | The Wallet ID of the DID wallet to transfer                                                                                                                                              |
+| wallet_id     | NUMBER     | True     | The Wallet ID of the NFT wallet that holds the NFT                                                                                                                                       |
 | nft_coin_id   | HEX STRING | True     | The coin ID of the NFT on which to add a URI                                                                                                                                             |
 | key           | STRING     | True     | Must be either `u` (data URI), `mu` (metadata URI), or `lu` (license URI)                                                                                                                |
 | uri           | STRING     | True     | The URI to add                                                                                                                                                                           |
@@ -63,6 +101,7 @@ Request Parameters:
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc wallet nft_add_uri '
 {
@@ -72,14 +111,16 @@ chia rpc wallet nft_add_uri '
     "uri": "https://new_metadata_uri.com"
 }'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "spend_bundle": {
     "aggregated_signature": "0xaf0401904105c62c492b79f2b812ef9290b74988059e48248f60f6d46fd3a28bc228c19b83ded7eed5551ddb58b5b80010525bcf0f57744fdd8a057707a1abd248110ed9398d294859cdf6929535309606ac7c20f49bc18a4b90dbb2342d03a6",
-    "coin_solutions": [
+    "coin_spends": [
       {
         "coin": {
           "amount": 1,
@@ -95,15 +136,19 @@ Response:
   "wallet_id": 4
 }
 ```
+````
 
 Show the updated NFT:
 
+````mdx-code-block
 ```json
 chia rpc wallet nft_get_nfts '{"wallet_id": 4}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
     "nft_list": [
@@ -142,6 +187,7 @@ Response:
     "wallet_id": 4
 }
 ```
+````
 
 </details>
 
@@ -177,7 +223,7 @@ A few things to note:
 - If more than one NFT is being traded, the royalties will be divided by the number of NFTs. For example:
   - If 4 NFTs are being traded for 1 XCH, then each NFT will have an assumed price of 0.25 XCH
     - If the royalty for each NFT is 10%, then each NFT will receive a 0.025 XCH royalty, for a total royalty of 0.1
-    - If the royalties are 10%, 8%, 5%, and 3%, then the NFTs will receive 0.025 XCH, 0.02 XCH, 0.0125 XCH, and 0.0075 XCH, for a total royalty of 0.65 XCH
+    - If the royalties are 10%, 8%, 5%, and 3%, then the NFTs will receive 0.025 XCH, 0.02 XCH, 0.0125 XCH, and 0.0075 XCH, for a total royalty of 0.065 XCH
 - If the NFTs are being traded for more than one fungible asset, then the royalties will be calculated for each asset individually
   - For example, if 1 NFT is being traded for both 1 XCH and 1000 SBX and it carries a 10% royalty, then the royalties shall be 0.1 XCH and 100 SBX for this sale
 - If multiple NFTs are being traded for multiple fungible assets, then both of the above rules will be applied
@@ -187,6 +233,7 @@ A few things to note:
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc wallet nft_calculate_royalties '{
     "royalty_assets": [
@@ -213,9 +260,11 @@ chia rpc wallet nft_calculate_royalties '{
     ]
 }'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "nft1au09xq3d7dzjq4mt3lmxg97tay85grttc3nwmrx5wksmhkczx2tqc5twgs": [
@@ -245,6 +294,7 @@ Response:
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -274,12 +324,15 @@ Request Parameters:
 
 Specify the correct NFT wallet:
 
+````mdx-code-block
 ```json
 chia rpc wallet nft_count_nfts '{"wallet_id": 2}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "count": 6,
@@ -287,6 +340,7 @@ Response:
   "wallet_id": 2
 }
 ```
+````
 
 </details>
 
@@ -295,12 +349,15 @@ Response:
 
 If `wallet_id` is not specified, it will be treated as `null`:
 
+````mdx-code-block
 ```json
 chia rpc wallet nft_count_nfts
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "count": 6,
@@ -308,6 +365,7 @@ Response:
   "wallet_id": null
 }
 ```
+````
 
 </details>
 
@@ -316,15 +374,19 @@ Response:
 
 If a non-NFT wallet is specified, an error will be thrown:
 
+````mdx-code-block
 ```json
 chia rpc wallet nft_count_nfts '{"wallet_id": 6}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 Request failed: {'error': 'wallet id 6 is of type CATWallet but type NFTWallet is required', 'success': False}
 ```
+````
 
 </details>
 
@@ -345,25 +407,29 @@ Options:
 
 Request Parameters:
 
-| Flag   | Type   | Required | Description           |
-| :----- | :----- | :------- | :-------------------- |
-| did_id | NUMBER | True     | The DID ID to examine |
+| Flag   | Type   | Required | Description                                                                                                                   |
+| :----- | :----- | :------- | :---------------------------------------------------------------------------------------------------------------------------- |
+| did_id | STRING | False    | The DID (`did:chia:...`) whose NFT wallet to look up [Default: `null`, which returns the NFT wallet that has no DID assigned] |
 
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc wallet nft_get_by_did '{"did_id": "did:chia:1kzxqrt8f2h8psr8zuzen9dxgmxx5v35s0rj3jy637qjannu3zlesds0el5"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "success": true,
   "wallet_id": 5
 }
 ```
+````
 
 </details>
 
@@ -384,10 +450,10 @@ Options:
 
 Request Parameters:
 
-| Flag      | Type   | Required | Description                                          |
-| :-------- | :----- | :------- | :--------------------------------------------------- |
-| coin_id   | NUMBER | True     | The coin ID of the NFT about which to retrieve info  |
-| wallet_id | NUMBER | False    | The Wallet ID of the NFT from which to retrieve info |
+| Flag    | Type    | Required | Description                                                                                                                        |
+| :------ | :------ | :------- | :--------------------------------------------------------------------------------------------------------------------------------- |
+| coin_id | STRING  | True     | The coin ID of the NFT about which to retrieve info                                                                                |
+| latest  | BOOLEAN | False    | If `true`, follow the NFT to its latest unspent coin before reading its info. If `false`, read the coin as given [Default: `true`] |
 
 :::info
 
@@ -400,15 +466,15 @@ Request Parameters:
 
 Get info for an NFT that is owned locally:
 
+````mdx-code-block
 ```json
-chia rpc wallet nft_get_info '{
-    "wallet_id": 4,
-    "coin_id": "0x821fdd13fe209466f1c69d82eb951cf630d28e901c2e14285d8a574dbde034c4"
-}'
+chia rpc wallet nft_get_info '{"coin_id": "0x821fdd13fe209466f1c69d82eb951cf630d28e901c2e14285d8a574dbde034c4"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
     "nft_info": {
@@ -443,6 +509,7 @@ Response:
     "success": true
 }
 ```
+````
 
 </details>
 
@@ -451,12 +518,15 @@ Response:
 
 In the case where the NFT is not owned by the local wallet, you can obtain info from its NFT ID:
 
+````mdx-code-block
 ```json
 chia rpc wallet nft_get_info '{"coin_id":"nft1ks2cqah7u6hjtj2q8vaem9a8e9n6v8rtxlzxzjs6zev8x3djevtq2kd8wn"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "nft_info": {
@@ -493,6 +563,7 @@ Response:
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -500,7 +571,7 @@ Response:
 
 ### `nft_get_nfts`
 
-Functionality: Show all NFTs in a given wallet
+Functionality: List the NFTs in a given wallet, or in all wallets if no wallet is given
 
 Usage: chia rpc wallet [OPTIONS] nft_get_nfts [REQUEST]
 
@@ -513,21 +584,24 @@ Options:
 
 Request Parameters:
 
-| Flag        | Type   | Required | Description                                                        |
-| :---------- | :----- | :------- | :----------------------------------------------------------------- |
-| wallet_id   | NUMBER | True     | The Wallet ID from which to retrieve the NFTs                      |
-| start_index | NUMBER | False    | The NFT index at which to start retrieving the NFTs [Default: `0`] |
-| num         | NUMBER | False    | The maximum number of NFTs to retrieve [Default: `0`]              |
+| Flag        | Type   | Required | Description                                                                                          |
+| :---------- | :----- | :------- | :--------------------------------------------------------------------------------------------------- |
+| wallet_id   | NUMBER | False    | The Wallet ID from which to retrieve the NFTs [Default: `null`, which lists the NFTs in all wallets] |
+| start_index | NUMBER | False    | The NFT index at which to start retrieving the NFTs [Default: `0`]                                   |
+| num         | NUMBER | False    | The maximum number of NFTs to retrieve [Default: `50`]                                               |
 
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc wallet nft_get_nfts '{"wallet_id": 2}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
     "nft_list": [
@@ -559,6 +633,7 @@ Response:
     "wallet_id": 2
 }
 ```
+````
 
 </details>
 
@@ -582,12 +657,15 @@ Request Parameters: None
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc wallet nft_get_wallets_with_dids
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "nft_wallets": [
@@ -600,6 +678,7 @@ Response:
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -627,18 +706,22 @@ Request Parameters:
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc wallet nft_get_wallet_did '{"wallet_id": 5}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "did_id": "did:chia:1kzxqrt8f2h8psr8zuzen9dxgmxx5v35s0rj3jy637qjannu3zlesds0el5",
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -646,131 +729,7 @@ Response:
 
 ### `nft_mint_bulk`
 
-Functionality: Create a spend bundle to mint multiple NFTs. Note that this command does not push the spend bundle to the blockchain. See our documentation for [push_tx](https://docs.chia.net/docs/12rpcs/full_node_api/#push_tx) for info to accomplish this.
-
-Usage: chia rpc wallet [OPTIONS] nft_mint_bulk [REQUEST]
-
-Options:
-
-| Short Command | Long Command | Type | Required | Description                                                         |
-| :------------ | :----------- | :--- | :------- | :------------------------------------------------------------------ |
-| -j            | --json-file  | TEXT | False    | Instead of REQUEST, provide a json file containing the request data |
-| -h            | --help       | None | False    | Show a help message and exit                                        |
-
-Request Parameters:
-
-| Flag                   | Type         | Required | Description                                                                                                                                                                                                                                                                                              |
-| :--------------------- | :----------- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| wallet_id              | NUMBER       | True     | The ID of the NFT wallet to use for bulk minting                                                                                                                                                                                                                                                         |
-| metadata_list          | STRING ARRAY | True     | A list of dicts containing the metadata for each NFT to be minted                                                                                                                                                                                                                                        |
-| royalty_percentage     | NUMBER       | False    | The royalty that will go to the original artist each time the NFT is sold. The percentage is multiplied by 100 -- for example, to set a 3% royalty, set this value to 300. The default value is 0                                                                                                        |
-| royalty_address        | STRING       | False    | The wallet address of the NFT's artist. This is where royalties will be sent. It could be either an XCH address or a DID address                                                                                                                                                                         |
-| target_list            | STRING ARRAY | False    | A list of wallet addresses where the NFTs will be sent upon minting                                                                                                                                                                                                                                      |
-| mint_number_start      | NUMBER       | False    | The starting point for mint number used in intermediate launcher puzzle. Default: 1                                                                                                                                                                                                                      |
-| mint_total             | NUMBER       | False    | The total number of NFTs in the collection. Note that this is not necessarily reflective of the number of NFTs this command will create in the spend bundle, which is derived based on the `metadata_list`. For example, you could set `mint_total` to `1000` and pass only 10 dicts in `metadata_list`. |
-| xch_coin_list          | STRING ARRAY | False    | A list of coins to be used for funding the minting spend. These coins can be created in the future                                                                                                                                                                                                       |
-| xch_change_target      | HEX STRING   | False    | For use with bulk minting, so we can specify the puzzle hash that the change from the funding transaction goes to.                                                                                                                                                                                       |
-| new_innerpuzhash       | HEX STRING   | False    | The new inner puzzle hash for the DID once it is spent. For bulk minting we generally don't provide this as the default behaviour is to re-use the existing inner puzzle hash                                                                                                                            |
-| new_p2_puzhash         | HEX STRING   | False    | The new p2 puzzle hash for the DID once it is spent. For bulk minting we generally don't provide this as the default behaviour is to re-use the existing inner puzzle hash                                                                                                                               |
-| did_coin_dict          | DICTIONARY   | False    | The did coin to use for minting. Required for bulk minting when the DID coin will be created in the future                                                                                                                                                                                               |
-| did_lineage_parent_hex | HEX STRING   | False    | The parent coin to use for the lineage proof in the DID spend. Needed for bulk minting when the coin will be created in the future                                                                                                                                                                       |
-| mint_from_did          | BOOLEAN      | False    | Boolean to determine whether to mint from a DID. Default: false                                                                                                                                                                                                                                          |
-| fee                    | NUMBER       | False    | A blockchain fee to be deducted with each mint                                                                                                                                                                                                                                                           |
-| reuse_puzhash          | BOOLEAN      | False    | If `true`, will not generate a new puzzle hash / address for this transaction only. Note that setting this parameter to `true` will override the global default setting from config.yaml                                                                                                                 |
-
-<details>
-<summary>Example</summary>
-
-```json
-chia rpc wallet nft_mint_bulk '{
-  "metadata_list": [
-    {
-      "uris": [
-        "https://images.pexels.com/photos/1509582/pexels-photo-1509582.jpeg"
-      ],
-      "meta_uris": [
-        "https://pastebin.com/raw/BHZc1suk", "https://pastebin.com/raw/bnzGwjmB"
-      ],
-      "license_uris": [
-        "https://raw.githubusercontent.com/Chia-Network/chia-blockchain/main/LICENSE"
-      ],
-      "hash": "0ebedcd2cda065c75132218f745cecc3a1c131927f70b192b3fe6bbebaf437c4",
-      "meta_hash": "07cb3cc71732d1979abd357af86475e1e35f6c2b41ed2387b309e4b486a89a51",
-      "license_hash": "30a358857da6b49f57cfe819c1ca43bfe007f528eb784df5da5cb64577e0ffc6",
-      "edition_number": 1,
-      "edition_total": 5
-    }
-  ],
-  "wallet_id": 5,
-  "royalty_address": "txch1zda49pjkj4hkv50fesvagf86f7pnlq68ej629dzp2hqa7p5n88sqtwnfuy",
-  "royalty_percentage": 175,
-  "target_list": [
-    "txch1zda49pjkj4hkv50fesvagf86f7pnlq68ej629dzp2hqa7p5n88sqtwnfuy"
-  ],
-  "mint_number_start": 1,
-  "mint_total": 3,
-  "xch_coin_list": [
-    "string"
-  ],
-  "xch_change_target": "137b528656956f6651e9cc19d424fa4f833f8347ccb4a2b44155c1df069339e0",
-  "did_coin_dict": {
-    "additionalProp1": {}
-  },
-  "mint_from_did": false,
-  "fee": 615000000
-}'
-```
-
-Response:
-
-```json
-{
-  "spend_bundle": {
-    "aggregated_signature": "0x8f8e1edb61397d345a3abcc9f8eeb3817096d8eadd270df7670fd1591abd417c129029dbc6bc02ecb116bafa9c058d7d12bc31556fc7952cf3a4230ac291d0de0ed078fc1e7ac87d019569d143a1632579aa6dcc45a7cfae9ee75e6b95486a3a",
-    "coin_solutions": [
-      {
-        "coin": {
-          "amount": 1,
-          "parent_coin_info": "0xec535e2f1de86d75a4210dd1396a974d48ffe0acf2c0c2c1d938339b21bfad53",
-          "puzzle_hash": "0x07c43123924e88e61b4d4827fd3bd545b020ba02acfeefe1aa25266ea127c4e5"
-        },
-        "puzzle_reveal": "0xff02ffff01ff02ffff01ff04ffff04ff04ffff04ff05ffff01ff01808080ffff04ffff04ff06ffff04ffff0bff0bff1780ff808080ff808080ffff04ffff01ff333cff018080ffff04ffff01a0eff07522495060c066f66f32acc2a77e3a3e737aca8baea4d1a64ea4cdc13da9ffff04ffff0101ffff04ffff0103ff0180808080",
-        "solution": "0x80"
-      },
-      {
-        "coin": {
-          "amount": 1,
-          "parent_coin_info": "0xe3798119d46eba1afb2ae37e486f7d2097b519f4e985816c30f54d8bd2c1d9ca",
-          "puzzle_hash": "0xeff07522495060c066f66f32acc2a77e3a3e737aca8baea4d1a64ea4cdc13da9"
-        },
-        "puzzle_reveal": "0xff02ffff01ff04ffff04ff04ffff04ff05ffff04ff0bff80808080ffff04ffff04ff0affff04ffff02ff0effff04ff02ffff04ffff04ff05ffff04ff0bffff04ff17ff80808080ff80808080ff808080ff808080ffff04ffff01ff33ff3cff02ffff03ffff07ff0580ffff01ff0bffff0102ffff02ff0effff04ff02ffff04ff09ff80808080ffff02ff0effff04ff02ffff04ff0dff8080808080ffff01ff0bffff0101ff058080ff0180ff018080",
-        "solution": "0xffa021a59275a2a1c1e21afd99c464ab1d917c7f389529ec99e7e1ab41066cb39f9fff01ff8080"
-      },
-      {
-        "coin": {
-          "amount": 57127093998493,
-          "parent_coin_info": "0xdc657f5c6e94fe021fb84133b4f8bfa368d36aa366b2c9a44e399d91fcfef7dc",
-          "puzzle_hash": "0x3377e81d20ad9a3028ffe7e77360c03df48c412f2525aac58035738888adb83d"
-        },
-        "puzzle_reveal": "0xff02ffff01ff02ffff01ff02ffff03ff0bffff01ff02ffff03ffff09ff05ffff1dff0bffff1effff0bff0bffff02ff06ffff04ff02ffff04ff17ff8080808080808080ffff01ff02ff17ff2f80ffff01ff088080ff0180ffff01ff04ffff04ff04ffff04ff05ffff04ffff02ff06ffff04ff02ffff04ff17ff80808080ff80808080ffff02ff17ff2f808080ff0180ffff04ffff01ff32ff02ffff03ffff07ff0580ffff01ff0bffff0102ffff02ff06ffff04ff02ffff04ff09ff80808080ffff02ff06ffff04ff02ffff04ff0dff8080808080ffff01ff0bffff0101ff058080ff0180ff018080ffff04ffff01b0b88bebdfd7985185f8d92e7ac1411ae7b73c24df486ad0da8676d9b26a6b8e1e6777620e33879c09d9501feb0f386f9eff018080",
-        "solution": "0xff80ffff01ffff33ffa0137b528656956f6651e9cc19d424fa4f833f8347ccb4a2b44155c1df069339e0ff8633f4cb7cebdcffffa0137b528656956f6651e9cc19d424fa4f833f8347ccb4a2b44155c1df069339e08080ffff33ffa007c43123924e88e61b4d4827fd3bd545b020ba02acfeefe1aa25266ea127c4e5ff01ffffa007c43123924e88e61b4d4827fd3bd545b020ba02acfeefe1aa25266ea127c4e58080ffff34ff8424a827c080ffff3dffa0a5032061cff1b2084437f240bac7d48b4d8e619a1aa048c8187d09ff26b0837b80ffff3dffa066f70db604134aaa44ae18d16a0bdbabea1b171acf215a84403e3a99302e439e80ffff3fffa04bd58f7a665dc27c8cd7f152ee5ebdd1304558dfcc661dde4b90897eb07c16d18080ff8080"
-      },
-      {
-        "coin": {
-          "amount": 1,
-          "parent_coin_info": "0x1a03d205e5984888a31b33ccfe21b9656ad190dd590407bae614c142a2fd442f",
-          "puzzle_hash": "0x21a59275a2a1c1e21afd99c464ab1d917c7f389529ec99e7e1ab41066cb39f9f"
-        },
-        "puzzle_reveal": "0xff02ffff01ff02ffff01ff02ffff03ffff18ff2fff3480ffff01ff04ffff04ff20ffff04ff2fff808080ffff04ffff02ff3effff04ff02ffff04ff05ffff04ffff02ff2affff04ff02ffff04ff27ffff04ffff02ffff03ff77ffff01ff02ff36ffff04ff02ffff04ff09ffff04ff57ffff04ffff02ff2effff04ff02ffff04ff05ff80808080ff808080808080ffff011d80ff0180ffff04ffff02ffff03ff77ffff0181b7ffff015780ff0180ff808080808080ffff04ff77ff808080808080ffff02ff3affff04ff02ffff04ff05ffff04ffff02ff0bff5f80ffff01ff8080808080808080ffff01ff088080ff0180ffff04ffff01ffffffff4947ff0233ffff0401ff0102ffffff20ff02ffff03ff05ffff01ff02ff32ffff04ff02ffff04ff0dffff04ffff0bff3cffff0bff34ff2480ffff0bff3cffff0bff3cffff0bff34ff2c80ff0980ffff0bff3cff0bffff0bff34ff8080808080ff8080808080ffff010b80ff0180ffff02ffff03ffff22ffff09ffff0dff0580ff2280ffff09ffff0dff0b80ff2280ffff15ff17ffff0181ff8080ffff01ff0bff05ff0bff1780ffff01ff088080ff0180ff02ffff03ff0bffff01ff02ffff03ffff02ff26ffff04ff02ffff04ff13ff80808080ffff01ff02ffff03ffff20ff1780ffff01ff02ffff03ffff09ff81b3ffff01818f80ffff01ff02ff3affff04ff02ffff04ff05ffff04ff1bffff04ff34ff808080808080ffff01ff04ffff04ff23ffff04ffff02ff36ffff04ff02ffff04ff09ffff04ff53ffff04ffff02ff2effff04ff02ffff04ff05ff80808080ff808080808080ff738080ffff02ff3affff04ff02ffff04ff05ffff04ff1bffff04ff34ff8080808080808080ff0180ffff01ff088080ff0180ffff01ff04ff13ffff02ff3affff04ff02ffff04ff05ffff04ff1bffff04ff17ff8080808080808080ff0180ffff01ff02ffff03ff17ff80ffff01ff088080ff018080ff0180ffffff02ffff03ffff09ff09ff3880ffff01ff02ffff03ffff18ff2dffff010180ffff01ff0101ff8080ff0180ff8080ff0180ff0bff3cffff0bff34ff2880ffff0bff3cffff0bff3cffff0bff34ff2c80ff0580ffff0bff3cffff02ff32ffff04ff02ffff04ff07ffff04ffff0bff34ff3480ff8080808080ffff0bff34ff8080808080ffff02ffff03ffff07ff0580ffff01ff0bffff0102ffff02ff2effff04ff02ffff04ff09ff80808080ffff02ff2effff04ff02ffff04ff0dff8080808080ffff01ff0bffff0101ff058080ff0180ff02ffff03ffff21ff17ffff09ff0bff158080ffff01ff04ff30ffff04ff0bff808080ffff01ff088080ff0180ff018080ffff04ffff01ffa07faa3253bfddd1e0decb0906b2dc6247bbc4cf608f58345d173adb63e8b47c9fffa01a03d205e5984888a31b33ccfe21b9656ad190dd590407bae614c142a2fd442fa0eff07522495060c066f66f32acc2a77e3a3e737aca8baea4d1a64ea4cdc13da9ffff04ffff01ff02ffff01ff02ffff01ff02ff3effff04ff02ffff04ff05ffff04ffff02ff2fff5f80ffff04ff80ffff04ffff04ffff04ff0bffff04ff17ff808080ffff01ff808080ffff01ff8080808080808080ffff04ffff01ffffff0233ff04ff0101ffff02ff02ffff03ff05ffff01ff02ff1affff04ff02ffff04ff0dffff04ffff0bff12ffff0bff2cff1480ffff0bff12ffff0bff12ffff0bff2cff3c80ff0980ffff0bff12ff0bffff0bff2cff8080808080ff8080808080ffff010b80ff0180ffff0bff12ffff0bff2cff1080ffff0bff12ffff0bff12ffff0bff2cff3c80ff0580ffff0bff12ffff02ff1affff04ff02ffff04ff07ffff04ffff0bff2cff2c80ff8080808080ffff0bff2cff8080808080ffff02ffff03ffff07ff0580ffff01ff0bffff0102ffff02ff2effff04ff02ffff04ff09ff80808080ffff02ff2effff04ff02ffff04ff0dff8080808080ffff01ff0bffff0101ff058080ff0180ff02ffff03ff0bffff01ff02ffff03ffff09ff23ff1880ffff01ff02ffff03ffff18ff81b3ff2c80ffff01ff02ffff03ffff20ff1780ffff01ff02ff3effff04ff02ffff04ff05ffff04ff1bffff04ff33ffff04ff2fffff04ff5fff8080808080808080ffff01ff088080ff0180ffff01ff04ff13ffff02ff3effff04ff02ffff04ff05ffff04ff1bffff04ff17ffff04ff2fffff04ff5fff80808080808080808080ff0180ffff01ff02ffff03ffff09ff23ffff0181e880ffff01ff02ff3effff04ff02ffff04ff05ffff04ff1bffff04ff17ffff04ffff02ffff03ffff22ffff09ffff02ff2effff04ff02ffff04ff53ff80808080ff82014f80ffff20ff5f8080ffff01ff02ff53ffff04ff818fffff04ff82014fffff04ff81b3ff8080808080ffff01ff088080ff0180ffff04ff2cff8080808080808080ffff01ff04ff13ffff02ff3effff04ff02ffff04ff05ffff04ff1bffff04ff17ffff04ff2fffff04ff5fff80808080808080808080ff018080ff0180ffff01ff04ffff04ff18ffff04ffff02ff16ffff04ff02ffff04ff05ffff04ff27ffff04ffff0bff2cff82014f80ffff04ffff02ff2effff04ff02ffff04ff818fff80808080ffff04ffff0bff2cff0580ff8080808080808080ff378080ff81af8080ff0180ff018080ffff04ffff01a0a04d9f57764f54a43e4030befb4d80026e870519aaa66334aef8304f5d0393c2ffff04ffff01ffff75ffc04268747470733a2f2f696d616765732e706578656c732e636f6d2f70686f746f732f313530393538322f706578656c732d70686f746f2d313530393538322e6a70656780ffff68a00ebedcd2cda065c75132218f745cecc3a1c131927f70b192b3fe6bbebaf437c4ffff826d75ffa168747470733a2f2f706173746562696e2e636f6d2f7261772f42485a633173756bffa168747470733a2f2f706173746562696e2e636f6d2f7261772f626e7a47776a6d4280ffff826c75ffc04b68747470733a2f2f7261772e67697468756275736572636f6e74656e742e636f6d2f436869612d4e6574776f726b2f636869612d626c6f636b636861696e2f6d61696e2f4c4943454e534580ffff82736e01ffff82737405ffff826d68a007cb3cc71732d1979abd357af86475e1e35f6c2b41ed2387b309e4b486a89a51ffff826c68a030a358857da6b49f57cfe819c1ca43bfe007f528eb784df5da5cb64577e0ffc680ffff04ffff01a0fe8a4b4e27a2e29a4d3fc7ce9d527adbcaccbab6ada3903ccf3ba9a769d2d78bffff04ffff01ff02ffff01ff02ffff01ff02ff26ffff04ff02ffff04ff05ffff04ff17ffff04ff0bffff04ffff02ff2fff5f80ff80808080808080ffff04ffff01ffffff82ad4cff0233ffff3e04ff81f601ffffff0102ffff02ffff03ff05ffff01ff02ff2affff04ff02ffff04ff0dffff04ffff0bff32ffff0bff3cff3480ffff0bff32ffff0bff32ffff0bff3cff2280ff0980ffff0bff32ff0bffff0bff3cff8080808080ff8080808080ffff010b80ff0180ff04ffff04ff38ffff04ffff02ff36ffff04ff02ffff04ff05ffff04ff27ffff04ffff02ff2effff04ff02ffff04ffff02ffff03ff81afffff0181afffff010b80ff0180ff80808080ffff04ffff0bff3cff4f80ffff04ffff0bff3cff0580ff8080808080808080ff378080ff82016f80ffffff02ff3effff04ff02ffff04ff05ffff04ff0bffff04ff17ffff04ff2fffff04ff2fffff01ff80ff808080808080808080ff0bff32ffff0bff3cff2880ffff0bff32ffff0bff32ffff0bff3cff2280ff0580ffff0bff32ffff02ff2affff04ff02ffff04ff07ffff04ffff0bff3cff3c80ff8080808080ffff0bff3cff8080808080ffff02ffff03ffff07ff0580ffff01ff0bffff0102ffff02ff2effff04ff02ffff04ff09ff80808080ffff02ff2effff04ff02ffff04ff0dff8080808080ffff01ff0bffff0101ff058080ff0180ff02ffff03ff5fffff01ff02ffff03ffff09ff82011fff3880ffff01ff02ffff03ffff09ffff18ff82059f80ff3c80ffff01ff02ffff03ffff20ff81bf80ffff01ff02ff3effff04ff02ffff04ff05ffff04ff0bffff04ff17ffff04ff2fffff04ff81dfffff04ff82019fffff04ff82017fff80808080808080808080ffff01ff088080ff0180ffff01ff04ff819fffff02ff3effff04ff02ffff04ff05ffff04ff0bffff04ff17ffff04ff2fffff04ff81dfffff04ff81bfffff04ff82017fff808080808080808080808080ff0180ffff01ff02ffff03ffff09ff82011fff2c80ffff01ff02ffff03ffff20ff82017f80ffff01ff04ffff04ff24ffff04ffff0eff10ffff02ff2effff04ff02ffff04ff82019fff8080808080ff808080ffff02ff3effff04ff02ffff04ff05ffff04ff0bffff04ff17ffff04ff2fffff04ff81dfffff04ff81bfffff04ffff02ff0bffff04ff17ffff04ff2fffff04ff82019fff8080808080ff8080808080808080808080ffff01ff088080ff0180ffff01ff02ffff03ffff09ff82011fff2480ffff01ff02ffff03ffff20ffff02ffff03ffff09ffff0122ffff0dff82029f8080ffff01ff02ffff03ffff09ffff0cff82029fff80ffff010280ff1080ffff01ff0101ff8080ff0180ff8080ff018080ffff01ff04ff819fffff02ff3effff04ff02ffff04ff05ffff04ff0bffff04ff17ffff04ff2fffff04ff81dfffff04ff81bfffff04ff82017fff8080808080808080808080ffff01ff088080ff0180ffff01ff04ff819fffff02ff3effff04ff02ffff04ff05ffff04ff0bffff04ff17ffff04ff2fffff04ff81dfffff04ff81bfffff04ff82017fff808080808080808080808080ff018080ff018080ff0180ffff01ff02ff3affff04ff02ffff04ff05ffff04ff0bffff04ff81bfffff04ffff02ffff03ff82017fffff0182017fffff01ff02ff0bffff04ff17ffff04ff2fffff01ff808080808080ff0180ff8080808080808080ff0180ff018080ffff04ffff01a0c5abea79afaa001b5427dfa0c8cf42ca6f38f5841b78f9b3c252733eb2de2726ffff04ffff0180ffff04ffff01ff02ffff01ff02ffff01ff02ffff03ff81bfffff01ff04ff82013fffff04ff80ffff04ffff02ffff03ffff22ff82013fffff20ffff09ff82013fff2f808080ffff01ff04ffff04ff10ffff04ffff0bffff02ff2effff04ff02ffff04ff09ffff04ff8205bfffff04ffff02ff3effff04ff02ffff04ffff04ff09ffff04ff82013fff1d8080ff80808080ff808080808080ff1580ff808080ffff02ff16ffff04ff02ffff04ff0bffff04ff17ffff04ff8202bfffff04ff15ff8080808080808080ffff01ff02ff16ffff04ff02ffff04ff0bffff04ff17ffff04ff8202bfffff04ff15ff8080808080808080ff0180ff80808080ffff01ff04ff2fffff01ff80ff80808080ff0180ffff04ffff01ffffff3f02ff04ff0101ffff822710ff02ff02ffff03ff05ffff01ff02ff3affff04ff02ffff04ff0dffff04ffff0bff2affff0bff2cff1480ffff0bff2affff0bff2affff0bff2cff3c80ff0980ffff0bff2aff0bffff0bff2cff8080808080ff8080808080ffff010b80ff0180ffff02ffff03ff17ffff01ff04ffff04ff10ffff04ffff0bff81a7ffff02ff3effff04ff02ffff04ffff04ff2fffff04ffff04ff05ffff04ffff05ffff14ffff12ff47ff0b80ff128080ffff04ffff04ff05ff8080ff80808080ff808080ff8080808080ff808080ffff02ff16ffff04ff02ffff04ff05ffff04ff0bffff04ff37ffff04ff2fff8080808080808080ff8080ff0180ffff0bff2affff0bff2cff1880ffff0bff2affff0bff2affff0bff2cff3c80ff0580ffff0bff2affff02ff3affff04ff02ffff04ff07ffff04ffff0bff2cff2c80ff8080808080ffff0bff2cff8080808080ff02ffff03ffff07ff0580ffff01ff0bffff0102ffff02ff3effff04ff02ffff04ff09ff80808080ffff02ff3effff04ff02ffff04ff0dff8080808080ffff01ff0bffff0101ff058080ff0180ff018080ffff04ffff01ffa07faa3253bfddd1e0decb0906b2dc6247bbc4cf608f58345d173adb63e8b47c9fffa01a03d205e5984888a31b33ccfe21b9656ad190dd590407bae614c142a2fd442fa0eff07522495060c066f66f32acc2a77e3a3e737aca8baea4d1a64ea4cdc13da9ffff04ffff01a0137b528656956f6651e9cc19d424fa4f833f8347ccb4a2b44155c1df069339e0ffff04ffff018200afff0180808080ffff04ffff01ff02ffff01ff02ffff01ff02ffff03ff0bffff01ff02ffff03ffff09ff05ffff1dff0bffff1effff0bff0bffff02ff06ffff04ff02ffff04ff17ff8080808080808080ffff01ff02ff17ff2f80ffff01ff088080ff0180ffff01ff04ffff04ff04ffff04ff05ffff04ffff02ff06ffff04ff02ffff04ff17ff80808080ff80808080ffff02ff17ff2f808080ff0180ffff04ffff01ff32ff02ffff03ffff07ff0580ffff01ff0bffff0102ffff02ff06ffff04ff02ffff04ff09ff80808080ffff02ff06ffff04ff02ffff04ff0dff8080808080ffff01ff0bffff0101ff058080ff0180ff018080ffff04ffff01b088ce4df105a1b8c762ba3fe2dd9600c53e7076fffb52f1ee635e03ed0e06918e42b5204d4d01418195303a1e7743042eff018080ff018080808080ff018080808080ff01808080",
-        "solution": "0xffffa0e3798119d46eba1afb2ae37e486f7d2097b519f4e985816c30f54d8bd2c1d9caff0180ff01ffffffff80ffff01ffff81f6ff80ff80ff8080ffff33ffa0711362fef2e94f9c5d4f8a4fe2db905f8e458536fc8a18eef0b18d865a7773e8ff01ffffa0711362fef2e94f9c5d4f8a4fe2db905f8e458536fc8a18eef0b18d865a7773e8ffa0711362fef2e94f9c5d4f8a4fe2db905f8e458536fc8a18eef0b18d865a7773e8808080ff8080808080"
-      }
-    ]
-  },
-  "success": true
-}
-```
-
-</details>
+This RPC has been removed as of 2.7.4. As an alternative for minting NFTs in bulk, we recommend [MintGarden Studio](https://mintgarden.io/mint/studio).
 
 ---
 
@@ -810,6 +769,7 @@ Request Parameters:
 <details>
 <summary>Example 1 - Mint an NFT without using a DID</summary>
 
+````mdx-code-block
 ```json
 chia rpc wallet nft_mint_nft '{
   "wallet_id": 3,
@@ -819,14 +779,16 @@ chia rpc wallet nft_mint_nft '{
   "hash": "14836b86a48e1b2b5e857213af97534704475b4c155d34b2cb83ed4b7cba2bb0"
 }'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "spend_bundle": {
     "aggregated_signature": "0xacadbf688d91d3c8526f80c75a3644f5a2b864c6989249ea73d9efd884aa6336aca19d348feb64bbc0b47eb485e88cbd0c8661f96607f74db2924124ef7ec6a3889a57ab5fa84ab8102894f7de9bceae2089861db9e758ed7645ed7c6c8e05b9",
-    "coin_solutions": [
+    "coin_spends": [
       {
         "coin": {
           "amount": 989949999975,
@@ -860,12 +822,14 @@ Response:
   "wallet_id": 2
 }
 ```
+````
 
 </details>
 
 <details>
 <summary>Example 2 - Mint an NFT with a DID. Specify data, metadata, and license URIs and hashes, as well as royalties</summary>
 
+````mdx-code-block
 ```json
 chia rpc wallet nft_mint_nft '{
   "wallet_id": 4,
@@ -882,14 +846,16 @@ chia rpc wallet nft_mint_nft '{
   "edition_total": 5
 }'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "spend_bundle": {
     "aggregated_signature": "0xb05cdc06d4d74cf284cc7b4c759897ed080270377f1154d879d4cbd8696d1e0a60666cc486864a32a3ca25eb3ff2831c04be3526fe8912462c19a78beb96154f09e919a1e94dfb8d555897ef556db70af54db412a5e6609bcb0223241aab2ed4",
-    "coin_solutions": [
+    "coin_spends": [
       {
         "coin": {
           "amount": 989949999973,
@@ -932,16 +898,20 @@ Response:
   "wallet_id": 4
 }
 ```
+````
 
 Show the result of running Example 2:
 
+````mdx-code-block
 ```json
 chia wallet nft list -i 4
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 NFT identifier:            nft1sg0a6yl7yz2xduwxnkpwh9gu7ccd9r5srshpg2za3ft5m00qxnzqs0up49
 Launcher coin ID:          821fdd13fe209466f1c69d82eb951cf630d28e901c2e14285d8a574dbde034c4
 Launcher puzhash:          eff07522495060c066f66f32acc2a77e3a3e737aca8baea4d1a64ea4cdc13da9
@@ -969,6 +939,7 @@ Metadata URIs:
 License URIs:
    https://license_example.com, https://license_example2.com
 ```
+````
 
 </details>
 
@@ -991,7 +962,7 @@ Request Parameters:
 
 | Flag          | Type         | Required | Description                                                                                                                                                                              |
 | :------------ | :----------- | :------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| nft_coin_list | STRING ARRAY | True     | A list of coin IDs corresponding to the NFTs, along with the current wallet_ids. Syntax: `[{"nft_coin_id": COIN_ID/NFT_ID, "wallet_id": WALLET_ID}, ...]`                                |
+| nft_coin_list | OBJECT ARRAY | True     | A list of coin IDs corresponding to the NFTs, along with the current wallet_ids. Syntax: `[{"nft_coin_id": COIN_ID/NFT_ID, "wallet_id": WALLET_ID}, ...]`                                |
 | did_id        | STRING       | False    | The ID of the DID to which to transfer the NFTs. [Default: no DID (reset the NFTs' DIDs)]                                                                                                |
 | fee           | NUMBER       | False    | An optional blockchain fee                                                                                                                                                               |
 | reuse_puzhash | BOOLEAN      | False    | If `true`, will not generate a new puzzle hash / address for this transaction only. Note that setting this parameter to `true` will override the global default setting from config.yaml |
@@ -999,19 +970,22 @@ Request Parameters:
 <details>
 <summary>Example</summary>
 
-Move four NFTs from one DID (wallet_id 6) to another (did:chia:1cxw5dqug4gavvgylx88zfkmqv235ryr6j9tvyjwwuga0pa52wjvqavdyar):
+Move four NFTs from one DID (wallet_id 5) to another (did:chia:1cxw5dqug4gavvgylx88zfkmqv235ryr6j9tvyjwwuga0pa52wjvqavdyar):
 
+````mdx-code-block
 ```json
 chia rpc wallet nft_set_did_bulk '{"nft_coin_list": [{"nft_coin_id": "0x473da488ddc642669776c16b532efa460a48978b108e25b0a2f8e98ee8ab0290", "wallet_id": 5}, {"nft_coin_id": "0x22d23d4b99cd2f4c01f203dc1f54417ffb9874f203bef0df5d57ba75b2db51b9", "wallet_id": 5}, {"nft_coin_id": "0x27f9232ad5c9b05bd5527de82961893004e6843d85853f8bdab9c148934b51a8", "wallet_id": 5}, {"nft_coin_id": "0xd7bdfb0eea92134936c9a70ab30c577ca62759508feaa96eba62c3c911fc9eff", "wallet_id": 5}], "did_id": "did:chia:1cxw5dqug4gavvgylx88zfkmqv235ryr6j9tvyjwwuga0pa52wjvqavdyar", "fee": 1000}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "spend_bundle": {
     "aggregated_signature": "0x81ac8d9f6be9d77c5ab776d88cb140dd02c2bd5a3c42234d796766085d847f40fa693a95e1e3142f2693ced1c136cc2503e631c3ca78b38e977d002e79723a45ee169b029b709866ca2951a48bf8fea01095f5997835bd3a3d45ddc9f77496dd",
-    "coin_solutions": [
+    "coin_spends": [
       {
         "coin": {
           "amount": 1,
@@ -1072,6 +1046,7 @@ Response:
   "wallet_id": [5]
 }
 ```
+````
 
 </details>
 
@@ -1092,25 +1067,28 @@ Options:
 
 Request Parameters:
 
-| Flag          | Type    | Required | Description                                                                                                                                                                              |
-| :------------ | :------ | :------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| wallet_id     | NUMBER  | True     | The Wallet ID that holds the NFT on which to set the DID                                                                                                                                 |
-| nft_coin_id   | NUMBER  | True     | The coin ID of the NFT on which to set the DID                                                                                                                                           |
-| did_id        | NUMBER  | False    | Optionally specify the DID to be associated with this NFT. If this parameter is not specified, the DID will be Unassigned                                                                |
-| fee           | NUMBER  | False    | The one-time blockchain fee to be used upon adding a URI                                                                                                                                 |
-| reuse_puzhash | BOOLEAN | False    | If `true`, will not generate a new puzzle hash / address for this transaction only. Note that setting this parameter to `true` will override the global default setting from config.yaml |
+| Flag          | Type       | Required | Description                                                                                                                                                                              |
+| :------------ | :--------- | :------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| wallet_id     | NUMBER     | True     | The Wallet ID that holds the NFT on which to set the DID                                                                                                                                 |
+| nft_coin_id   | HEX STRING | True     | The coin ID of the NFT on which to set the DID                                                                                                                                           |
+| did_id        | STRING     | False    | Optionally specify the DID (`did:chia:...`) to be associated with this NFT. If this parameter is not specified, the DID will be Unassigned                                               |
+| fee           | NUMBER     | False    | The one-time blockchain fee to be used upon setting the DID                                                                                                                              |
+| reuse_puzhash | BOOLEAN    | False    | If `true`, will not generate a new puzzle hash / address for this transaction only. Note that setting this parameter to `true` will override the global default setting from config.yaml |
 
 <details>
 <summary>Example</summary>
 
 First, we'll show the details of an NFT that is not associated with a DID:
 
+````mdx-code-block
 ```json
 chia rpc wallet nft_get_nfts '{"wallet_id": 4}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "nft_list": [
@@ -1152,22 +1130,26 @@ Response:
   "wallet_id": 4
 }
 ```
+````
 
 Note that the `owner_did` is `null`.
 
 Next, set the DID for that NFT:
 
+````mdx-code-block
 ```json
 chia rpc wallet nft_set_nft_did '{"wallet_id": 4, "nft_coin_id": "0x46a6638642eeea83432d7fe419882ed5aeb2ed82e2490cea40279a5ffe7ac1ff", "did_id": "did:chia:1kzxqrt8f2h8psr8zuzen9dxgmxx5v35s0rj3jy637qjannu3zlesds0el5", "fee": 1000000}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "spend_bundle": {
     "aggregated_signature": "0xa6d77997f9fb6bea397f26b38a640c54cc24a789451dc4344dedf817256c91e2f5d26ac763a54d739e7816d47d809ed307ffba60f4d01318767ecab35fe83f1c2ed11710de4f47be165e0c3178bd41c81b571547eae7ad6dd947c30a1eddd23f",
-    "coin_solutions": [
+    "coin_spends": [
       {
         "coin": {
           "amount": 1,
@@ -1201,15 +1183,19 @@ Response:
   "wallet_id": 4
 }
 ```
+````
 
 Finally, after waiting for the transaction to be accepted, verify that the NFT now includes the correct DID in its info:
 
+````mdx-code-block
 ```json
 chia rpc wallet nft_get_nfts '{"wallet_id": 5}'
 ```
+````
 
 In the response, `owner_did` is now set:
 
+````mdx-code-block
 ```json
 {
   "nft_list": [
@@ -1251,6 +1237,7 @@ In the response, `owner_did` is now set:
   "wallet_id": 5
 }
 ```
+````
 
 </details>
 
@@ -1271,26 +1258,30 @@ Options:
 
 Request Parameters:
 
-| Flag           | Type    | Required | Description                                         |
-| :------------- | :------ | :------- | :-------------------------------------------------- |
-| wallet_id      | NUMBER  | True     | The ID of an NFT wallet                             |
-| coin_id        | NUMBER  | True     | The coin_id of the NFT on which to set the status   |
-| in_transaction | BOOLEAN | True     | A boolean to set the transaction status for the NFT |
+| Flag           | Type       | Required | Description                                         |
+| :------------- | :--------- | :------- | :-------------------------------------------------- |
+| wallet_id      | NUMBER     | True     | The ID of an NFT wallet                             |
+| coin_id        | HEX STRING | True     | The coin_id of the NFT on which to set the status   |
+| in_transaction | BOOLEAN    | True     | A boolean to set the transaction status for the NFT |
 
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
- chia rpc wallet nft_set_nft_status '{"wallet_id": 5, "coin_id": "0xb08c01ace955ce180ce2e0b332b4c8d98d46469078e5191351f025d9cf9117f3", "in_transaction": false}'
+chia rpc wallet nft_set_nft_status '{"wallet_id": 5, "coin_id": "0xb08c01ace955ce180ce2e0b332b4c8d98d46469078e5191351f025d9cf9117f3", "in_transaction": false}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -1313,7 +1304,7 @@ Request Parameters:
 
 | Flag           | Type         | Required | Description                                                                                                                                                                              |
 | :------------- | :----------- | :------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| nft_coin_list  | STRING ARRAY | True     | A list of coin IDs corresponding to the NFTs, along with the current wallet_ids. Syntax: `[{"nft_coin_id": COIN_ID/NFT_ID, "wallet_id": WALLET_ID}, ...]`                                |
+| nft_coin_list  | OBJECT ARRAY | True     | A list of coin IDs corresponding to the NFTs, along with the current wallet_ids. Syntax: `[{"nft_coin_id": COIN_ID/NFT_ID, "wallet_id": WALLET_ID}, ...]`                                |
 | target_address | STRING       | True     | The address to which to transfer the NFTs                                                                                                                                                |
 | fee            | NUMBER       | False    | An optional blockchain fee                                                                                                                                                               |
 | reuse_puzhash  | BOOLEAN      | False    | If `true`, will not generate a new puzzle hash / address for this transaction only. Note that setting this parameter to `true` will override the global default setting from config.yaml |
@@ -1323,17 +1314,20 @@ Request Parameters:
 
 Transfer four NFTs from wallet 6 to a new address (this will also remove them from their DID custody):
 
+````mdx-code-block
 ```json
-chia rpc wallet nft_set_did_bulk '{"nft_coin_list": [{"nft_coin_id": "0x78642d793fc219447d4e6bdc85b6fd2cb8cdf0e42eee48b5412018dcc584544d", "wallet_id": 6}, {"nft_coin_id": "0x96de11e05af1dce57f9d24f20a707bd6b96af5e711888aba91782c1d5fbd7ee1", "wallet_id": 6}, {"nft_coin_id": "0xac2e92501afd2c4e9f5ac2dd9d1b997b01fec0f3f40ac2cb3c2d7472f0f3555d", "wallet_id": 6}, {"nft_coin_id": "0x022efec74cb30cf6782a3dfd87a3980530be9ec9ea1522959d1e1abf052aafb8", "wallet_id": 6}], "target_address": "xch15klzg5wjtla4mkudrwrqpjg55g3fdwje87kp9us4wa9r6sulqaes5yfm56", "fee": 1}'
+chia rpc wallet nft_transfer_bulk '{"nft_coin_list": [{"nft_coin_id": "0x78642d793fc219447d4e6bdc85b6fd2cb8cdf0e42eee48b5412018dcc584544d", "wallet_id": 6}, {"nft_coin_id": "0x96de11e05af1dce57f9d24f20a707bd6b96af5e711888aba91782c1d5fbd7ee1", "wallet_id": 6}, {"nft_coin_id": "0xac2e92501afd2c4e9f5ac2dd9d1b997b01fec0f3f40ac2cb3c2d7472f0f3555d", "wallet_id": 6}, {"nft_coin_id": "0x022efec74cb30cf6782a3dfd87a3980530be9ec9ea1522959d1e1abf052aafb8", "wallet_id": 6}], "target_address": "xch15klzg5wjtla4mkudrwrqpjg55g3fdwje87kp9us4wa9r6sulqaes5yfm56", "fee": 1}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "spend_bundle": {
     "aggregated_signature": "0x91dc1253787127bc16981df0e189a2f564219dae61d0f927804ade535b9eb1c21d8410d1c2f773863eeeaae1c4c6954f05de19cba4048e7b7d3c83c69d76b7762ab7305eb01fad301c5fb7ab566fb072fa1a261edc56bb2825909d6a906cfc11",
-    "coin_solutions": [
+    "coin_spends": [
       {
         "coin": {
           "amount": 1,
@@ -1385,6 +1379,7 @@ Response:
   "wallet_id": [6]
 }
 ```
+````
 
 </details>
 
@@ -1408,7 +1403,7 @@ Request Parameters:
 | Flag           | Type       | Required | Description                                                                                                                                                                              |
 | :------------- | :--------- | :------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | wallet_id      | NUMBER     | True     | The Wallet ID of the NFT to transfer                                                                                                                                                     |
-| target_address | STRING     | True     | The address to transfer the NFT to. For NFT0 this must be an XCH address. For NFT1 this could also be a DID address                                                                      |
+| target_address | STRING     | True     | The address to transfer the NFT to. Use an XCH address (`xch1...`, or `txch1...` on testnet). The prefix is not checked: a DID address would send the NFT to an unspendable puzzle hash  |
 | nft_coin_id    | HEX STRING | True     | The coin ID of the NFT to transfer                                                                                                                                                       |
 | fee            | NUMBER     | False    | The one-time blockchain fee to be used upon transferring the NFT                                                                                                                         |
 | reuse_puzhash  | BOOLEAN    | False    | If `true`, will not generate a new puzzle hash / address for this transaction only. Note that setting this parameter to `true` will override the global default setting from config.yaml |
@@ -1416,6 +1411,7 @@ Request Parameters:
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc wallet nft_transfer_nft '
 {
@@ -1425,14 +1421,16 @@ chia rpc wallet nft_transfer_nft '
     "fee": 10000000
 }'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "spend_bundle": {
     "aggregated_signature": "0xa309c0f92836f8026b7a0ed72db29b6505b11ace1fb2bfb5ab75a32184b50d11ef31f935fd383301bf38fa3d4211e06a0ddc8a27f48f6aa71c73e86a45056066d9ebe71c504494d079eb7cd74e7f7cf2f9e6c193790e3caa8cc7169afe3e320b",
-    "coin_solutions": [
+    "coin_spends": [
       {
         "coin": {
           "amount": 1,
@@ -1457,6 +1455,7 @@ Response:
   "wallet_id": 2
 }
 ```
+````
 
 </details>
 

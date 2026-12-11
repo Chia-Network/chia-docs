@@ -3,13 +3,19 @@ module.exports = {
     {
       type: 'category',
       label: 'Chia Blockchain',
+      link: {
+        type: 'doc',
+        id: 'chia-blockchain/introduction',
+      },
       items: [
-        'chia-blockchain/introduction',
         {
           type: 'category',
           label: 'Green Paper',
+          link: {
+            type: 'doc',
+            id: 'chia-blockchain/green-paper/green-paper-abstract',
+          },
           items: [
-            'chia-blockchain/green-paper/green-paper-abstract',
             'chia-blockchain/green-paper/constants-variables-notation',
             'chia-blockchain/green-paper/green-paper-introduction',
             'chia-blockchain/green-paper/longest-chain-protocols',
@@ -24,8 +30,11 @@ module.exports = {
         {
           type: 'category',
           label: 'Architecture',
+          link: {
+            type: 'doc',
+            id: 'chia-blockchain/architecture/architecture-overview',
+          },
           items: [
-            'chia-blockchain/architecture/architecture-overview',
             'chia-blockchain/architecture/full-nodes',
             'chia-blockchain/architecture/farmers',
             'chia-blockchain/architecture/harvesters',
@@ -33,20 +42,42 @@ module.exports = {
             'chia-blockchain/architecture/pools',
             'chia-blockchain/architecture/wallets',
             'chia-blockchain/architecture/light-clients',
-            'chia-blockchain/architecture/mempool',
+            {
+              type: 'category',
+              label: 'Mempool',
+              link: {
+                type: 'doc',
+                id: 'chia-blockchain/architecture/mempool/intro',
+              },
+              items: [
+                'chia-blockchain/architecture/mempool/fees',
+                'chia-blockchain/architecture/mempool/block-creation',
+                'chia-blockchain/architecture/mempool/time-locks',
+                'chia-blockchain/architecture/mempool/rbf',
+                'chia-blockchain/architecture/mempool/fast-forward',
+                'chia-blockchain/architecture/mempool/isd',
+                'chia-blockchain/architecture/mempool/migration',
+              ],
+            },
           ],
         },
         {
           type: 'category',
           label: 'Consensus',
+          link: {
+            type: 'doc',
+            id: 'chia-blockchain/consensus/consensus-intro',
+          },
           items: [
-            'chia-blockchain/consensus/consensus-intro',
             'chia-blockchain/consensus/proof-of-space-1.0',
             {
               type: 'category',
               label: 'Proof of Space 2.0',
+              link: {
+                type: 'doc',
+                id: 'chia-blockchain/consensus/proof-of-space-2.0/new-proof-introduction',
+              },
               items: [
-                'chia-blockchain/consensus/proof-of-space-2.0/new-proof-introduction',
                 'chia-blockchain/consensus/proof-of-space-2.0/new-proof-plotting-requirements',
                 'chia-blockchain/consensus/proof-of-space-2.0/new-proof-farming-requirements',
                 'chia-blockchain/consensus/proof-of-space-2.0/new-proof-timeline',
@@ -59,6 +90,10 @@ module.exports = {
             {
               type: 'category',
               label: 'Chains',
+              link: {
+                type: 'generated-index',
+                slug: '/chia-blockchain/consensus/chains',
+              },
               items: [
                 'chia-blockchain/consensus/chains/challenges',
                 'chia-blockchain/consensus/chains/signage-and-infusion-points',
@@ -73,8 +108,11 @@ module.exports = {
             {
               type: 'category',
               label: 'Block Validation',
+              link: {
+                type: 'doc',
+                id: 'chia-blockchain/consensus/block-validation/block-validation',
+              },
               items: [
-                'chia-blockchain/consensus/block-validation/block-validation',
                 'chia-blockchain/consensus/block-validation/block-format',
                 'chia-blockchain/consensus/block-validation/block-rewards',
               ],
@@ -88,8 +126,11 @@ module.exports = {
         {
           type: 'category',
           label: 'Coin Set Model',
+          link: {
+            type: 'doc',
+            id: 'chia-blockchain/coin-set-model/intro',
+          },
           items: [
-            'chia-blockchain/coin-set-model/intro',
             'chia-blockchain/coin-set-model/costs',
             'chia-blockchain/coin-set-model/conditions',
             'chia-blockchain/coin-set-model/spend-bundles',
@@ -103,8 +144,11 @@ module.exports = {
         {
           type: 'category',
           label: 'Keys',
+          link: {
+            type: 'doc',
+            id: 'chia-blockchain/keys/architecture',
+          },
           items: [
-            'chia-blockchain/keys/architecture',
             'chia-blockchain/keys/keys-and-signatures',
             'chia-blockchain/keys/plot-ids',
             'chia-blockchain/keys/plot-public-keys',
@@ -113,8 +157,11 @@ module.exports = {
         {
           type: 'category',
           label: 'Protocol',
+          link: {
+            type: 'doc',
+            id: 'chia-blockchain/protocol/protocol',
+          },
           items: [
-            'chia-blockchain/protocol/protocol',
             'chia-blockchain/protocol/networking-protocol',
             'chia-blockchain/protocol/serialization-protocol',
             'chia-blockchain/protocol/harvester-protocol',
@@ -122,8 +169,11 @@ module.exports = {
             {
               type: 'category',
               label: 'Pool Protocol',
+              link: {
+                type: 'doc',
+                id: 'chia-blockchain/protocol/pool/pool-protocol',
+              },
               items: [
-                'chia-blockchain/protocol/pool/pool-protocol',
                 'chia-blockchain/protocol/pool/pool-protocol-specification',
               ],
             },
@@ -133,6 +183,10 @@ module.exports = {
         {
           type: 'category',
           label: 'Resources',
+          link: {
+            type: 'generated-index',
+            slug: '/chia-blockchain/resources',
+          },
           items: [
             'chia-blockchain/resources/cryptocurrency-intro',
             'chia-blockchain/resources/references',
@@ -183,29 +237,99 @@ module.exports = {
     {
       type: 'category',
       label: 'Chia Cloud Wallet',
+      link: {
+        type: 'generated-index',
+        slug: '/cloud-wallet',
+        title: 'Chia Cloud Wallet',
+        description:
+          'Guides for the Chia Cloud Wallet at vault.chia.net: set up a vault, send and manage assets, keep your vault secure, and build on the Developer API.',
+      },
       items: [
         'cloud-wallet/getting-started',
-        'cloud-wallet/buy-xch',
-        'cloud-wallet/faq',
-        'cloud-wallet/known-issues',
-        'cloud-wallet/tooltips',
+        {
+          type: 'category',
+          label: 'Using Your Vault',
+          collapsed: false,
+          link: {
+            type: 'generated-index',
+            slug: '/cloud-wallet/using-your-vault',
+          },
+          items: [
+            'cloud-wallet/buy-xch',
+            'cloud-wallet/send-clawback',
+            'cloud-wallet/airdrops',
+            'cloud-wallet/xch-handles',
+            'cloud-wallet/address-book',
+            'cloud-wallet/tokens',
+            'cloud-wallet/nfts',
+            'cloud-wallet/offers',
+            'cloud-wallet/coin-management',
+            'cloud-wallet/sign-message',
+          ],
+        },
+        {
+          type: 'category',
+          label: 'Security and Recovery',
+          link: {
+            type: 'generated-index',
+            slug: '/cloud-wallet/security-and-recovery',
+          },
+          items: [
+            'cloud-wallet/recovery',
+            'cloud-wallet/vault-upgrade',
+          ],
+        },
+        {
+          type: 'category',
+          label: 'Developers',
+          link: {
+            type: 'doc',
+            id: 'cloud-wallet/developer-api',
+          },
+          items: ['cloud-wallet/app-integration'],
+        },
+        {
+          type: 'category',
+          label: 'Help',
+          link: {
+            type: 'generated-index',
+            slug: '/cloud-wallet/help',
+          },
+          items: [
+            'cloud-wallet/faq',
+            'cloud-wallet/known-issues',
+            'cloud-wallet/in-app-support',
+            'cloud-wallet/tooltips',
+          ],
+        },
       ]
     },
     {
       type: 'category',
       label: 'Chia Signer App',
+      link: {
+        type: 'doc',
+        id: 'chia-signer/getting-started',
+      },
       items: [
-        'chia-signer/getting-started',
         'chia-signer/faq',
       ]
     },
     {
       type: 'category',
       label: 'Chia Reference Client',
+      link: {
+        type: 'generated-index',
+        slug: '/reference-client',
+      },
       items: [
         {
           type: 'category',
           label: 'Getting Started',
+          link: {
+            type: 'generated-index',
+            slug: '/reference-client/getting-started',
+          },
           items: [
             'reference-client/getting-started/farming-guide',
             'reference-client/getting-started/wallet-guide',
@@ -216,6 +340,10 @@ module.exports = {
         {
           type: 'category',
           label: 'Install and Setup',
+          link: {
+            type: 'generated-index',
+            slug: '/reference-client/install-and-setup',
+          },
           items: [
             'reference-client/install-and-setup/installation',
             'reference-client/install-and-setup/testnets',
@@ -228,8 +356,11 @@ module.exports = {
         {
           type: 'category',
           label: 'Plotting',
+          link: {
+            type: 'doc',
+            id: 'reference-client/plotting/plotting-basics',
+          },
           items: [
-            'reference-client/plotting/plotting-basics',
             'reference-client/plotting/plotting-hardware',
             'reference-client/plotting/plotting-software',
             'reference-client/plotting/plotting-compression',
@@ -241,8 +372,11 @@ module.exports = {
         {
           type: 'category',
           label: 'Farming',
+          link: {
+            type: 'doc',
+            id: 'reference-client/farming/farming-basics',
+          },
           items: [
-            'reference-client/farming/farming-basics',
             'reference-client/farming/farming-compressed-plots',
             'reference-client/farming/farming-many-machines',
             'reference-client/farming/pool-farming',
@@ -255,8 +389,11 @@ module.exports = {
         {
           type: 'category',
           label: 'RPC Reference',
+          link: {
+            type: 'doc',
+            id: 'reference-client/rpc-reference/rpc',
+          },
           items: [
-            'reference-client/rpc-reference/rpc',
             'reference-client/rpc-reference/dao-rpc',
             'reference-client/rpc-reference/daemon-rpc',
             'reference-client/rpc-reference/datalayer-rpc',
@@ -264,6 +401,7 @@ module.exports = {
             'reference-client/rpc-reference/nft-rpc',
             'reference-client/rpc-reference/offer-rpc',
             'reference-client/rpc-reference/simulator-rpc',
+            'reference-client/rpc-reference/solver-rpc',
             'reference-client/rpc-reference/vc-rpc',
             'reference-client/rpc-reference/wallet-rpc',
             'reference-client/rpc-reference/farmer-rpc',
@@ -274,17 +412,25 @@ module.exports = {
         {
           type: 'category',
           label: 'CLI Reference',
+          link: {
+            type: 'doc',
+            id: 'reference-client/cli-reference/cli',
+          },
           items: [
-            'reference-client/cli-reference/cli',
             'reference-client/cli-reference/dao-cli',
             'reference-client/cli-reference/datalayer-cli',
             'reference-client/cli-reference/did-cli',
             'reference-client/cli-reference/nft-cli',
             'reference-client/cli-reference/offer-cli',
             'reference-client/cli-reference/plotter-cli',
+            'reference-client/cli-reference/plots-cli',
             'reference-client/cli-reference/simulator-cli',
+            'reference-client/cli-reference/solver-cli',
             'reference-client/cli-reference/vc-cli',
             'reference-client/cli-reference/wallet-cli',
+            'reference-client/cli-reference/farmer-cli',
+            'reference-client/cli-reference/full-node-cli',
+            'reference-client/cli-reference/harvester-cli',
             'reference-client/cli-reference/cat-admin-cli',
             'reference-client/cli-reference/clawback-cli',
             'reference-client/cli-reference/custody-tool-cli',
@@ -294,8 +440,11 @@ module.exports = {
         {
           type: 'category',
           label: 'WalletConnect',
+          link: {
+            type: 'doc',
+            id: 'reference-client/walletconnect/walletconnect',
+          },
           items: [
-            'reference-client/walletconnect/walletconnect',
             'reference-client/walletconnect/cat-wc',
             'reference-client/walletconnect/nft-wc',
             'reference-client/walletconnect/did-wc',
@@ -305,6 +454,10 @@ module.exports = {
         {
           type: 'category',
           label: 'Troubleshooting',
+          link: {
+            type: 'generated-index',
+            slug: '/reference-client/troubleshooting',
+          },
           items: [
             'reference-client/troubleshooting/check-if-things-are-working',
             'reference-client/troubleshooting/checking-farm-health',
@@ -321,9 +474,11 @@ module.exports = {
     {
       type: 'category',
       label: 'Contributing',
-      items: [
-        'contribution/using-github',
-      ],
+      link: {
+        type: 'doc',
+        id: 'contribution/using-github',
+      },
+      items: [],
     },
   ],
   guides: [
@@ -413,7 +568,7 @@ module.exports = {
             slug: '/guides/datalayer-developer-guide',
             title: 'DataLayer™ Developer Guide',
             description:
-              "These guides will guide you through interacting with DataLayer™.",
+              "These guides will guide you through interacting with DataLayer™. Chia strongly recommends a trusted full node synced to chain tip; see the user guide for details and faster sync options.",
           },
           items: [
             'guides/datalayer/datalayer-user-guide',
@@ -475,16 +630,21 @@ module.exports = {
             slug: '/guides/gaming',
             title: 'Gaming',
             description:
-              "These guides will guide you through developing and testing gaming implementations on Chia.",
+              'Guides for developing, testing, and playing Chia Gaming (state-channel) implementations.',
           },
           items: [
             'guides/chia-gaming/gaming-developers-guide',
             'guides/chia-gaming/gaming-users-guide',
+            'guides/chia-gaming/gaming-architecture',
             {
               type: 'category',
               label: 'Game Rules',
               collapsible: true,
               collapsed: true,
+              link: {
+                type: 'generated-index',
+                slug: '/guides/gaming/game-rules',
+              },
               items: [
                 'guides/chia-gaming/gaming-california-poker-rules',
                 'guides/chia-gaming/gaming-space-poker-rules',
@@ -498,8 +658,11 @@ module.exports = {
               label: 'Gaming RFP',
               collapsible: true,
               collapsed: true,
+              link: {
+                type: 'doc',
+                id: 'guides/chia-gaming/gaming-partner-rfp',
+              },
               items: [
-                'guides/chia-gaming/gaming-partner-rfp',
                 'guides/chia-gaming/gaming-partner-rfp-qa',
               ],
             },
@@ -564,6 +727,11 @@ module.exports = {
           ],
         },
       ],
+    },
+    {
+      type: 'ref',
+      id: 'cloud-wallet/developer-api',
+      label: 'Cloud Wallet API',
     },
     {
       type: 'category',

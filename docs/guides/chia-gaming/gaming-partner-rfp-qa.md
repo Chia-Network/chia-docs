@@ -19,7 +19,7 @@ This page contains questions and answers regarding the Gaming Partner RFP (CHIA-
 
 ### Is the partner already known and can you share some details if yes?
 
-- Partner(s) is/are not known, the RFP process will yield that. Goal is to have a number of submissions for the RFP, with the Partner(s) being selected in a few months. Currently we have concluded the Q&A portion of the RFP. Next step is we want potential Partner(s) to submit their proposals for how they will manage and build on top of the gaming solution. NOTE - there may be more than 1 partner selected. More information about the RFP can be found here: [Gaming RFP | Chia Documentation](/guides/gaming-partner-rfp)
+- Partner(s) were not known at the time of the Q&A; the RFP process was to yield that. Goal was to have a number of submissions for the RFP, with the Partner(s) to be selected a few months after the Q&A. The Q&A portion closed and proposals were due 2026-01-14, with the partner decision scheduled for 2026-03-11 (see the RFP timeline). NOTE - more than 1 partner could be selected. More information about the RFP can be found here: [Gaming RFP | Chia Documentation](/guides/gaming-partner-rfp)
 
 ### Are CATs usable for the stake in a game out of the box or is this something that will come later?
 
@@ -77,7 +77,7 @@ There's an open question of who maintains the standard for interoperability whic
 
 ### What's the existing infrastructure, where is it hosted and how is it managed? Do we have an idea of traffic one would need to support?
 
-- Since these are decentralized gaming primitives, there is no traditional centralized hosting infrastructure. CNI will not be hosting publicly accessible versions of the gaming solutions. The project has been designed to run as two separate docker images (tracker and game host) with the intention that these are interoperable with other implementations (i.e. trackers can identify games from other providers). This interoperability is one core reason we may select more than 1 partner during this process. The technical load on Chia gaming infrastructure is very low due to it being super-optimized for keeping the load on chain down.
+- Since these are decentralized gaming primitives, there is no traditional centralized hosting infrastructure. CNI publishes the reference player app as a static site ([chia-network.github.io/chia-gaming/player](https://chia-network.github.io/chia-gaming/player/)) but does not run hubs or other services for players; anyone can run a hub from the release archive. The project ships as a static player-app bundle and a hub service archive (`tools/build-deploy.sh`); it has no Docker images. The pieces are intended to be interoperable with other implementations (i.e. trackers can identify games from other providers). This interoperability is one core reason we may select more than 1 partner during this process. The technical load on Chia gaming infrastructure is very low due to it being super-optimized for keeping the load on chain down.
 
 ### Since most of the tasks related with the RFP are maintenance/support/refactor tasks, with the exception of UI/UX and a few features to develop, what is the scope of the Demo? What will be evaluated in this deliverable?
 
@@ -109,7 +109,7 @@ There's an open question of who maintains the standard for interoperability whic
 
 ### What is the current user capacity of the platform infrastructure, and are there known scalability limitations the partner should plan to address within the first 6-12 months?
 
-- These are decentralized gaming primitives, there is no traditional centralized hosting infrastructure. CNI will not host and does not plan to host public facing instances for the gaming solution. The project has been designed to run as two separate docker images (tracker and game host) with the intention that these are interoperable with other implementations (i.e. trackers can identify games from other providers). The technical load on Chia gaming infrastructure is very low due to it being super-optimized for keeping the load on chain down.
+- These are decentralized gaming primitives, there is no traditional centralized hosting infrastructure. CNI publishes the reference player app as a static site ([chia-network.github.io/chia-gaming/player](https://chia-network.github.io/chia-gaming/player/)) but does not run hubs or other services for players; anyone can run a hub from the release archive. The project ships as a static player-app bundle and a hub service archive (`tools/build-deploy.sh`); it has no Docker images. The pieces are intended to be interoperable with other implementations (i.e. trackers can identify games from other providers). The technical load on Chia gaming infrastructure is very low due to it being super-optimized for keeping the load on chain down.
 
 ### Will the partner be permitted to rebrand the gaming platform, or is maintaining "Chia Gaming" branding a requirement? What are the guidelines for use of Chia trademarks and logos in partner marketing?
 

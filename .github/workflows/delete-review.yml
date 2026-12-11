@@ -36,7 +36,7 @@ jobs:
       - check-secret-access
     if: needs.check-secret-access.outputs.allowed == 'true'
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7.0.1
 
       - name: Vault Login
         uses: Chia-Network/actions/vault/login@main
@@ -45,10 +45,11 @@ jobs:
           role_name: github-chia-docs
 
       - name: Get secrets from vault
-        uses: hashicorp/vault-action@v3
+        uses: hashicorp/vault-action@v4
         with:
           url: ${{ secrets.VAULT_URL }}
           token: ${{ env.VAULT_TOKEN }}
+          exportEnv: true
           secrets: |
             secret/data/fmt/k8s/k8s-fmt api_server_url | K8S_API_SERVER_URL;
 
@@ -65,4 +66,8 @@ jobs:
         env:
           REVIEW_SLUG: ${{ github.event.pull_request.number }}
         run: |
-          helm uninstall -n "chia-docs" "chia-docs-$REVIEW_SLUG"
+          if helm status -n "chia-docs" "chia-docs-$REVIEW_SLUG" >/dev/null 2>&1; then
+            helm uninstall -n "chia-docs" "chia-docs-$REVIEW_SLUG"
+          else
+            echo "No review app release chia-docs-$REVIEW_SLUG; nothing to delete"
+          fi

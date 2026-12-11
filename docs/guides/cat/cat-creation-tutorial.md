@@ -207,7 +207,7 @@ You might receive an error such as ERROR: Failed building wheel for CAT-admin-to
 ---
 
 <br/>
-    
+
 Your environment should be all set, but let's make sure:
 
 - Run `cats --help`. You should get a usage statement.
@@ -242,7 +242,7 @@ cats --tail ./reference_tails/genesis_by_coin_id.clsp.hex --send-to <your receiv
 ```
 
 :::note
-We recommend that you include a fee with your transaction. This fee will ensure that your transaction is processed in front of any dust in the mempool. Whether you're running on testnet or mainnet, the recommended fee amount is 100 million mojos (`-m 100000000`). Even though you will run the `cats` command multiple times, the fee will only be applied once when the transaction is pushed to the network.
+We recommend that you include a fee with your transaction. This fee will ensure that your transaction is processed in front of any dust in the mempool. Whether you're running on testnet or mainnet, pay at least 5 mojos per unit of [CLVM cost](/chia-blockchain/coin-set-model/costs/#estimated-transaction-costs). Issuing a single-issuance CAT costs about 45 million, so the recommended fee is 250 million mojos (`-m 250000000`); starting with version 2.7.6, farmers by default leave out transactions paying less than 4 mojos per cost (see [Minimum Fee for Block Inclusion](/chia-blockchain/architecture/mempool/fees/#minimum-block-fee)). Even though you will run the `cats` command multiple times, the fee will only be applied once when the transaction is pushed to the network.
 :::
 
 The `--select-coin` flag will choose a coin from your wallet for issuing your tokens. The final line of the output will be `Name: <Coin ID>`. You'll use the coin ID value in the next step.
@@ -280,7 +280,7 @@ First, figure out how many tokens you want to issue. Because creating a single t
 :::note
 Multi-issuance CATs can be melted with a custom spend bundle as described [here](#melting-a-cat).
 
-Just as with the Single Issuance CAT, we recommend that you include a fee with your transaction. This fee will ensure that your transaction is processed in front of any dust in the mempool. Whether you're running on testnet or mainnet, the recommended fee amount is 100 million mojos (`-m 100000000`). Even though you will run the `cats` command multiple times, the fee will only be applied once, when the transaction is pushed to the network.
+Just as with the Single Issuance CAT, we recommend that you include a fee with your transaction. This fee will ensure that your transaction is processed in front of any dust in the mempool. Whether you're running on testnet or mainnet, pay at least 5 mojos per unit of [CLVM cost](/chia-blockchain/coin-set-model/costs/#estimated-transaction-costs). The delegated TAIL reveals more code than the single-issuance one, so its issuance costs more than the 45 million listed for a single-issuance CAT; check your spend bundle's cost (for example with the xch.dev tool linked on that page) and multiply by 5. Even though you will run the `cats` command multiple times, the fee will only be applied once, when the transaction is pushed to the network.
 :::
 
 Run `chia wallet get_address` from a terminal window to get a new receive address. You will use this address shortly.
@@ -418,6 +418,6 @@ Finally, you can go through the same process to create a CAT now using real XCH 
 
 Congratulations! You've created your first CAT. What now?
 
-Well, hopefully you can share your CAT with the world and get some traction. In the meantime, you can learn more about the [Single Issuance TAIL](https://github.com/Chia-Network/chia-blockchain/blob/main/chia/wallet/cat_wallet/puzzles/genesis_by_coin_id.clsp) and [Multi Issuance TAIL](https://github.com/Chia-Network/chia-blockchain/blob/main/chia/wallet/cat_wallet/puzzles/delegated_tail.clsp).
+Well, hopefully you can share your CAT with the world and get some traction. In the meantime, you can learn more about the [Single Issuance TAIL](https://github.com/Chia-Network/chia-blockchain/blob/27c34ec92c25b724827b6b1030d0a96e947a57e2/chia/wallet/cat_wallet/puzzles/genesis_by_coin_id.clsp) and [Multi Issuance TAIL](https://github.com/Chia-Network/chia-blockchain/blob/27c34ec92c25b724827b6b1030d0a96e947a57e2/chia/wallet/cat_wallet/puzzles/delegated_tail.clsp).
 
 This guide was for fungible tokens. Now you can learn about [non-fungible tokens](/guides/nft-intro).

@@ -75,7 +75,7 @@ Once you have the required hardware, it's time to install Chia.
 
 ## Install Chia
 
-Head to [the official download page](https://www.chia.net/downloads/); download and run the installer for your Operating System. The default settings are fine for most setups.
+Head to [the official download page](https://www.chia.net/farm/downloads/); download and run the installer for your Operating System. The default settings are fine for most setups.
 
 Two check boxes will be shown on the last screen after the install has completed. It's a good idea to check both of them. Doing so will allow you to type `chia` in a terminal window without requiring the full path, and it will automatically start the application.
 
@@ -129,7 +129,7 @@ You will be taken to your wallet, which will show a zero-XCH balance. There will
 
 ### Fund your wallet
 
-If you think you will ever want to join a pool (recommended for small and medium farms), you will need at least one mojo (one trillionth of an XCH). To help with this, we have set up an online faucet at [faucet.chia.net](https://faucet.chia.net/).
+If you think you will ever want to join a pool (recommended for small and medium farms), you will need at least one mojo (one trillionth of an XCH) for the plot NFT, plus a blockchain fee of about 0.0001 XCH (see [Join a pool](#join-a-pool)). To help with this, we have set up an online faucet at [faucet.chia.net](https://faucet.chia.net/).
 
 To use the faucet you will need to identify your **Master Public Key** (also referred to as the **Public Key**).
 You can use either the GUI or CLI to identify the Master Public Key by following these steps:
@@ -141,18 +141,21 @@ Never share your private / secret keys or mnemonics with anyone. These give acce
 :::
 
 1. In the top right corner select logout:
+
 <div style={{ textAlign: 'center' }}>
   <img src={WalletLogout} alt='Logout of the Chia wallet' />
 </div>
 <br />
 
 2. Using the desired keys menu, select details:
+
 <div style={{ textAlign: 'center' }}>
   <img src={WalletKeyDetails} alt='Select Details for a Chia keyset' />
 </div>
 <br />
 
 3. View and copy the **Public Key** to the field on the Faucet page:
+
 <div style={{ textAlign: 'center' }}>
   <img src={WalletKeysPublic} alt='Chia keys detail screen, Public Key highlighted' />
 </div>
@@ -186,7 +189,7 @@ First wallet address: xch1kr3zf7dqw5q953ex6zt33lndj90q0zlh68404tsntnljthnwqs2qvj
 ```
 
 :::note
-For more security best practices please review the [Securing Your Chia – How to Be a Hard Target](https://www.chia.net/2021/05/28/securing-your-chia-how-to-be-a-hard-target/) blog article.
+For more security best practices please review the [Securing Your Chia – How to Be a Hard Target](https://www.chia.net/blog/securing-your-chia-how-to-be-a-hard-target/) blog article.
 :::
 
 :::info
@@ -208,7 +211,7 @@ This screen shows your node's syncing status. In order to farm Chia, your node n
 
 1. Sync from genesis -- the above image shows this happening. Your node will connect with up to 80 peers and download information for each block. This is the most secure way to sync a node, and the only way to be sure that the information is accurate. However, it will take at least a few days, and possibly a week or more to sync from genesis, depending on your node's speed, your internet connection, and the quality of the peers to which you connect.
 2. Download a checkpoint database -- this option will allow you to sync much faster, but you have to trust that the information is accurate. For most users, this will be a worthwhile tradeoff.
-   - Head to our official [checkpoint download page](https://www.chia.net/downloads/#database-checkpoint) and click the `Torrent` link for the mainnet Database.
+   - Head to our official [checkpoint download page](https://www.chia.net/farm/downloads/#database-checkpoint) and click the `Torrent` link for the mainnet Database.
    - When your download has completed, use [BitTorrent](https://www.bittorrent.com/) to open it; be sure to verify it with the checksum listed on the download page.
    - Move the database to the appropriate destination (see below).
 
@@ -264,7 +267,7 @@ If you don't want to join a pool, select `Self pool`. This will assign you to a 
 
 :::
 
-Creating a plot NFT requires an on-chain transaction that will cost one mojo. You are also recommended to enter a blockchain fee. If you used the faucet, you will now have 100 mojos. Depending on how busy the network is, a one-mojo fee is typically enough to complete your transaction within a few minutes.
+Creating a plot NFT requires an on-chain transaction that will cost one mojo. You also need to enter a blockchain fee. Starting with version 2.7.6, farmers by default don't include transactions paying less than 4 mojos per cost in the blocks they create (see [Minimum Fee for Block Inclusion](/chia-blockchain/architecture/mempool/fees/#minimum-block-fee)). A fee of 0.0001 XCH (100,000,000 mojos) meets this minimum and is typically enough to complete your transaction within a few minutes. The faucet's 100 mojos cover the plot NFT's one mojo, but not this fee.
 
 <div style={{ textAlign: 'left' }}>
   <img src="/img/first_plot/11.png" alt="Create a plot NFT" />
@@ -362,7 +365,7 @@ For this tutorial, we'll choose k32. Note that some plotters are only capable of
 
 :::info
 
-Due to advancements in technology, the minimum `k` value will likely need to be increased at some point. This would require you to replot all k32 plots. However, there are currently no plans to increase the minimum `k`, and we will do our best to give you at least a one-year notice if any such plans are made.
+Chia 3.0 will introduce a [new proof format](/chia-blockchain/consensus/proof-of-space-2.0/new-proof-introduction). After the Chia 3.0 hard fork, plots in the original format, including k32 plots, will be phased out over 256 epochs (around 256 days) and will need to be replaced with plots in the new format. The fork's activation height has not been set yet; see the [timeline](/chia-blockchain/consensus/proof-of-space-2.0/new-proof-timeline) for details.
 
 :::
 

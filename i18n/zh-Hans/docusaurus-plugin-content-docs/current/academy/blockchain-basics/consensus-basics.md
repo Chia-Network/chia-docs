@@ -116,7 +116,7 @@ Plots (deterministic x-value tables)
 
 :::tip Question 4 - Quality Proofs
 
-What is the current (as of December 2023) ratio of plots that contain eligible proofs of space and what is the name of this ratio?
+What is the current (since June 2024) ratio of plots that contain eligible proofs of space and what is the name of this ratio?
 
 :::
 
@@ -124,7 +124,7 @@ What is the current (as of December 2023) ratio of plots that contain eligible p
 
 <summary> Answer (expand when ready to see the answer) </summary>
 
-1/512 , the plot filter.
+1/256, the plot filter. (It was 1/512 before block 5,496,000, and it is scheduled to drop to 1/128 at block 10,542,000.)
 
 </details>
 

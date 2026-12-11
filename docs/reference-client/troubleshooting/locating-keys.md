@@ -32,25 +32,28 @@ Never share your private / secret keys or mnemonics with anyone. These give acce
 ### Locating Keys in the GUI
 
 1. In the top right corner select logout:
+
 <div style={{ textAlign: 'center' }}>
   <img src={WalletLogout} alt='Logout of the Chia wallet' />
 </div>
 <br />
 
 2. Using the desired keys menu, select details:
+
 <div style={{ textAlign: 'center' }}>
   <img src={WalletKeyDetails} alt='Select Details for a Chia keyset' />
 </div>
 <br />
 
 3. View and copy the needed keyset:
+
 <div style={{ textAlign: 'center' }}>
   <img src={WalletKeysOverview} alt='Chia keys detail screen' />
 </div>
 <br />
 
 :::note
-For more security best practices please review the [Securing Your Chia – How to Be a Hard Target](https://www.chia.net/2021/05/28/securing-your-chia-how-to-be-a-hard-target/) blog article.
+For more security best practices please review the [Securing Your Chia – How to Be a Hard Target](https://www.chia.net/blog/securing-your-chia-how-to-be-a-hard-target/) blog article.
 :::
 
 ## CLI

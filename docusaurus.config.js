@@ -15,6 +15,22 @@ const katex = require('rehype-katex').default;
       },
     },
     favicon: '/svg/favicon.svg',
+    headTags: [
+      {
+        tagName: 'link',
+        attributes: {
+          rel: 'apple-touch-icon',
+          href: '/apple-touch-icon.png',
+        },
+      },
+      {
+        tagName: 'meta',
+        attributes: {
+          name: 'theme-color',
+          content: '#122957',
+        },
+      },
+    ],
     organizationName: 'Chia-Network',
     projectName: 'chia-docs',
     trailingSlash: true,
@@ -46,12 +62,14 @@ const katex = require('rehype-katex').default;
     themeConfig:
       /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
       ({
-        image: '/img/chia-logo-yellow.png',
+        image: '/img/chia-share.png',
         navbar: {
-          title: 'Chia Docs',
           logo: {
-            alt: 'Chia Icon',
-            src: '/svg/chia-leaf.svg',
+            alt: 'Chia Docs',
+            src: '/svg/chia-logo.svg',
+            srcDark: '/svg/chia-logo-on-dark.svg',
+            width: 96,
+            height: 37,
           },
           items: [
             {
@@ -82,7 +100,7 @@ const katex = require('rehype-katex').default;
               position: 'right',
             },
             {
-              href: 'https://chia.net',
+              href: 'https://www.chia.net/',
               label: 'Chia Network',
               position: 'right',
             },
@@ -94,13 +112,21 @@ const katex = require('rehype-katex').default;
           ],
         },
         footer: {
+          style: 'dark',
+          logo: {
+            alt: 'Chia',
+            src: '/svg/chia-logo-on-dark.svg',
+            href: 'https://www.chia.net/',
+            width: 96,
+            height: 37,
+          },
           links: [
             {
               title: 'Approach',
               items: [
                 {
                   label: 'White Paper',
-                  to: 'https://chia.net/approach',
+                  to: 'https://www.chia.net/white-paper/',
                 },
               ],
             },
@@ -109,7 +135,7 @@ const katex = require('rehype-katex').default;
               items: [
                 {
                   label: 'Green Paper',
-                  to: 'https://chia.net/greenpaper',
+                  to: '/chia-blockchain/green-paper/green-paper-abstract',
                 },
                 {
                   label: 'Consensus 1.1',
@@ -139,25 +165,25 @@ const katex = require('rehype-katex').default;
               items: [
                 {
                   label: 'About',
-                  to: 'https://chia.net/about',
+                  to: 'https://www.chia.net/about/',
                 },
                 {
                   label: 'Blog',
-                  to: 'https://chia.net/blog',
+                  to: 'https://www.chia.net/blog/',
                 },
                 {
                   label: 'Contact',
-                  to: 'https://chia.net/contact',
+                  to: 'https://www.chia.net/contact/',
                 },
               ],
             },
           ],
-          copyright: `© ${new Date().getFullYear()} Chia Network Inc., Licensed under the <a href="https://github.com/Chia-Network/chia-docs/blob/main/LICENSE" target="_blank">Apache License, Version 2.0</a> | <a href="https://chia.net/terms">Terms</a>`,
+          copyright: `© ${new Date().getFullYear()} Chia Network Inc., Licensed under the <a href="https://github.com/Chia-Network/chia-docs/blob/main/LICENSE" target="_blank">Apache License, Version 2.0</a> | <a href="https://www.chia.net/terms/">Terms</a>`,
         },
         prism: {
           darkTheme: require('./src/theme/prism-dark-theme-chialisp'),
           theme: require('./src/theme/prism-light-theme-chialisp'),
-          additionalLanguages: ['powershell', 'lisp'],
+          additionalLanguages: ['powershell', 'lisp', 'bash'],
         },
         colorMode: {
           defaultMode: 'light',
