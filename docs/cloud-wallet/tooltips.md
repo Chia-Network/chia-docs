@@ -39,17 +39,17 @@ This key can only be used for recovering a vault. It cannot be used for signing 
 
 ## Vault Config
 
-Restoring a vault, or importing a vault on a new platform, is not as simple as restoring/importing a BLS wallet. While the singleton that controls your vault is stored on the blockchain, certain information necessary to restore or import your vault (launcher ID, signer public key, recovery information, etc) is not readily available. This information comprises your vault's _config_. Without it, you may not be able to restore/import your vault in the future.
+Your vault's config is a backup of its setup: its launcher ID, the public keys of its spend and recovery keys, and its recovery settings. It doesn't contain any private keys, so it can't be used to move your funds on its own. You can use it to restore your vault into the Cloud Wallet later, for example after you delete your account.
 
-We will only retain the config for your vault while it is active on the Chia Cloud platform. If you delete your vault or account, then in order to restore or import your vault later, you will need to supply a copy of your vault's config. Fortunately, none of the information contained within your vault's config is private, so it is not necessary to safeguard it to the same degree as a mnemonic phrase from a BLS wallet.
+To download it, open your vault's **More vault actions** menu and select **Settings**, then click **Download Config** in the **Import Details** card. (**Vault Details**, in the same menu, also has a **Download Config** button.) A file called `vault-config-<vault name>.json` is saved to your computer, with any character in the name other than letters, digits, `-` and `_` replaced by `_`. Keep a copy somewhere permanent, such as a password manager.
 
-We recommend that you save at least one copy of your vault's config in a location that you can access later, such as a password manager. To do this, click the `Edit` button from your vault, then click `Download Config`. A file called `vault-config-<vault name>.json` will be saved to your computer. Be sure to copy this file to one or more permanent locations.
+A recovery changes your vault's setup, so download a new copy after each recovery. Until you do, your vault shows a warning with a **Download** button.
 
-Note that whenever you recover your vault, its config will change. You will therefore need to download a new copy of your vault's config after each recovery is completed.
+To restore a vault, use **Restore Vault** on your vaults page and choose **Configuration File**. Some vaults can also be restored from their address or launcher ID (the **Address or Launcher ID** tab).
 
 :::warning
 
-If you delete your vault, and fail to retain a copy of its most recent config, then all funds contained within will likely be permanently lost.
+If a vault can't be restored from its address or launcher ID, its config is the only way to restore it. If you delete your account without keeping each vault's latest config, those vaults can't be restored, and any funds in them will likely be permanently lost.
 
 :::
 
