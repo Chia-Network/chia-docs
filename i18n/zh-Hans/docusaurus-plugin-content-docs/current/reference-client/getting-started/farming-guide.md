@@ -6,9 +6,6 @@ slug: /reference-client/getting-started/farming-guide
 
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
-import WalletKeyDetails from '@site/static/img/troubleshooting/wallet_key_details.png';
-import WalletKeysPublic from '@site/static/img/faq/wallet_keys_public_key.png';
-import WalletLogout from '@site/static/img/troubleshooting/wallet_logout.png';
 
 So you want to be a Chia farmer? You've come to the right place!
 
@@ -257,7 +254,7 @@ If you don't want to join a pool, select `Self pool`. This will assign you to a 
 
 :::
 
-Creating a plot NFT requires an on-chain transaction that will cost one mojo. You also need to enter a blockchain fee. Starting with version 2.7.6, farmers by default don't include transactions paying less than 4 mojos per cost in the blocks they create (see [Minimum Fee for Block Inclusion](/chia-blockchain/architecture/mempool/fees/#minimum-block-fee)). A fee of 0.0001 XCH (100,000,000 mojos) meets this minimum and is typically enough to complete your transaction within a few minutes. The faucet's 100 mojos cover the plot NFT's one mojo, but not this fee.
+Creating a plot NFT requires an on-chain transaction that will cost one mojo. You are also recommended to enter a blockchain fee. Depending on how busy the network is, a one-mojo fee is typically enough to complete your transaction within a few minutes. You also need to enter a blockchain fee. Starting with version 2.7.6, farmers by default don't include transactions paying less than 4 mojos per cost in the blocks they create (see [Minimum Fee for Block Inclusion](/chia-blockchain/architecture/mempool/fees/#minimum-block-fee)). A fee of 0.0001 XCH (100,000,000 mojos) meets this minimum and is typically enough to complete your transaction within a few minutes. The faucet's 100 mojos cover the plot NFT's one mojo, but not this fee.
 
 <div style={{ textAlign: 'left' }}>
   <img src="/img/first_plot/11.png" alt="Create a plot NFT" />
@@ -299,7 +296,7 @@ Pools typically require you to wait for 30 minutes before leaving. This is to pr
 
 :::info
 
-Chia's pooling protocol has several significant advantages over pools on other blockchains. Read more about these advantages, as well as the technical details of how the protocol works, in our [pooling section](/chia-blockchain/introduction#矿池pooling).
+Chia's pooling protocol has several significant advantages over pools on other blockchains. Read more about these advantages, as well as the technical details of how the protocol works, in our [pooling section](/docs/chia-blockchain/introduction.md#pooling).
 
 :::
 

@@ -15,7 +15,7 @@ To create plots, you must have:
 
 This page will give a basic overview of how to obtain these values. For a detailed description, see the [Beginner's Guide to Farming](/reference-client/getting-started/farming-guide).
 
-If you already have a wallet with a plot NFT, feel free to skip to the section for [CLI Plotting](#cli-plotting) or [GUI Plotting](#图形用户界面gui生成地块).
+If you already have a wallet with a plot NFT, feel free to skip to the section for [CLI Plotting](#cli-plotting) or [GUI Plotting](#gui-plotting).
 
 ## Public Keys
 
@@ -181,7 +181,7 @@ Later, you can change pools, using the plot NFT you are about to create.
 
 :::
 
-Creating a plot NFT requires an on-chain transaction that will cost one mojo. You are also recommended to enter a blockchain fee. A fee of 0.0001 XCH (100,000,000 mojos) is typically enough to complete your transaction within a few minutes. Starting with version 2.7.6, farmers by default don't include transactions paying less than 4 mojos per cost in the blocks they create, so a fee of one mojo isn't enough (see [Minimum Fee for Block Inclusion](/chia-blockchain/architecture/mempool/fees/#minimum-block-fee)).
+Creating a plot NFT requires an on-chain transaction that will cost one mojo. You are also recommended to enter a blockchain fee. Depending on how busy the network is, a one-mojo fee is typically enough to complete your transaction within a few minutes. You are also recommended to enter a blockchain fee. A fee of 0.0001 XCH (100,000,000 mojos) is typically enough to complete your transaction within a few minutes. Starting with version 2.7.6, farmers by default don't include transactions paying less than 4 mojos per cost in the blocks they create, so a fee of one mojo isn't enough (see [Minimum Fee for Block Inclusion](/chia-blockchain/architecture/mempool/fees/#minimum-block-fee)).
 
 <div style={{ textAlign: 'left' }}>
   <img src="/img/how_to_plot/07.png" alt="Create a plot NFT" />
