@@ -29,13 +29,25 @@ Krunk is a word guessing game where players try to guess each other's chosen wor
 
 ### Guessing Phase
 
-1. **Make Your Guess**: Enter a five-letter word as your guess
+1. **Make Your Guess**: Enter a five-letter word as your guess. Your opponent sees the letters on their copy of your board as you type them (see [Live guesses](#live-guesses))
 2. **Receive Clue**: After each guess, you receive a Wordle-style clue showing:
    - **🟩 Green**: Letter is correct and in the right position
    - **🟧 Orange/Yellow**: Letter is correct but in the wrong position
    - **⬛ Gray/Black**: Letter is not in the word
 3. **Continue Guessing**: Use the clues to make your next guess
 4. **Maximum Guesses**: You have up to 5 guesses to find the word
+
+### Live guesses
+
+Each player has two boards: **Your guesses** (your guesses of the opponent's word) and **Opponent's guesses** (their guesses of your word, titled with the opponent's name when the app knows it). The opponent's board updates live, before a guess is played:
+
+- Letters your opponent is typing appear in the next open row, one keystroke at a time, in the same dashed cells you see while typing
+- Guesses they have queued while waiting for a clue appear above the row they are typing
+- Only guesses are shared. The secret word a player picks is never sent to the opponent until the hand reveals it
+- Letters that stop being refreshed, because the opponent closed the app or lost their connection, disappear from your board after about 10 seconds. They come back once the opponent's updates reach you again
+- When a guess is scored, the clue flips in tile by tile on both players' boards, so the picker watches each clue land the same way the guesser does
+
+Live letters are only for display. They are not game moves, and nothing about them changes the result of a hand.
 
 ### Example Clue
 
@@ -75,6 +87,8 @@ The amount shown at the start is what you'll receive if you guess correctly on t
    - Third guess (or go to finish)
    - Fourth guess (or go to finish)
    - Fifth guess (or go to finish)
+   - Your opponent sees each guess as you type it and each guess you queue while waiting for a clue, and you see theirs. Letters an opponent stops refreshing disappear after about 10 seconds. See [Live guesses](#live-guesses)
+   - Each scored clue flips in tile by tile on both players' boards
 3. **Finish**: Shows results of your guessing. Wait for opponent to finish guessing
 4. **Results Shown**: Results displayed with options to start a new hand or end the session
 5. **Next Hand**: Wait for opponent to start next hand (may be skipped if opponent has already started)
