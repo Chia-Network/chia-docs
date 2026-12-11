@@ -87,7 +87,7 @@ The amount shown at the start is what you'll receive if you guess correctly on t
    - Third guess (or go to finish)
    - Fourth guess (or go to finish)
    - Fifth guess (or go to finish)
-   - Your opponent sees each guess as you type it and each guess you queue while waiting for a clue, and you see theirs. Letters an opponent stops refreshing disappear after about 10 seconds. See [Live guesses](#live-guesses)
+   - Both players see each other's typed and queued guesses live (see [Live guesses](#live-guesses))
    - Each scored clue flips in tile by tile on both players' boards
 3. **Finish**: Shows results of your guessing. Wait for opponent to finish guessing
 4. **Results Shown**: Results displayed with options to start a new hand or end the session
