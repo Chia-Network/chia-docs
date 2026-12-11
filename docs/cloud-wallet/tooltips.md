@@ -37,6 +37,22 @@ This is a vault’s primary key used for signing transactions. It can be either 
 
 This key can only be used for recovering a vault. It cannot be used for signing transactions. Currently it must be a BLS key. In the future, we will also enable passkeys, as well as hardware and software keys from the Chia Signer app.
 
+## Vault Config
+
+Your vault's config is a backup of its setup: its launcher ID, the public keys of its spend and recovery keys, and its recovery settings. It doesn't contain any private keys, so it can't be used to move your funds on its own. You can use it to restore your vault into the Cloud Wallet later, for example after you delete your account.
+
+To download it, open your vault's **More vault actions** menu and select **Settings**, then click **Download Config** in the **Import Details** card. (**Vault Details**, in the same menu, also has a **Download Config** button.) A file called `vault-config-<vault name>.json` is saved to your computer, with any character in the name other than letters, digits, `-` and `_` replaced by `_`. Keep a copy somewhere permanent, such as a password manager.
+
+A recovery changes your vault's setup, so download a new copy after each recovery. Until you do, your vault shows a warning with a **Download** button.
+
+To restore a vault, use **Restore Vault** on your vaults page and choose **Configuration File**. Some vaults can also be restored from their address or launcher ID (the **Address or Launcher ID** tab).
+
+:::warning
+
+If a vault can't be restored from its address or launcher ID, its config is the only way to restore it. If you delete your account without keeping each vault's latest config, those vaults can't be restored, and any funds in them will likely be permanently lost.
+
+:::
+
 ## Transaction Fee
 
 A fee for speeding up your transaction’s confirmation time if the network is busy.
