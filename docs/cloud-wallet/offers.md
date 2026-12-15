@@ -101,7 +101,7 @@ Only share offers with people you intend to trade with. Anyone who has the offer
   <img src="/img/cloud-wallet/offers-06_accept_dark.png" alt="Accept Offer with a pasted offer: you give XCH and receive a token" width="100%" className="theme-image-dark"/>
 </div>
 
-5. Review fees. If the maker included a fee, you may see `Included Fee`. You can also set an `Additional Fee (Optional)` or `Transaction Fee`.
+5. Review fees. If the maker included a fee, you may see `Included fee`. You can also set an `Additional Fee (Optional)` or `Transaction Fee`.
 
 6. Click `Accept Offer`, then confirm and sign (`Sign and Send` for a passkey, or approve the request in the Chia Signer app).
 

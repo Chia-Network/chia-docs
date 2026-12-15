@@ -170,7 +170,7 @@ Your plan sets how many tokens you can issue. The free plan allows up to 50 toke
 
 You can set a display name and ticker (token symbol) for a CAT you hold. This only changes how the token appears in your Cloud Wallet. It does not change the token on the blockchain.
 
-1. Open `Settings`, then open the `Tokens` tab.
+1. Open `Settings`, then open the `Token Details` tab.
 
 2. Click `Add Token Details` (or `Add a token's details` if you have not added any yet).
 
@@ -188,7 +188,7 @@ You can set a display name and ticker (token symbol) for a CAT you hold. This on
 
 4. Click `Add Token Details`.
 
-To change labels later, open the token from Settings → `Tokens` or click `Edit` on the token asset page, update `Display Name` and `Token Symbol`, then click `Update Token Details`. `Asset ID` is read-only when you edit an existing entry.
+To change labels later, open the token from Settings → `Token Details` or click `Edit` on the token asset page, update `Display Name` and `Token Symbol`, then click `Update Token Details`. `Asset ID` is read-only when you edit an existing entry.
 
 ## Troubleshooting
 
@@ -198,6 +198,6 @@ To change labels later, open the token from Settings → `Tokens` or click `Edit
 - If `Issue Token` shows `Amount + fee exceeds available balance`, add XCH to the selected vault or issue fewer tokens. Each token uses 1,000 mojos of XCH
 - If a token card on the `Tokens` page shows `Unsigned`, the issuance was not signed. Open the card's menu and choose `Sign & Submit`, or `Cancel` to discard it
 - If a token card shows `Failed to Issue`, the issuance did not complete. Open the card's menu and choose `Remove`, then issue the token again
-- If `Issue More` or `Melt` is missing, check the token's `Issuance Type` and `Revocable?` values. Only `Multi Issuance` tokens can issue more, and only revocable tokens with a `Balance Held` can be melted
+- If `Issue More` or `Melt` is missing, check the token's `Issuance Type` and `Revocable?` values. Only tokens whose `Issuance Type` shows `Multiple` can issue more, and only revocable tokens with a `Balance Held` can be melted
 - For signing problems, confirm your Chia Signer app or passkey can approve the send request
 - For additional support, use [In App Support](/cloud-wallet/in-app-support)

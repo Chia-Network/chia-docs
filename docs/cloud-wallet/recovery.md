@@ -62,7 +62,7 @@ If you lose both your spend key and your recovery key (with no usable backup), n
   <img src="/img/cloud-wallet/recovery-01_options_dark.png" alt="Recover Vault page with Instant Recovery and Timelocked Recovery" width="100%" className="theme-image-dark"/>
 </div>
 
-3. On `Setup New Keys`, choose for the `Spend Key` and the `Recovery Key` whether to keep the current one or turn on `Create new`. Set the `New Recovery Clawback` (days, hours, minutes; the app recommends at least 12 hours) and, optionally, a `Recovery Reason`.
+3. On `Setup New Keys`, choose for the `Spend Key` and the `Recovery Key` whether to keep the current one or turn on `Create new`. Set the `New Recovery Clawback` (days, hours, minutes; the app recommends at least 12 hours) and, optionally, a `Recovery Reason` (required for a timelocked recovery on a vault that uses a recovery provider).
 
 <div style={{ textAlign: 'left', marginBottom: '1rem' }}>
   <img src="/img/cloud-wallet/recovery-02_instant_light.png" alt="Instant Recovery: Setup New Keys with spend key, recovery key, recovery clawback, and reason" width="100%" className="theme-image-light"/>

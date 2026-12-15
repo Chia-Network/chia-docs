@@ -104,6 +104,17 @@ Open the vault and click **Send XCH**. Enter the destination, amount, and an opt
 - Signer setup and signing: [Chia Signer](/chia-signer/getting-started)
 - Common questions: [FAQ](/cloud-wallet/faq)
 
+## Settings
+
+The **Settings** link is at the bottom of the left sidebar. It opens your account settings, with one tab per area:
+
+- **Account**: your display name and email address, plus the **Time Zone** and **Date Format** cards. See [How do I change the time zone?](/cloud-wallet/faq#how-do-i-change-the-time-zone-used-in-my-emails) and [How do I change the date format?](/cloud-wallet/faq#how-do-i-change-the-date-format-used-in-the-app-and-in-my-emails).
+- **Security**: whether to stay logged in on this device, and the list of your login sessions.
+- **Keys**: the passkeys and Chia Signer app keys registered to your account.
+- **OAuth Apps**: the third-party applications you have connected, with their permissions. See [Manage connected applications](/cloud-wallet/app-integration#manage-connected-applications). Where app registration is available, organization administrators also see a `Built by Your Organization` view here, where they register their own applications. See [App Integration (OAuth)](/cloud-wallet/app-integration).
+- **Token Details**: a display name, symbol and image for the tokens you hold. See [Custom name and ticker](/cloud-wallet/tokens#custom-name-and-ticker).
+- **API Keys**: keys for your own scripts and services. See [Cloud Wallet API](/cloud-wallet/developer-api).
+
 ## Using testnet
 
 Developers can try Cloud Wallet with testnet TXCH at [vault.chiatest.net](https://vault.chiatest.net/). Account and vault setup work the same way as on mainnet. After the vault is created, request TXCH from the [official faucet](https://testnet11-faucet.chia.net/) or the [community faucet](https://txchfaucet.com/) using the vault's receive address. Funds usually arrive within a few minutes.

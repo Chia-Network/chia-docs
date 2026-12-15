@@ -27,15 +27,15 @@ Applications that connect through OAuth are built and run by third parties, not 
 
 ## Register an application
 
-An organization administrator registers an application. The `OAuth Apps` tab only appears in `Settings` for accounts where app registration is available.
+An organization administrator registers an application. In `Settings`, the `OAuth Apps` tab lists the applications connected to your account. For accounts where app registration is available, organization administrators also see a switch at the top of the tab between `Connected to You` and `Built by Your Organization`.
 
 1. Log in to your [Chia Cloud Wallet](https://vault.chia.net/) account.
 
-2. Open `Settings` and select the `OAuth Apps` tab.
+2. Open `Settings`, select the `OAuth Apps` tab and then `Built by Your Organization`.
 
 <div style={{ textAlign: 'left', marginBottom: '1rem' }}>
-  <img src="/img/cloud-wallet/app-integration-01_oauth-apps-empty_light.png" alt="OAuth Apps tab with no apps registered and the Create App button" width="100%" className="theme-image-light"/>
-  <img src="/img/cloud-wallet/app-integration-01_oauth-apps-empty_dark.png" alt="OAuth Apps tab with no apps registered and the Create App button" width="100%" className="theme-image-dark"/>
+  <img src="/img/cloud-wallet/app-integration-01_oauth-apps-empty_light.png" alt="OAuth Apps tab on Built by Your Organization listing a registered app, with the Create App button at the top right" width="100%" className="theme-image-light"/>
+  <img src="/img/cloud-wallet/app-integration-01_oauth-apps-empty_dark.png" alt="OAuth Apps tab on Built by Your Organization listing a registered app, with the Create App button at the top right" width="100%" className="theme-image-dark"/>
 </div>
 
 3. Select `Create App`.
@@ -67,13 +67,13 @@ The `OAuth App Created` dialog shows the `Client ID`. Copy it, because your appl
 
 ### Approval
 
-A new app has the status `Pending` and cannot be used to authorize users until Cloud Wallet approves it. The status on the app's card changes to `Approved`, `Rejected` or `Revoked`. If an app is rejected or revoked, the card shows the reason.
+A new app has the status `Pending` and cannot be used to authorize users until Cloud Wallet approves it. The status on the app's card changes to `Approved`, `Rejected`, `Revoked` or `Suspended`. The card shows the reason whenever one is given, including for a suspended app.
 
 Approval means Chia Network has reviewed the registration. It does not mean Chia Network has audited the application or vouches for it. You are responsible for your application's security and for how it handles users' data and tokens.
 
 <div style={{ textAlign: 'left', marginBottom: '1rem' }}>
-  <img src="/img/cloud-wallet/app-integration-05_oauth-apps-list_light.png" alt="OAuth Apps tab listing an app with the Pending status, its client ID, redirect URIs and requested scopes" width="100%" className="theme-image-light"/>
-  <img src="/img/cloud-wallet/app-integration-05_oauth-apps-list_dark.png" alt="OAuth Apps tab listing an app with the Pending status, its client ID, redirect URIs and requested scopes" width="100%" className="theme-image-dark"/>
+  <img src="/img/cloud-wallet/app-integration-05_oauth-apps-list_light.png" alt="OAuth Apps tab on Built by Your Organization listing a new app with the Pending status next to an Approved app, each with its client ID and its scope and redirect URI counts" width="100%" className="theme-image-light"/>
+  <img src="/img/cloud-wallet/app-integration-05_oauth-apps-list_dark.png" alt="OAuth Apps tab on Built by Your Organization listing a new app with the Pending status next to an Approved app, each with its client ID and its scope and redirect URI counts" width="100%" className="theme-image-dark"/>
 </div>
 
 While an app is `Pending`, an administrator can select `Edit` to change its details or `Delete` to remove it. Once it has been reviewed, the registration can no longer be changed here. Register a new app instead.
@@ -122,12 +122,14 @@ When a scope applies to vaults or another resource type, the consent screen asks
 
 OAuth uses the authorization code flow with PKCE (`S256`). The endpoints are on the same host as the GraphQL API. The examples use testnet, so replace `api.vault.chiatest.net` with `api.vault.chia.net` for mainnet.
 
-| Purpose                    | Method and path  |
-| -------------------------- | ---------------- |
-| Authorization              | `GET /authorize` |
-| Token exchange and refresh | `POST /token`    |
-| Token revocation           | `POST /revoke`   |
-| GraphQL                    | `POST /graphql`  |
+| Purpose                    | Method and path                  |
+| -------------------------- | -------------------------------- |
+| Authorization              | `GET /api/auth/oauth2/authorize` |
+| Token exchange and refresh | `POST /api/auth/oauth2/token`    |
+| Token revocation           | `POST /api/auth/oauth2/revoke`   |
+| GraphQL                    | `POST /graphql`                  |
+
+The short paths `/authorize`, `/token` and `/revoke` on the same host also work, and the curl examples below use them.
 
 OAuth libraries that read server metadata can use `/api/auth/.well-known/oauth-authorization-server` on the same host. The issuer is `https://<host>/api/auth`, which is also the `iss` parameter on the callback.
 
@@ -146,7 +148,9 @@ const codeChallenge = createHash("sha256")
   .update(codeVerifier)
   .digest("base64url");
 
-const authorizeUrl = new URL("https://api.vault.chiatest.net/authorize");
+const authorizeUrl = new URL(
+  "https://api.vault.chiatest.net/api/auth/oauth2/authorize",
+);
 authorizeUrl.searchParams.set("client_id", clientId);
 authorizeUrl.searchParams.set("redirect_uri", redirectUri);
 authorizeUrl.searchParams.set("response_type", "code");
@@ -243,11 +247,11 @@ Authorization errors redirect to your registered callback with an `error` parame
 
 Users stay in control of what they have connected. Connected applications are run by third parties, so review this list from time to time and disconnect anything you don't recognize or no longer use.
 
-1. Open `Settings` and select the `Applications` tab. It lists every application the user has connected, with a summary of what each can do and when it was connected. If nothing is connected, the tab says so.
+1. Open `Settings` and select the `OAuth Apps` tab. It lists every application the user has connected, with a summary of what each can do and when it was connected. If nothing is connected, the tab says so. An organization administrator finds this list under `Connected to You`.
 
 <div style={{ textAlign: 'left', marginBottom: '1rem' }}>
-  <img src="/img/cloud-wallet/app-integration-02_applications-empty_light.png" alt="Applications tab with no applications connected to the account" width="100%" className="theme-image-light"/>
-  <img src="/img/cloud-wallet/app-integration-02_applications-empty_dark.png" alt="Applications tab with no applications connected to the account" width="100%" className="theme-image-dark"/>
+  <img src="/img/cloud-wallet/app-integration-02_applications-empty_light.png" alt="OAuth Apps tab with no applications connected to the account" width="100%" className="theme-image-light"/>
+  <img src="/img/cloud-wallet/app-integration-02_applications-empty_dark.png" alt="OAuth Apps tab with no applications connected to the account" width="100%" className="theme-image-dark"/>
 </div>
 
 2. Select an application to open its details. `Access by Resource` lists the permissions it holds, grouped by resource type.

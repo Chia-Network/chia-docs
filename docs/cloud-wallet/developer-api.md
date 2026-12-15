@@ -16,7 +16,7 @@ Each network has one GraphQL endpoint. Build and test on testnet, then switch th
 | Testnet11 | `https://api.vault.chiatest.net/graphql` | `wss://api.vault.chiatest.net/graphql` |
 | Mainnet   | `https://api.vault.chia.net/graphql`     | `wss://api.vault.chia.net/graphql`     |
 
-To get a testnet account and TXCH, see `Using testnet` in [Getting Started](/cloud-wallet/getting-started).
+To get a testnet account and TXCH, see [Using testnet](/cloud-wallet/getting-started#using-testnet) in Getting Started.
 
 ## Authentication
 
