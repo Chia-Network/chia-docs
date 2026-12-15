@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#122957">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.13.24/dist/katex.min.css" integrity="sha384-odtC+0UGzzFL/6PNoE8rX/SPcQDXBJ+uRepguP4QkPCm2LBxH3FA3y+fKSiJ+AmM" crossorigin="anonymous">
 <script src="/js/matomo.js" async defer="defer"></script><link rel="stylesheet" href="/assets/css/styles.b198d3dc.css">
-<script src="/assets/js/runtime~main.dc270599.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.bc55f19f.js" defer="defer"></script>
 <script src="/assets/js/main.fed1e091.js" defer="defer"></script>
 </head>
 <body>
@@ -23,6 +23,7 @@
 <p>However, with the release of newer plotters such as BladeBit CUDA, it now only takes a few minutes to create a plot. If the plotting software waited for the plot to be copied to an HDD before creating the next plot, the plotter would be idle nearly 90% of the time!</p>
 <p>Luckily, a few community members have created scripts to automate the plot-moving process. This page will show you how to use these tools. If you still prefer a manual process, we will cover that as well.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="automated">Automated<a href="#automated" class="hash-link" aria-label="Direct link to Automated" title="Direct link to Automated" translate="no">​</a></h2>
+<p>Two community scripts move finished plots off the plotting SSD for you: Plow moves plots to a set of HDDs as they are created, and Plotman manages the whole plotting pipeline, including moving plots.</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="plow">Plow<a href="#plow" class="hash-link" aria-label="Direct link to Plow" title="Direct link to Plow" translate="no">​</a></h3>
 <ul>
 <li class=""><a href="https://github.com/lmacken/plow" target="_blank" rel="noopener noreferrer" class="">GitHub link</a></li>
@@ -49,8 +50,10 @@
 <p>If you are using the command line, run the following command to get the mnemonic phrase:</p>
 <div class="language-bash chia-code-bar chia-code-label codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#122957;--prism-background-color:#eef0f5"><div class="codeBlockTitle_OeMC">Bash</div><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#122957;background-color:#eef0f5"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#122957"><span class="token plain">chia keys show --show-mnemonic-seed</span><br></div></code></pre></div></div>
 <p>On the GUI, you can do this by logging out and clicking the options button on your wallet. Click <strong>Details</strong> and reveal the seed phrase.</p>
-<p>Next, import the mnemonic phrase on the new machine through the GUI or by using the following command:</p>
-<div class="language-bash chia-code-bar chia-code-label codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#122957;--prism-background-color:#eef0f5"><div class="codeBlockTitle_OeMC">Bash</div><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#122957;background-color:#eef0f5"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#122957"><span class="token plain">chia keys add &#x27;mnemonic&#x27;</span><br></div></code></pre></div></div>
+<p>Next, import the mnemonic phrase on the new machine through the GUI or by using the following command, then paste the 24 words at the prompt:</p>
+<div class="language-bash chia-code-bar chia-code-label codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#122957;--prism-background-color:#eef0f5"><div class="codeBlockTitle_OeMC">Bash</div><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#122957;background-color:#eef0f5"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#122957"><span class="token plain">chia keys add</span><br></div></code></pre></div></div>
+<p>If you saved the mnemonic phrase to a file, pass the file instead of typing the phrase at the prompt:</p>
+<div class="language-bash chia-code-bar chia-code-label codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#122957;--prism-background-color:#eef0f5"><div class="codeBlockTitle_OeMC">Bash</div><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#122957;background-color:#eef0f5"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#122957"><span class="token plain">chia keys add -f /path/to/mnemonic.txt</span><br></div></code></pre></div></div>
 <p>Finally, you will need to move the plot file to the new machine and add the directory to the config.</p>
 <p>If you are using the command line, run the following command to add the directory:</p>
 <div class="language-bash chia-code-bar chia-code-label codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#122957;--prism-background-color:#eef0f5"><div class="codeBlockTitle_OeMC">Bash</div><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#122957;background-color:#eef0f5"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#122957"><span class="token plain">chia plots add -d &#x27;/path/to/directory&#x27;</span><br></div></code></pre></div></div>
