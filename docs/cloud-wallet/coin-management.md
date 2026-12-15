@@ -70,7 +70,7 @@ Split turns one or more selected coins into smaller coins. This is useful when y
 3. Review the selected coins and set a `Fee` if needed.
 
 4. Choose how to split:
-   - Leave `Split by Coin Value` (or `Split by Token Value`) off to set `Number of Coins to Create` (2 to 500)
+   - Leave `Split by Coin Value` (or `Split by Token Value`) off to set `Number of Coins to Create` (2 to 300 for XCH, 2 to 100 for standard tokens, 2 to 80 for revocable tokens)
    - Turn `Split by Coin Value` (or `Split by Token Value`) on to set `Value of Each New Coin` (or `Value of Each New Token`)
 
 5. Review `Output Coins` (or `Output Tokens`) and any remainder, then click `Submit`.
@@ -103,7 +103,7 @@ Combine merges two or more selected coins into one.
 
 5. Confirm the `Combine Coins` signature request (`Sign and Send` for a passkey, or approve the request in the Chia Signer app).
 
-A single combine can include up to 500 XCH coins or 100 tokens. If you select too many, reduce the selection and combine in batches. If the fee would make the output amount zero or negative, lower the fee.
+A single combine can include up to 500 XCH coins, 100 standard tokens or 50 revocable tokens. If you select too many, reduce the selection and combine in batches. If the fee would make the output amount zero or negative, lower the fee.
 
 ## Sweep coins
 
@@ -113,7 +113,7 @@ A single combine can include up to 500 XCH coins or 100 tokens. If you select to
 
 2. Set `Maximum Coin Amount` (or `Maximum Token Amount`). Only coins at or below that amount are included.
 
-3. Set `Maximum Number of Coins` (or `Maximum Number of Tokens`). The limit is 500 for XCH and 100 for tokens.
+3. Set `Maximum Number of Coins` (or `Maximum Number of Tokens`). The limit is 500 for XCH, 100 for standard tokens and 50 for revocable tokens.
 
 4. Set a `Fee` if needed, then click `Sweep`.
 

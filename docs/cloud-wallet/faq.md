@@ -30,10 +30,12 @@ You can refer to our [Getting Started Guide](/cloud-wallet/getting-started) for 
 ### How is the Cloud Wallet different from other wallets?
 
 The Cloud Wallet comes with several advantages versus existing wallets that support Chia assets:
-CNI runs several dedicated nodes to support the wallet. This means that the wallet is always synced.
-Cloud Wallet assets are secured in a vault instead of with a single BLS key. Vaults are described in detail below, but their primary advantage is that they use multiple keys, which makes them more secure than single-key wallets.
 
-Cloud Wallet vaults can be secured with either a passkey or with the Chia Signer app, which is described in detail below.
+- CNI runs several dedicated nodes to support the wallet. This means that the wallet is always synced.
+
+- Cloud Wallet assets are secured in a vault instead of with a single BLS key. Vaults are described in detail below, but their primary advantage is that they use multiple keys, which makes them more secure than single-key wallets.
+
+- Cloud Wallet vaults can be secured with either a passkey or with the Chia Signer app, which is described in detail below.
 
 ### Will the Cloud Wallet replace the reference wallet?
 
@@ -49,11 +51,11 @@ A passkey provides a way to log onto websites and apps without a username and pa
 
 ### How does the Cloud Wallet use passkeys?
 
-Two ways – as a replacement for logging in with your email and password, and as a vault signer.
+Two ways: as a replacement for logging in with your email and password, and as a vault signer.
 
 ### What is a vault?
 
-A vault is a new way to custody your assets on Chia's blockchain. Instead of securing your XCH, CATs, NFTs, etc with a single key, a vault uses multiple keys and more advanced custody rules. The current iteration of Chia vaults have two keys – one for signing transactions (either a passkey or a hardware key from the Chia Signer app), and one for recovery purposes (a BLS key).
+A vault is a new way to custody your assets on Chia's blockchain. Instead of securing your XCH, CATs, NFTs, etc with a single key, a vault uses multiple keys and more advanced custody rules. The current iteration of Chia vaults have two keys, one for signing transactions (either a passkey or a hardware key from the Chia Signer app), and one for recovery purposes (a BLS key).
 
 ### What is the advantage of using a vault instead of a wallet?
 
@@ -75,9 +77,9 @@ In the reference wallet, the key used for signing transactions is located on the
 
 We plan to release three tiers with the Cloud Wallet:
 
-- Free Tier – currently available, albeit in beta form. It includes one vault, with a single key for spending and a single key for recovery. The free tier will provide easy onboarding for new users, and will offer a more secure solution than what exists in most of the industry.
-- Prosumer Tier (coming soon) – will include support for multisig vaults, as well as some advanced trading tools. This will be the perfect solution for individuals and small groups who want to share custody, as well as for high-frequency traders. It will be available for a monthly fee.
-- Enterprise Tier (coming soon) – will provide custody, management, and support solutions for large enterprises.
+- Free Tier (currently available, albeit in beta form). It includes one vault, with a single key for spending and a single key for recovery. The free tier will provide easy onboarding for new users, and will offer a more secure solution than what exists in most of the industry.
+- Pro Tier (coming soon). It will include support for multisig vaults, as well as some advanced trading tools. This will be the perfect solution for individuals and small groups who want to share custody, as well as for high-frequency traders. It will be available for a monthly fee.
+- Enterprise Tier (coming soon). It will provide custody, management, and support solutions for large enterprises.
 
 ### Are you planning to improve upon the existing vault technology?
 
@@ -103,7 +105,7 @@ Open your account settings and use the `Time Zone` card. Choose `Automatic` to f
 
 Dates and times shown in the app, including transaction and activity lists and the date filters and date pickers (which count days in this zone), and in your emails, including watchtower alert and digest emails, use this zone. A saved change applies right away, without reloading the page.
 
-With `Automatic`, the app saves the zone of the browser you are using whenever it changes. If a saved zone is not known to your browser, the app shows times in the browser's zone instead.
+With `Automatic`, `Save` stores the zone of the browser you are using at that moment. Press `Save` again after you change zones. If a saved zone is not known to your browser, the app shows times in the browser's zone instead.
 
 ### How do I change the date format used in the app and in my emails?
 
@@ -309,7 +311,7 @@ Yes
 
 ### Who can use Buy XCH?
 
-Buy XCH is currently available for users with US based, ACH-enabled bank accounts compatible with Stripes payment system. We are working to expand to other regions.
+Buy XCH is currently available for users with US based, ACH-enabled bank accounts compatible with Stripe's payment system. We are working to expand to other regions.
 
 ### How does the Buy XCH Process work?
 

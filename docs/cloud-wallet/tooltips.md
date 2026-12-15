@@ -29,13 +29,27 @@ Instant Recovery is only available when you still possess your vault's spend key
 
 If you no longer have access to your vault's spend key, then you can perform a Timelocked Recovery by using your vault's recovery key. For example, if you use the Chia Signer app and your phone is lost, damaged, or stolen, you can change your vault's spend key to a new device. You will need to sign the recovery transaction with your vault's recovery key. You will also need to wait for the recovery clawback to expire before you can complete the recovery.
 
+<a id='custody-key'></a>
+
 ## Spend Key
 
 This is a vault’s primary key used for signing transactions. It can be either a passkey or a hardware key from the Chia Signer app.
 
 ## Recovery Key
 
-This key can only be used for recovering a vault. It cannot be used for signing transactions. Currently it must be a BLS key. In the future, we will also enable passkeys, as well as hardware and software keys from the Chia Signer app.
+This key can only be used for recovering a vault. It cannot be used for signing transactions. The current recovery key types are `App (Software key)` (a software key stored in the Chia Signer app) and `Recovery phrase` (24 words you copy yourself). Both are described under [Key Types](#key-types).
+
+## Memos
+
+A memo is an optional note saved with a send. Enter it in the `Memo` field on the Send, Send CAT and Send NFT forms (up to 100 characters) to help the recipient identify the payment. Anything you enter is publicly visible on the blockchain. A send with a clawback can also carry a memo; see the [Send Clawback](/cloud-wallet/send-clawback) guide.
+
+## Address Book {#contact}
+
+A contact is a saved name for an address. Once you add one, you can pick it as the recipient when you send instead of pasting the address. Step-by-step instructions are in the [Address Book](/cloud-wallet/address-book) guide.
+
+## Restore Vault
+
+Restoring brings a vault that was deleted from your account, or created in another account, back into the Cloud Wallet. On your vaults page, choose `Restore Vault from Config` (on the `Create Vault` menu, or the `Restore` card if you have no vaults yet). In the `Restore Vault` dialog, drop or select the vault's configuration file, give the vault a name and click `Continue`. Then prove the vault is yours by signing a one-time challenge with any one of its keys: `Sign with Passkey`, `Use Chia Signer App`, `Enter Recovery Phrase`, or link the key from the Chia Signer app. If you no longer hold a spend key for the vault, you cannot send from it until you perform a [Recovery](/cloud-wallet/recovery).
 
 ## Transaction Fee
 
@@ -88,7 +102,7 @@ Create a hardware-backed key in your device's secure hardware (Secure Enclave on
 
 #### Bottom Line
 
-We recommend that you use this key type as a spend key, but not as a recovery key in most situations.
+We recommend that you use this key type as a spend key. It cannot be used as a recovery key yet.
 
 #### Usage Details
 
@@ -103,11 +117,8 @@ We recommend that you use this key type as a spend key, but not as a recovery ke
 
 **As a recovery key**
 
-- **Allowed: Yes**
-- **Recommended: No in most circumstances**
-- The hardware key cannot be copied, which means that if you lose it, it's gone forever
-- If you use a hardware key as your vault's only recovery key, then you risk not being able to recover your funds
-- This key type could be used as one of several recovery keys in a multisig vault, where losing a single key would not be catastrophic
+- **Allowed: No**
+- Planned.
 
 ### App (Software key)
 
@@ -139,7 +150,7 @@ This key type may not be used as a spend key. It is our recommended recovery key
 
 ### Recovery phrase
 
-This is the same key type as `App (Software key)` but instead of storing the key in your Chia Signer app, the mnemonic phrase will be be displayed for you to copy.
+This is the same key type as `App (Software key)` but instead of storing the key in your Chia Signer app, the mnemonic phrase will be displayed for you to copy.
 
 #### Bottom Line
 
@@ -166,7 +177,7 @@ A passkey is a replacement for a password. It can be stored in many different fo
 
 #### Bottom Line
 
-We recommend using a passkey as a spend key if you are unable to use the Chia Signer app. We don't recommend using it as a recovery key in most situations.
+We recommend using a passkey as a spend key if you are unable to use the Chia Signer app. It cannot be used as a recovery key yet.
 
 #### Usage Details
 
@@ -181,11 +192,8 @@ We recommend using a passkey as a spend key if you are unable to use the Chia Si
 
 **As a recovery key**
 
-- **Allowed: Yes**
-- **Recommended: No in most circumstances**
-- A passkey cannot be copied, which means that if you lose it, it's gone forever
-- If you use a passkey as your vault's only recovery key, then you risk not being able to recover your funds
-- This key type could be used as one of several recovery keys in a multisig vault, where losing a single key would not be catastrophic
+- **Allowed: No**
+- Planned.
 
 ### Vault
 
