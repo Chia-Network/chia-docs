@@ -92,9 +92,11 @@ You can find the documentation for the `check` command on the [Plots CLI](/refer
 
 Block Validation Time
 
+At log level `INFO`, the full node reports how long it took to validate each unfinished block it receives in a line that contains `validation time: <seconds> seconds` (the `Farmed unfinished_block` and `Added unfinished_block` lines). If validating a finished block takes more than 2 seconds, the node also logs a `WARNING` line that contains `Block validation:`.
+
 - Linux/macOS:
-  - `grep -o "Block validation time: .* seconds" .chia/mainnet/log/debug.log |sort -rV | head -n 10`
+  - `grep -o "validation time: [0-9.]* seconds" ~/.chia/mainnet/log/debug.log | sort -rV | head -n 10`
   - For a fancy grep `apt install st-console` then run:
-    - `grep "Block validation time:" ~/.chia/mainnet/log/debug.log* | awk '{print $8}' | st-console --summary -N`
+    - `grep -oh "validation time: [0-9.]*" ~/.chia/mainnet/log/debug.log* | awk '{print $3}' | st-console --summary -N`
 - Windows Powershell:
-  - `Select-String -Path "~\.chia\mainnet\log\debug.log" -Pattern "Block validation time:" | Select-Object -Last 10` (change 10 to the number of lines you wish to return)
+  - `Select-String -Path "~\.chia\mainnet\log\debug.log" -Pattern "validation time:" | Select-Object -Last 10` (change 10 to the number of lines you wish to return)
