@@ -186,52 +186,63 @@ sh install.sh
 
 # Initialize
 chia init
-. ./activate
 
 # Install timelord
 sh install-timelord.sh
 
 # Start timelord (skip this step and proceed below if installing a bluebox or ASIC timelord)
 chia start node timelord
+```
 
-# Bluebox timelord setup
-Once you build the Timelord with `sh install-timelord.sh` in the virtual environment, you will need to make some changes to `~/.chia/VERSION/config.yaml`.
+The steps above build a software timelord. A bluebox or ASIC timelord uses the same build, followed by the extra configuration below.
+
+#### Bluebox timelord setup
+
+Once you build the Timelord with `sh install-timelord.sh` in the virtual environment, make the following changes to `~/.chia/mainnet/config/config.yaml`:
+
 - In the `timelord:` section, set `bluebox_mode:` to `True`.
-(Note: It is possible to run a bluebox timelord on a separate machine from your full node. If you wish to run them separately, make the change listed below on your full node machine.)
-- In the `full_node:` section and set `send_uncompact_interval:` to something greater than 0. We recommend `300` seconds there so that your Bluebox has some time to prove through a lot of the un-compacted Proofs of Time before the node drops more into its lap.
+- In the `full_node:` section, set `send_uncompact_interval:` to a value greater than 0. We recommend `300` seconds, so that your Bluebox has some time to prove through a lot of the un-compacted Proofs of Time before the node drops more into its lap.
 
-# Additional config.yaml change ONLY for running a bluebox timelord on a separate machine from full node
-- In the config.yaml of your bluebox timelord, go to the 'timelord:' section under 'full_node_peers' and, modify the 'host' value from 'localhost' to the local IP of your full node (i.e. 192.168.1.3)
+It is possible to run a bluebox timelord on a separate machine from your full node. In that case, make the `send_uncompact_interval` change on your full node machine, and make one more change in the `config.yaml` of your bluebox timelord: in the `timelord:` section, under `full_node_peers`, change the `host` value from `localhost` to the local IP of your full node (for example `192.168.1.3`).
 
-## Start the daemon, timelord-launcher, timelord, and node for a Bluebox timelord + full node running on the same device
+Start the daemon, timelord-launcher, timelord, and node for a Bluebox timelord and full node running on the same device:
+
+```bash
 chia start node timelord
+```
 
-## Start the daemon, timelord-launcher, and timelord for a Bluebox timelord connecting to a separate full node
+Start the daemon, timelord-launcher, and timelord for a Bluebox timelord connecting to a separate full node:
+
+```bash
 chia start timelord-launcher-only timelord-only
+```
 
-Note - The default settings may otherwise work but if the total effort is a little too much for whatever machine you are on you can also lower the `process_count:` from 3 to 2, or even 1, in the `timelord_launcher:` section. You know it is working if you see `VDF Client: Sent proof` in your logs at INFO level.
+The default settings may otherwise work, but if the total effort is a little too much for the machine you are on, you can also lower the `process_count:` from 3 to 2, or even 1, in the `timelord_launcher:` section. You know it is working if you see `VDF Client: Sent proof` in your logs at INFO level.
 
-# ASIC timelord setup: install the timelord repo, run the timelord-only chia service, and run the ASIC software
-## Install packages
+#### ASIC timelord setup
+
+An ASIC timelord runs the timelord-only chia service next to the ASIC software. Install the hw vdf repository, then launch both:
+
+```bash
+# Install packages
 sudo apt-get update
 sudo apt-get install ca-certificates curl gnupg
 
-## Add GPG key
+# Add GPG key
 curl -sL https://repo.chia.net/FD39E6D3.pubkey.asc | sudo gpg --dearmor -o /usr/share/keyrings/chia.gpg
 
-## Set up hw vdf repository (for clusters the chia software is only needed on the main machine all other hosts need the hw vdf repo)
+# Set up hw vdf repository (for clusters the chia software is only needed on the main machine all other hosts need the hw vdf repo)
 echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/chia.gpg] https://repo.chia.net/chiavdf-hw/debian/ stable main" | sudo tee /etc/apt/sources.list.d/chiavdf-hw.list > /dev/null
 sudo apt-get update
 
-## Install ASIC repo
+# Install ASIC repo
 sudo apt-get install chiavdf-hw
 
 # Launch the ASIC timelord services (for clusters verify the IP address is correct and launch with only 1 VDF for each)
 hw_vdf_client --ip 127.0.0.1 8000 3
 
-## Launch the timelord-only chia service (for clusters only the main machine should be running the node and timelord services)
+# Launch the timelord-only chia service (for clusters only the main machine should be running the node and timelord services)
 chia start node timelord-only
-
 ```
 
 ---

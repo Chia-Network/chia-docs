@@ -86,7 +86,7 @@ chia passphrase hint set "Summer of 2020"
 Removing a passphrase hint. This command will fail if a passphrase and passphrase hint haven't been previously set:
 
 ```
-chia passphrase hint delete
+chia passphrase hint remove
 ```
 
 Displaying a passphrase hint. This command will fail if a passphrase and passphrase hint haven't been previously set:
@@ -97,12 +97,12 @@ chia passphrase hint display
 
 ### Reading Passphrases From a File
 
-Passphrases may be accessed from a file (or file descriptor on macOS/Linux) to assist with automated workflows. Note that whitespace is not stripped from the passphrase when read from a file.
+Passphrases may be accessed from a file (or file descriptor on macOS/Linux) to assist with automated workflows. Trailing carriage returns and line feeds are removed from the passphrase when it is read from a file, so a file that ends with a newline works as expected. Other whitespace, including leading or trailing spaces, is kept. To change which trailing characters are removed, set the `CHIA_PASSPHRASE_STRIP_TRAILING_CHARS` environment variable to the characters to strip.
 
-Reading the passphrase from a file:
+Reading the passphrase from a file (leave the path unquoted so that your shell expands `~`):
 
 ```
-chia --passphrase-file "~/.my_chia_passphrase" keys show
+chia --passphrase-file ~/.my_chia_passphrase keys show
 ```
 
 Reading the passphrase from another process (on macOS/Linux):
@@ -117,8 +117,4 @@ On macOS and Windows, an option is available to save the passphrase to the OS-pr
 
 To facilitate downgrading to a prior version of Chia, keys will be left intact in their old locations after migration (unless migrating from the command line, and the option to delete old keys was selected).
 
-If necessary, it's possible to temporarily disable passphrase support as well as usage of the new keyring. To disable passphrase and keyring support, set the `CHIA_PASSPHRASE_SUPPORT` environment variable to `false` and run Chia as you normally would. Once disabled, Chia will use the old location for key retrieval and storage.
-
-```
-export CHIA_PASSPHRASE_SUPPORT=false; chia start farmer
-```
+Passphrase and keyring support cannot be turned off. Earlier releases read a `CHIA_PASSPHRASE_SUPPORT` environment variable to disable them, but current versions of Chia no longer read it.

@@ -16,6 +16,8 @@ Luckily, a few community members have created scripts to automate the plot-movin
 
 ## Automated
 
+Two community scripts move finished plots off the plotting SSD for you: Plow moves plots to a set of HDDs as they are created, and Plotman manages the whole plotting pipeline, including moving plots.
+
 ### Plow
 
 - [GitHub link](https://github.com/lmacken/plow)
@@ -67,10 +69,16 @@ chia keys show --show-mnemonic-seed
 
 On the GUI, you can do this by logging out and clicking the options button on your wallet. Click **Details** and reveal the seed phrase.
 
-Next, import the mnemonic phrase on the new machine through the GUI or by using the following command:
+Next, import the mnemonic phrase on the new machine through the GUI or by using the following command, then paste the 24 words at the prompt:
 
 ```bash
-chia keys add 'mnemonic'
+chia keys add
+```
+
+If you saved the mnemonic phrase to a file, pass the file instead of typing the phrase at the prompt:
+
+```bash
+chia keys add -f /path/to/mnemonic.txt
 ```
 
 Finally, you will need to move the plot file to the new machine and add the directory to the config.

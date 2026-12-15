@@ -19,7 +19,7 @@ If you want to run the Chia blockchain mainnet, use the [mainnet installation](/
 ### Prerequisites
 
 - Minimum Chia version is 2.1.0 [installed](/docs/reference-client/install-and-setup/installation.md).
-- All chia processes have been stopped with `chia stop all-d`.
+- All chia processes have been stopped with `chia stop all -d`.
 
 ### Configure Chia for testnet
 
@@ -46,7 +46,7 @@ https://docs.chia.net/reference-client/troubleshooting/node-syncing/#using-the-o
 chia start farmer
 
 # Check sync status
-chia show -s`
+chia show -s
 
 # Once the node is synced, you can check the wallet status
 chia wallet show
@@ -96,26 +96,20 @@ export CHIA_ROOT=~/.chia/testnet
 # Initialize testnet
 chia init
 
-# Configure Chia for the currently-active testnet
+# Configure Chia for the currently-active testnet.
+# This also moves the full node's peer-to-peer port from 8444 to 58444 and points
+# the farmer and wallet at it, so the full node port needs no further change.
 chia configure --testnet true
 
 # Edit the file `~/.chia/testnet/config/config.yaml` and set the following fields to the new port values.
 # Use the ports listed or choose any you desire as long as they are different than the default values for mainnet.
+# The harvester and wallet do not listen on a port of their own, so only the farmer port and the RPC ports change.
 
 yq -i -y '.daemon_port = 55401' ~/.chia/testnet/config/config.yaml
 yq -i -y '.ui.daemon_port = 55401' ~/.chia/testnet/config/config.yaml
 
-yq -i -y '.ui.port = 8802' ~/.chia/testnet/config/config.yaml
-
 yq -i -y '.farmer.port = 8547' ~/.chia/testnet/config/config.yaml
-yq -i -y '.full_node.farmer_peer.port = 8547' ~/.chia/testnet/config/config.yaml
-yq -i -y '.harvester.farmer_peer.port = 8547' ~/.chia/testnet/config/config.yaml
-
-yq -i -y '.harvester.port = 8548' ~/.chia/testnet/config/config.yaml
-yq -i -y '.farmer.harvester_peer.port = 8548' ~/.chia/testnet/config/config.yaml
-
-yq -i -y '.wallet.port = 8649' ~/.chia/testnet/config/config.yaml
-yq -i -y '.full_node.wallet_peer.port = 8649' ~/.chia/testnet/config/config.yaml
+yq -i -y '.harvester.farmer_peers[0].port = 8547' ~/.chia/testnet/config/config.yaml
 
 yq -i -y '.full_node.rpc_port = 8800' ~/.chia/testnet/config/config.yaml
 yq -i -y '.ui.rpc_port = 8800' ~/.chia/testnet/config/config.yaml
