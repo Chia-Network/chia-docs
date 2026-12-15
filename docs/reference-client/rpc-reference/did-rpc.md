@@ -52,9 +52,11 @@ Request Parameters: None
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc wallet get_routes
 ```
+````
 
 Response:
 
@@ -72,52 +74,63 @@ Functionality: Create a new DID wallet (From the Chia wallet RPC endpoint)
 
 Usage: chia rpc wallet [OPTIONS] create_new_wallet [REQUEST]
 
-Note: This is part of the wallet RPC API. It is included here to document the only way in which to create a new DID with an RPC. Because `backup_dids` is required, you must already have access to a DID in order to run this RPC. If you do not already have a DID, then run the CLI command to create a DID wallet instead.
+Note: This is part of the wallet RPC API. It is included here to document the only way in which to create a new DID with an RPC. Recovery options are no longer supported, so a new DID is created without backup DIDs and you do not need an existing DID to run this RPC. The wallet also creates an NFT wallet bound to the new DID. The CLI equivalent is `chia wallet did create` on the [DID CLI page](/reference-client/cli-reference/did-cli).
+
+The request still accepts `did_type: recovery` with a `backup_data` string from `did_create_backup_file`. That creates a DID wallet that only waits for a recovery spend, and the RPCs that performed the spend (`did_recovery_spend` and `did_create_attest`) were removed in Chia 2.5.7, so the wallet never takes control of the DID. To bring back a DID whose wallet is missing, use [`did_find_lost_did`](#did_find_lost_did) instead.
 
 Options:
 
-| Short Command | Long Command | Type | Required | Description                                                         |
-| :------------ | :----------- | :--- | :------- | :------------------------------------------------------------------ |
-| -j            | --json-file  | TEXT | False    | Instead of REQUEST, provide a json file containing the request data |
-| -h            | --help       | None | False    | Show a help message and exit                                        |
+| Short Command | Long Command | Type     | Required | Description                                                                           |
+| :------------ | :----------- | :------- | :------- | :------------------------------------------------------------------------------------ |
+| -j            | --json-file  | FILENAME | False    | Optionally instead of REQUEST you can provide a json file containing the request data |
+| -h            | --help       | None     | False    | Show a help message and exit                                                          |
 
 Request Parameters:
 
-| Parameter                | Required | Description                                                                                                                 |
-| :----------------------- | :------- | :-------------------------------------------------------------------------------------------------------------------------- |
-| wallet_type              | True     | This must be set to `did_wallet` in order to create a DID wallet                                                            |
-| did_type                 | True     | Set this to `new` to create a new DID                                                                                       |
-| amount                   | True     | Number of mojos to add to the DID initially. Minimum value is `1`                                                           |
-| backup_dids              | True     | A list of DIDs to be used for recovery. Must match actual DIDs                                                              |
-| num_of_backup_ids_needed | True     | The number of backup DIDs required for recovery. Minimum value is `1`, maximum value is the number of DIDs in `backup_dids` |
-| fee                      | False    | An optional blockchain fee, in mojos                                                                                        |
+| Parameter   | Required | Description                                                                                                                                                             |
+| :---------- | :------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| wallet_type | True     | This must be set to `did_wallet` in order to create a DID wallet                                                                                                        |
+| did_type    | True     | Set this to `new`. `recovery` is still accepted but cannot complete a recovery. See the note above                                                                      |
+| amount      | True     | Mojos to lock in the DID coin. Must be odd (`1` is typical) and within the standard wallet's confirmed balance. Required with `did_type: new`, rejected with `recovery` |
+| metadata    | False    | A JSON object of string keys and values to store in the DID. Rejected with `did_type: recovery` [Default: `{}`]                                                         |
+| wallet_name | False    | A name for the new DID wallet. If omitted, the wallet generates one. Ignored with `did_type: recovery`                                                                  |
+| backup_data | False    | The backup string from `did_create_backup_file`. Required with `did_type: recovery`, rejected with `new`                                                                |
+| backup_dids | False    | Not used. Recovery options are no longer supported, and the request is rejected if this is set                                                                          |
+| fee         | False    | An optional blockchain fee, in mojos                                                                                                                                    |
 
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
-chia rpc wallet create_new_wallet '{"wallet_type": "did_wallet", "did_type": "new", "amount": 1, "backup_dids": ["did:chia:13p5fdxgm8e2pngdwp8m088t0etp7rgzx9ye2ju8v5ackcyg7t9nqx2um83"], "num_of_backup_ids_needed": 1, "fee": 10000000}'
+chia rpc wallet create_new_wallet '{"wallet_type": "did_wallet", "did_type": "new", "amount": 1, "fee": 10000000}'
 ```
+````
 
-Response:
+Response. Like every transaction endpoint, this one also returns the `transactions` and `unsigned_transactions` lists, which are not shown here:
 
-```
+````mdx-code-block
+```json
 {
-    "my_did": "did:chia:1pzrm9dyhvu8hmqyzqmy0v3wyp7cn98jlxk49jv7mgkhvk229erhqmh6c2m",
-    "success": true,
-    "type": 8,
-    "wallet_id": 2
+  "my_did": "did:chia:1pzrm9dyhvu8hmqyzqmy0v3wyp7cn98jlxk49jv7mgkhvk229erhqmh6c2m",
+  "success": true,
+  "type": "DECENTRALIZED_ID",
+  "wallet_id": 2
 }
 ```
+````
 
 Show the newly created DID wallet:
 
+````mdx-code-block
 ```bash
 chia wallet show
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```
 Wallet height: 1144662
 Sync status: Synced
@@ -138,6 +151,7 @@ Profile 1:
    -DID ID:                did:chia:1pzrm9dyhvu8hmqyzqmy0v3wyp7cn98jlxk49jv7mgkhvk229erhqmh6c2m
    -Wallet ID:             2
 ```
+````
 
 </details>
 
@@ -151,27 +165,30 @@ Usage: chia rpc wallet [OPTIONS] did_create_backup_file [REQUEST]
 
 Options:
 
-| Short Command | Long Command | Type | Required | Description                                                         |
-| :------------ | :----------- | :--- | :------- | :------------------------------------------------------------------ |
-| -j            | --json-file  | TEXT | False    | Instead of REQUEST, provide a json file containing the request data |
-| -h            | --help       | None | False    | Show a help message and exit                                        |
+| Short Command | Long Command | Type     | Required | Description                                                                           |
+| :------------ | :----------- | :------- | :------- | :------------------------------------------------------------------------------------ |
+| -j            | --json-file  | FILENAME | False    | Optionally instead of REQUEST you can provide a json file containing the request data |
+| -h            | --help       | None     | False    | Show a help message and exit                                                          |
 
 Request Parameters:
 
-| Parameter | Required | Description                                                        |
-| :-------- | :------- | :----------------------------------------------------------------- |
-| wallet_id | True     | The Wallet ID of the DID wallet from which to obtain the coin info |
+| Parameter | Required | Description                                |
+| :-------- | :------- | :----------------------------------------- |
+| wallet_id | True     | The Wallet ID of the DID wallet to back up |
 
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc wallet did_create_backup_file '{"wallet_id": 3}' > wallet2.bak
 more wallet2.bak
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "backup_data": "9818b416c60ad3052ff3a8dd702a6f32fc21cbd1bd3712583c331452505bba02:eff07522495060c066f66f32acc2a77e3a3e737aca8baea4d1a64ea4cdc13da9:1:6a8d474f7587eb25667d3dbb14918737962c159453d105b6224b7950a758512d,443a397fe5f8db5b38cd47eea3e2538fe7ae7bed48a1d858a87556118b1953d9:ff02ffff01ff02ffff01ff02ffff03ff81bfffff01ff02ff05ff82017f80ffff01ff02ffff03ffff22ffff09ffff02ff7effff04ff02ffff04ff8217ffff80808080ff0b80ffff15ff17ff808080ffff01ff04ffff04ff28ffff04ff82017fff808080ffff04ffff04ff34ffff04ff8202ffffff04ff82017fffff04ffff04ff8202ffff8080ff8080808080ffff04ffff04ff38ffff04ff822fffff808080ffff02ff26ffff04ff02ffff04ff2fffff04ff17ffff04ff8217ffffff04ff822fffffff04ff8202ffffff04ff8205ffffff04ff820bffffff01ff8080808080808080808080808080ffff01ff088080ff018080ff0180ffff04ffff01ffffffff313dff4946ffff0233ff3c04ffffff0101ff02ff02ffff03ff05ffff01ff02ff3affff04ff02ffff04ff0dffff04ffff0bff2affff0bff22ff3c80ffff0bff2affff0bff2affff0bff22ff3280ff0980ffff0bff2aff0bffff0bff22ff8080808080ff8080808080ffff010b80ff0180ffffff02ffff03ff17ffff01ff02ffff03ff82013fffff01ff04ffff04ff30ffff04ffff0bffff0bffff02ff36ffff04ff02ffff04ff05ffff04ff27ffff04ff82023fffff04ff82053fffff04ff820b3fff8080808080808080ffff02ff7effff04ff02ffff04ffff02ff2effff04ff02ffff04ff2fffff04ff5fffff04ff82017fff808080808080ff8080808080ff2f80ff808080ffff02ff26ffff04ff02ffff04ff05ffff04ff0bffff04ff37ffff04ff2fffff04ff5fffff04ff8201bfffff04ff82017fffff04ffff10ff8202ffffff010180ff808080808080808080808080ffff01ff02ff26ffff04ff02ffff04ff05ffff04ff37ffff04ff2fffff04ff5fffff04ff8201bfffff04ff82017fffff04ff8202ffff8080808080808080808080ff0180ffff01ff02ffff03ffff15ff8202ffffff11ff0bffff01018080ffff01ff04ffff04ff20ffff04ff82017fffff04ff5fff80808080ff8080ffff01ff088080ff018080ff0180ff0bff17ffff02ff5effff04ff02ffff04ff09ffff04ff2fffff04ffff02ff7effff04ff02ffff04ffff04ff09ffff04ff0bff1d8080ff80808080ff808080808080ff5f80ffff04ffff0101ffff04ffff04ff2cffff04ff05ff808080ffff04ffff04ff20ffff04ff17ffff04ff0bff80808080ff80808080ffff0bff2affff0bff22ff2480ffff0bff2affff0bff2affff0bff22ff3280ff0580ffff0bff2affff02ff3affff04ff02ffff04ff07ffff04ffff0bff22ff2280ff8080808080ffff0bff22ff8080808080ff02ffff03ffff07ff0580ffff01ff0bffff0102ffff02ff7effff04ff02ffff04ff09ff80808080ffff02ff7effff04ff02ffff04ff0dff8080808080ffff01ff0bffff0101ff058080ff0180ff018080ffff04ffff01ff02ffff01ff02ffff01ff02ffff03ff0bffff01ff02ffff03ffff09ff05ffff1dff0bffff1effff0bff0bffff02ff06ffff04ff02ffff04ff17ff8080808080808080ffff01ff02ff17ff2f80ffff01ff088080ff0180ffff01ff04ffff04ff04ffff04ff05ffff04ffff02ff06ffff04ff02ffff04ff17ff80808080ff80808080ffff02ff17ff2f808080ff0180ffff04ffff01ff32ff02ffff03ffff07ff0580ffff01ff0bffff0102ffff02ff06ffff04ff02ffff04ff09ff80808080ffff02ff06ffff04ff02ffff04ff0dff8080808080ffff01ff0bffff0101ff058080ff0180ff018080ffff04ffff01b0840620390879eecb831216e9d19dbab041c62075a4dede87ce15b6ae93e1c3e413e00533bd20811ae4d6d148d285c4d2ff018080ffff04ffff01a06e904ff8aa967cac220193d5b0745d0475e844db8bbbf88daa94f0e7f3d1d0f3ffff04ffff0102ffff04ffff01ffa0f1e8350cec62f8204aaf867cc3c12cae369f619258206616108c6cfd7be760b3ffa0f41209fefd72794b52620c74cd7b87a008bb87dde6f6b3a6b0929711b7a85119a0eff07522495060c066f66f32acc2a77e3a3e737aca8baea4d1a64ea4cdc13da9ffff04ffff0180ff01808080808080:2:{}",
@@ -179,6 +196,7 @@ Response:
   "wallet_id": 3
 }
 ```
+````
 
 </details>
 
@@ -192,10 +210,10 @@ Usage: chia rpc wallet [OPTIONS] did_find_lost_did [REQUEST]
 
 Options:
 
-| Short Command | Long Command | Type | Required | Description                                                         |
-| :------------ | :----------- | :--- | :------- | :------------------------------------------------------------------ |
-| -j            | --json-file  | TEXT | False    | Instead of REQUEST, provide a json file containing the request data |
-| -h            | --help       | None | False    | Show a help message and exit                                        |
+| Short Command | Long Command | Type     | Required | Description                                                                           |
+| :------------ | :----------- | :------- | :------- | :------------------------------------------------------------------------------------ |
+| -j            | --json-file  | FILENAME | False    | Optionally instead of REQUEST you can provide a json file containing the request data |
+| -h            | --help       | None     | False    | Show a help message and exit                                                          |
 
 Request Parameters:
 
@@ -204,25 +222,29 @@ Request Parameters:
 | coin_id            | STRING | True     | The DID ID, launcher ID, or latest coin ID of the DID you want to recover. The most time-efficient of these is the latest coin ID   |
 | recovery_list_hash | STRING | False    | Override the recovery list hash of the DID. Only set this if your last DID spend updated the recovery list                          |
 | num_verification   | NUMBER | False    | Override the required verification number of the DID. Only set this if your last DID spend updated the required verification number |
-| metadata           | STRING | False    | The new whole metadata in json format                                                                                               |
+| metadata           | OBJECT | False    | Override the DID's metadata with this JSON object of string keys and values (not a JSON string)                                     |
 
 <details>
 <summary>Example 1</summary>
 
 If the DID belongs to the current wallet, the command should succeed:
 
+````mdx-code-block
 ```json
 chia rpc wallet did_find_lost_did '{"coin_id": "did:chia:1cxw5dqug4gavvgylx88zfkmqv235ryr6j9tvyjwwuga0pa52wjvqavdyar"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
-  "latest_coin_id": "fa6a754142a557b0bf3ce5122f0146b5d7d996aadd521cf63b97f49a0e998c53",
+  "latest_coin_id": "0xfa6a754142a557b0bf3ce5122f0146b5d7d996aadd521cf63b97f49a0e998c53",
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -231,15 +253,19 @@ Response:
 
 If the DID does not belong to this wallet, the command will fail:
 
+````mdx-code-block
 ```json
 chia rpc wallet did_find_lost_did '{"coin_id": "fa6a754142a557b0bf3ce5122f0146b5d7d996aadd521cf63b97f49a0e998c53"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
-Request failed: {'error': 'This DID c19d468388aa3ac6209f31ce24db6062a341907a9156c249cee23af0f68a7498 is not belong to the connected wallet', 'success': False}
+Request failed: {'error': 'This DID c19d468388aa3ac6209f31ce24db6062a341907a9156c249cee23af0f68a7498 does not belong to the connected wallet', 'success': False}
 ```
+````
 
 </details>
 
@@ -253,10 +279,10 @@ Usage: chia rpc wallet [OPTIONS] did_get_current_coin_info [REQUEST]
 
 Options:
 
-| Short Command | Long Command | Type | Required | Description                                                         |
-| :------------ | :----------- | :--- | :------- | :------------------------------------------------------------------ |
-| -j            | --json-file  | TEXT | False    | Instead of REQUEST, provide a json file containing the request data |
-| -h            | --help       | None | False    | Show a help message and exit                                        |
+| Short Command | Long Command | Type     | Required | Description                                                                           |
+| :------------ | :----------- | :------- | :------- | :------------------------------------------------------------------------------------ |
+| -j            | --json-file  | FILENAME | False    | Optionally instead of REQUEST you can provide a json file containing the request data |
+| -h            | --help       | None     | False    | Show a help message and exit                                                          |
 
 Request Parameters:
 
@@ -267,12 +293,15 @@ Request Parameters:
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc wallet did_get_current_coin_info '{"wallet_id": 3}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "did_amount": 1,
@@ -283,6 +312,7 @@ Response:
   "wallet_id": 3
 }
 ```
+````
 
 </details>
 
@@ -296,10 +326,10 @@ Usage: chia rpc wallet [OPTIONS] did_get_did [REQUEST]
 
 Options:
 
-| Short Command | Long Command | Type | Required | Description                                                         |
-| :------------ | :----------- | :--- | :------- | :------------------------------------------------------------------ |
-| -j            | --json-file  | TEXT | False    | Instead of REQUEST, provide a json file containing the request data |
-| -h            | --help       | None | False    | Show a help message and exit                                        |
+| Short Command | Long Command | Type     | Required | Description                                                                           |
+| :------------ | :----------- | :------- | :------- | :------------------------------------------------------------------------------------ |
+| -j            | --json-file  | FILENAME | False    | Optionally instead of REQUEST you can provide a json file containing the request data |
+| -h            | --help       | None     | False    | Show a help message and exit                                                          |
 
 Request Parameters:
 
@@ -310,12 +340,15 @@ Request Parameters:
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc wallet did_get_did '{"wallet_id": 3}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "coin_id": "0xce323237c656693fc2f633f911a589b42fe142f18c70883fbe70f7718538cf66",
@@ -324,6 +357,7 @@ Response:
   "wallet_id": 3
 }
 ```
+````
 
 </details>
 
@@ -344,33 +378,39 @@ Options:
 
 Request Parameters:
 
-| Flag    | Type   | Required | Description                                                                       |
-| :------ | :----- | :------- | :-------------------------------------------------------------------------------- |
-| coin_id | NUMBER | True     | The coin ID of the DID get info (can be in the `0x618...` or `did:chia:16` format |
+| Flag    | Type    | Required | Description                                                                                                                           |
+| :------ | :------ | :------- | :------------------------------------------------------------------------------------------------------------------------------------ |
+| coin_id | STRING  | True     | The coin ID of the DID to get info for. Can be in the `0x618...` hex format or the `did:chia:1...` format                             |
+| latest  | BOOLEAN | False    | If `true`, follow the DID from the given coin to its latest coin before reading it. If `false`, read the given coin [Default: `true`] |
 
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc wallet did_get_info '{"coin_id": "0x618a2eee48b111517cbd4f8d11889dc78396c9bcbad11c135dcbedb12f60b58b"}'
 ```
+````
 
-Response:
+Response. The full response also includes `solution`, the hex-encoded solution of the DID's latest spend, which is not shown here:
 
+````mdx-code-block
 ```json
 {
+  "did_id": "did:chia:1gam05w9xhdc406t03w79pst7hrhs36yw70ekg7hdsxvgds703kpskr64tz",
   "full_puzzle": "0xff02ffff01ff02ffff01ff02ffff03ffff18ff2fff3480ffff01ff04ffff04ff20ffff04ff2fff808080ffff04ffff02ff3effff04ff02ffff04ff05ffff04ffff02ff2affff04ff02ffff04ff27ffff04ffff02ffff03ff77ffff01ff02ff36ffff04ff02ffff04ff09ffff04ff57ffff04ffff02ff2effff04ff02ffff04ff05ff80808080ff808080808080ffff011d80ff0180ffff04ffff02ffff03ff77ffff0181b7ffff015780ff0180ff808080808080ffff04ff77ff808080808080ffff02ff3affff04ff02ffff04ff05ffff04ffff02ff0bff5f80ffff01ff8080808080808080ffff01ff088080ff0180ffff04ffff01ffffffff4947ff0233ffff0401ff0102ffffff20ff02ffff03ff05ffff01ff02ff32ffff04ff02ffff04ff0dffff04ffff0bff3cffff0bff34ff2480ffff0bff3cffff0bff3cffff0bff34ff2c80ff0980ffff0bff3cff0bffff0bff34ff8080808080ff8080808080ffff010b80ff0180ffff02ffff03ffff22ffff09ffff0dff0580ff2280ffff09ffff0dff0b80ff2280ffff15ff17ffff0181ff8080ffff01ff0bff05ff0bff1780ffff01ff088080ff0180ff02ffff03ff0bffff01ff02ffff03ffff02ff26ffff04ff02ffff04ff13ff80808080ffff01ff02ffff03ffff20ff1780ffff01ff02ffff03ffff09ff81b3ffff01818f80ffff01ff02ff3affff04ff02ffff04ff05ffff04ff1bffff04ff34ff808080808080ffff01ff04ffff04ff23ffff04ffff02ff36ffff04ff02ffff04ff09ffff04ff53ffff04ffff02ff2effff04ff02ffff04ff05ff80808080ff808080808080ff738080ffff02ff3affff04ff02ffff04ff05ffff04ff1bffff04ff34ff8080808080808080ff0180ffff01ff088080ff0180ffff01ff04ff13ffff02ff3affff04ff02ffff04ff05ffff04ff1bffff04ff17ff8080808080808080ff0180ffff01ff02ffff03ff17ff80ffff01ff088080ff018080ff0180ffffff02ffff03ffff09ff09ff3880ffff01ff02ffff03ffff18ff2dffff010180ffff01ff0101ff8080ff0180ff8080ff0180ff0bff3cffff0bff34ff2880ffff0bff3cffff0bff3cffff0bff34ff2c80ff0580ffff0bff3cffff02ff32ffff04ff02ffff04ff07ffff04ffff0bff34ff3480ff8080808080ffff0bff34ff8080808080ffff02ffff03ffff07ff0580ffff01ff0bffff0102ffff02ff2effff04ff02ffff04ff09ff80808080ffff02ff2effff04ff02ffff04ff0dff8080808080ffff01ff0bffff0101ff058080ff0180ff02ffff03ffff21ff17ffff09ff0bff158080ffff01ff04ff30ffff04ff0bff808080ffff01ff088080ff0180ff018080ffff04ffff01ffa07faa3253bfddd1e0decb0906b2dc6247bbc4cf608f58345d173adb63e8b47c9fffa04776fa38a6bb7157e96f8bbc50c17eb8ef08e88ef3f3647aed819886c3cf8d83a0eff07522495060c066f66f32acc2a77e3a3e737aca8baea4d1a64ea4cdc13da9ffff04ffff01ff02ffff01ff02ffff01ff02ffff03ff81bfffff01ff02ff05ff82017f80ffff01ff02ffff03ffff22ffff09ffff02ff7effff04ff02ffff04ff8217ffff80808080ff0b80ffff15ff17ff808080ffff01ff04ffff04ff28ffff04ff82017fff808080ffff04ffff04ff34ffff04ff8202ffffff04ff82017fffff04ffff04ff8202ffff8080ff8080808080ffff04ffff04ff38ffff04ff822fffff808080ffff02ff26ffff04ff02ffff04ff2fffff04ff17ffff04ff8217ffffff04ff822fffffff04ff8202ffffff04ff8205ffffff04ff820bffffff01ff8080808080808080808080808080ffff01ff088080ff018080ff0180ffff04ffff01ffffffff313dff4946ffff0233ff3c04ffffff0101ff02ff02ffff03ff05ffff01ff02ff3affff04ff02ffff04ff0dffff04ffff0bff2affff0bff22ff3c80ffff0bff2affff0bff2affff0bff22ff3280ff0980ffff0bff2aff0bffff0bff22ff8080808080ff8080808080ffff010b80ff0180ffffff02ffff03ff17ffff01ff02ffff03ff82013fffff01ff04ffff04ff30ffff04ffff0bffff0bffff02ff36ffff04ff02ffff04ff05ffff04ff27ffff04ff82023fffff04ff82053fffff04ff820b3fff8080808080808080ffff02ff7effff04ff02ffff04ffff02ff2effff04ff02ffff04ff2fffff04ff5fffff04ff82017fff808080808080ff8080808080ff2f80ff808080ffff02ff26ffff04ff02ffff04ff05ffff04ff0bffff04ff37ffff04ff2fffff04ff5fffff04ff8201bfffff04ff82017fffff04ffff10ff8202ffffff010180ff808080808080808080808080ffff01ff02ff26ffff04ff02ffff04ff05ffff04ff37ffff04ff2fffff04ff5fffff04ff8201bfffff04ff82017fffff04ff8202ffff8080808080808080808080ff0180ffff01ff02ffff03ffff15ff8202ffffff11ff0bffff01018080ffff01ff04ffff04ff20ffff04ff82017fffff04ff5fff80808080ff8080ffff01ff088080ff018080ff0180ff0bff17ffff02ff5effff04ff02ffff04ff09ffff04ff2fffff04ffff02ff7effff04ff02ffff04ffff04ff09ffff04ff0bff1d8080ff80808080ff808080808080ff5f80ffff04ffff0101ffff04ffff04ff2cffff04ff05ff808080ffff04ffff04ff20ffff04ff17ffff04ff0bff80808080ff80808080ffff0bff2affff0bff22ff2480ffff0bff2affff0bff2affff0bff22ff3280ff0580ffff0bff2affff02ff3affff04ff02ffff04ff07ffff04ffff0bff22ff2280ff8080808080ffff0bff22ff8080808080ff02ffff03ffff07ff0580ffff01ff0bffff0102ffff02ff7effff04ff02ffff04ff09ff80808080ffff02ff7effff04ff02ffff04ff0dff8080808080ffff01ff0bffff0101ff058080ff0180ff018080ffff04ffff01ff02ffff01ff02ffff01ff02ffff03ff0bffff01ff02ffff03ffff09ff05ffff1dff0bffff1effff0bff0bffff02ff06ffff04ff02ffff04ff17ff8080808080808080ffff01ff02ff17ff2f80ffff01ff088080ff0180ffff01ff04ffff04ff04ffff04ff05ffff04ffff02ff06ffff04ff02ffff04ff17ff80808080ff80808080ffff02ff17ff2f808080ff0180ffff04ffff01ff32ff02ffff03ffff07ff0580ffff01ff0bffff0102ffff02ff06ffff04ff02ffff04ff09ff80808080ffff02ff06ffff04ff02ffff04ff0dff8080808080ffff01ff0bffff0101ff058080ff0180ff018080ffff04ffff01b0a03bd712b40b706102ffb9a70612bfbb7ce3aa30c81a988e3993e1cdfcc652f43d454904f483151b73abcc996fa7c02eff018080ffff04ffff01a04bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459affff04ffff0180ffff04ffff01ffa07faa3253bfddd1e0decb0906b2dc6247bbc4cf608f58345d173adb63e8b47c9fffa04776fa38a6bb7157e96f8bbc50c17eb8ef08e88ef3f3647aed819886c3cf8d83a0eff07522495060c066f66f32acc2a77e3a3e737aca8baea4d1a64ea4cdc13da9ffff04ffff0180ff01808080808080ff01808080",
-  "hints": ["f2a5e7790267b0737c32e1e4a064c63b7d304b2b54454099661bdc7277231ac6"],
-  "latest_coin": "618a2eee48b111517cbd4f8d11889dc78396c9bcbad11c135dcbedb12f60b58b",
-  "launcher_id": "4776fa38a6bb7157e96f8bbc50c17eb8ef08e88ef3f3647aed819886c3cf8d83",
+  "hints": ["0xf2a5e7790267b0737c32e1e4a064c63b7d304b2b54454099661bdc7277231ac6"],
+  "latest_coin": "0x618a2eee48b111517cbd4f8d11889dc78396c9bcbad11c135dcbedb12f60b58b",
+  "launcher_id": "0x4776fa38a6bb7157e96f8bbc50c17eb8ef08e88ef3f3647aed819886c3cf8d83",
   "metadata": {},
   "num_verification": 0,
   "p2_address": "xch172j7w7gzv7c8xlpju8j2qexx8d7nqjet23z5pxtxr0w8yaerrtrq0tuwae",
-  "public_key": "a03bd712b40b706102ffb9a70612bfbb7ce3aa30c81a988e3993e1cdfcc652f43d454904f483151b73abcc996fa7c02e",
-  "recovery_list_hash": "4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+  "public_key": "0xa03bd712b40b706102ffb9a70612bfbb7ce3aa30c81a988e3993e1cdfcc652f43d454904f483151b73abcc996fa7c02e",
+  "recovery_list_hash": "0x4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -384,10 +424,10 @@ Usage: chia rpc wallet [OPTIONS] did_get_metadata [REQUEST]
 
 Options:
 
-| Short Command | Long Command | Type | Required | Description                                                         |
-| :------------ | :----------- | :--- | :------- | :------------------------------------------------------------------ |
-| -j            | --json-file  | TEXT | False    | Instead of REQUEST, provide a json file containing the request data |
-| -h            | --help       | None | False    | Show a help message and exit                                        |
+| Short Command | Long Command | Type     | Required | Description                                                                           |
+| :------------ | :----------- | :------- | :------- | :------------------------------------------------------------------------------------ |
+| -j            | --json-file  | FILENAME | False    | Optionally instead of REQUEST you can provide a json file containing the request data |
+| -h            | --help       | None     | False    | Show a help message and exit                                                          |
 
 Request Parameters:
 
@@ -398,22 +438,26 @@ Request Parameters:
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc wallet did_get_metadata '{"wallet_id": 3}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "metadata": {
     "foo": "bar",
-    "something": 5
+    "something": "5"
   },
   "success": true,
   "wallet_id": 3
 }
 ```
+````
 
 </details>
 
@@ -427,10 +471,10 @@ Usage: chia rpc wallet [OPTIONS] did_get_pubkey [REQUEST]
 
 Options:
 
-| Short Command | Long Command | Type | Required | Description                                                         |
-| :------------ | :----------- | :--- | :------- | :------------------------------------------------------------------ |
-| -j            | --json-file  | TEXT | False    | Instead of REQUEST, provide a json file containing the request data |
-| -h            | --help       | None | False    | Show a help message and exit                                        |
+| Short Command | Long Command | Type     | Required | Description                                                                           |
+| :------------ | :----------- | :------- | :------- | :------------------------------------------------------------------------------------ |
+| -j            | --json-file  | FILENAME | False    | Optionally instead of REQUEST you can provide a json file containing the request data |
+| -h            | --help       | None     | False    | Show a help message and exit                                                          |
 
 Request Parameters:
 
@@ -441,18 +485,22 @@ Request Parameters:
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc wallet did_get_pubkey '{"wallet_id": 2}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
-  "pubkey": "886826068778f285c442cfd08a45c7b55ecc9ef870b9b18810e81457c56df9764793686c1756e48a91586839a4abd290",
+  "pubkey": "0x886826068778f285c442cfd08a45c7b55ecc9ef870b9b18810e81457c56df9764793686c1756e48a91586839a4abd290",
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -466,10 +514,10 @@ Usage: chia rpc wallet [OPTIONS] did_get_wallet_name [REQUEST]
 
 Options:
 
-| Short Command | Long Command | Type | Required | Description                                                         |
-| :------------ | :----------- | :--- | :------- | :------------------------------------------------------------------ |
-| -j            | --json-file  | TEXT | False    | Instead of REQUEST, provide a json file containing the request data |
-| -h            | --help       | None | False    | Show a help message and exit                                        |
+| Short Command | Long Command | Type     | Required | Description                                                                           |
+| :------------ | :----------- | :------- | :------- | :------------------------------------------------------------------------------------ |
+| -j            | --json-file  | FILENAME | False    | Optionally instead of REQUEST you can provide a json file containing the request data |
+| -h            | --help       | None     | False    | Show a help message and exit                                                          |
 
 Request Parameters:
 
@@ -480,12 +528,15 @@ Request Parameters:
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc wallet did_get_wallet_name '{"wallet_id": 3}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "name": "My DID Wallet",
@@ -493,6 +544,7 @@ Response:
   "wallet_id": 3
 }
 ```
+````
 
 </details>
 
@@ -513,26 +565,29 @@ Options:
 
 Request Parameters:
 
-| Flag                 | Type   | Required | Description                                                     |
-| :------------------- | :----- | :------- | :-------------------------------------------------------------- |
-| wallet_id            | NUMBER | True     | The Wallet ID of the DID wallet from which to spend the message |
-| coin_announcements   | LIST   | False    | A list of coin announcements to include with the spend          |
-| puzzle_announcements | LIST   | False    | A list of puzzle announcements to include with the spend        |
+| Flag                 | Type   | Required | Description                                                                                   |
+| :------------------- | :----- | :------- | :-------------------------------------------------------------------------------------------- |
+| wallet_id            | NUMBER | True     | The Wallet ID of the DID wallet from which to spend the message                               |
+| coin_announcements   | LIST   | False    | A list of coin announcement messages (hex strings) to create with the spend [Default: `[]`]   |
+| puzzle_announcements | LIST   | False    | A list of puzzle announcement messages (hex strings) to create with the spend [Default: `[]`] |
 
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc wallet did_message_spend '{"wallet_id": 5}'
 ```
+````
 
-Response:
+Response. Like every transaction endpoint, this one also returns the `transactions` and `unsigned_transactions` lists, which are not shown here:
 
+````mdx-code-block
 ```json
 {
   "spend_bundle": {
     "aggregated_signature": "0xad0d726ae7935978129b1c9c558b75c2b629aef893c89c3ec989c347a9eb71ddbaa83dadfe923599e7f14276eaeb84d9063d02b9b91fa561d09689716f177c0304aebb701f9c0f04eba9120b561f482e538a72ece30c086ffd942624b0962c83",
-    "coin_solutions": [
+    "coin_spends": [
       {
         "coin": {
           "amount": 1,
@@ -547,6 +602,7 @@ Response:
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -560,10 +616,10 @@ Usage: chia rpc wallet [OPTIONS] did_set_wallet_name [REQUEST]
 
 Options:
 
-| Short Command | Long Command | Type | Required | Description                                                         |
-| :------------ | :----------- | :--- | :------- | :------------------------------------------------------------------ |
-| -j            | --json-file  | TEXT | False    | Instead of REQUEST, provide a json file containing the request data |
-| -h            | --help       | None | False    | Show a help message and exit                                        |
+| Short Command | Long Command | Type     | Required | Description                                                                           |
+| :------------ | :----------- | :------- | :------- | :------------------------------------------------------------------------------------ |
+| -j            | --json-file  | FILENAME | False    | Optionally instead of REQUEST you can provide a json file containing the request data |
+| -h            | --help       | None     | False    | Show a help message and exit                                                          |
 
 Request Parameters:
 
@@ -575,27 +631,34 @@ Request Parameters:
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc wallet did_set_wallet_name '{"wallet_id": 3, "name": "My DID Wallet"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "success": true,
   "wallet_id": 3
 }
 ```
+````
 
 Show wallet with new name:
 
+````mdx-code-block
 ```bash
 chia wallet show -w decentralized_id
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```
 Wallet height: 1122161
 Sync status: Synced
@@ -609,6 +672,7 @@ My DID Wallet:
    -DID ID:                did:chia:16kgxghw80cjlytl7x7zxuuux32v308fnmcgkfrh652rtcdqexm4q7gsarr
    -Wallet ID:             3
 ```
+````
 
 </details>
 
@@ -622,10 +686,10 @@ Usage: chia rpc wallet [OPTIONS] did_transfer_did [REQUEST]
 
 Options:
 
-| Short Command | Long Command | Type | Required | Description                                                         |
-| :------------ | :----------- | :--- | :------- | :------------------------------------------------------------------ |
-| -j            | --json-file  | TEXT | False    | Instead of REQUEST, provide a json file containing the request data |
-| -h            | --help       | None | False    | Show a help message and exit                                        |
+| Short Command | Long Command | Type     | Required | Description                                                                           |
+| :------------ | :----------- | :------- | :------- | :------------------------------------------------------------------------------------ |
+| -j            | --json-file  | FILENAME | False    | Optionally instead of REQUEST you can provide a json file containing the request data |
+| -h            | --help       | None     | False    | Show a help message and exit                                                          |
 
 Request Parameters:
 
@@ -634,18 +698,21 @@ Request Parameters:
 | wallet_id          | True     | The Wallet ID of the DID wallet to transfer                                                                                                                                              |
 | inner_address      | True     | The address of the inner puzzle to which to transfer the DID                                                                                                                             |
 | fee                | False    | An optional blockchain fee, in mojos                                                                                                                                                     |
-| with_recovery_info | False    | If `True`, transfer recovery info [Default: `True`]                                                                                                                                      |
+| with_recovery_info | False    | Must be `true`, the default. Recovery options are no longer supported, so the request is rejected if this is set to `false` [Default: `true`]                                            |
 | reuse_puzhash      | False    | If `true`, will not generate a new puzzle hash / address for this transaction only. Note that setting this parameter to `true` will override the global default setting from config.yaml |
 
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc wallet did_transfer_did '{"wallet_id": 4, "inner_address": "txch1r2hc8zaxmqetkwuqz99nspwa7dlhnyx6uuxlt8srrsd2n7pscwfqgjhy7h"}'
 ```
+````
 
-Response:
+Response. Like every transaction endpoint, this one also returns the `transactions` and `unsigned_transactions` lists, which are not shown here:
 
+````mdx-code-block
 ```json
 {
   "success": true,
@@ -698,6 +765,7 @@ Response:
   "transaction_id": "0x0af39652e953671261b177b3624041c17770f810c8f77a88f295e683774956be"
 }
 ```
+````
 
 </details>
 
@@ -711,34 +779,39 @@ Usage: chia rpc wallet [OPTIONS] did_update_metadata [REQUEST]
 
 Options:
 
-| Short Command | Long Command | Type | Required | Description                                                         |
-| :------------ | :----------- | :--- | :------- | :------------------------------------------------------------------ |
-| -j            | --json-file  | TEXT | False    | Instead of REQUEST, provide a json file containing the request data |
-| -h            | --help       | None | False    | Show a help message and exit                                        |
+| Short Command | Long Command | Type     | Required | Description                                                                           |
+| :------------ | :----------- | :------- | :------- | :------------------------------------------------------------------------------------ |
+| -j            | --json-file  | FILENAME | False    | Optionally instead of REQUEST you can provide a json file containing the request data |
+| -h            | --help       | None     | False    | Show a help message and exit                                                          |
 
 Request Parameters:
 
 | Parameter     | Required | Description                                                                                                                                                                              |
 | :------------ | :------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | wallet_id     | True     | The Wallet ID of the DID wallet for which to update the metadata                                                                                                                         |
-| metadata      | False    | The updated metadata                                                                                                                                                                     |
+| metadata      | False    | The new metadata, a JSON object of string keys and values. It replaces the current metadata [Default: `{}`]                                                                              |
 | fee           | False    | An optional blockchain fee, in mojos                                                                                                                                                     |
 | reuse_puzhash | False    | If `true`, will not generate a new puzzle hash / address for this transaction only. Note that setting this parameter to `true` will override the global default setting from config.yaml |
 
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
-chia rpc wallet did_update_metadata '{"wallet_id": 3, "metadata": {"foo": "bar", "something": 5}}'
+chia rpc wallet did_update_metadata '{"wallet_id": 3, "metadata": {"foo": "bar", "something": "5"}}'
 ```
+````
 
-Response:
+Response. The full response also carries the signed `spend_bundle` and the `transactions` and `unsigned_transactions` lists common to every transaction endpoint, which are not shown here:
 
+````mdx-code-block
 ```json
 {
-  "success": true
+  "success": true,
+  "wallet_id": 3
 }
 ```
+````
 
 </details>
 
