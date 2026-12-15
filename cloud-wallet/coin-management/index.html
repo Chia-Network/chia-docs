@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#122957">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.13.24/dist/katex.min.css" integrity="sha384-odtC+0UGzzFL/6PNoE8rX/SPcQDXBJ+uRepguP4QkPCm2LBxH3FA3y+fKSiJ+AmM" crossorigin="anonymous">
 <script src="/js/matomo.js" async defer="defer"></script><link rel="stylesheet" href="/assets/css/styles.b198d3dc.css">
-<script src="/assets/js/runtime~main.e2073c9c.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.27ec8e62.js" defer="defer"></script>
 <script src="/assets/js/main.fed1e091.js" defer="defer"></script>
 </head>
 <body>
@@ -74,7 +74,7 @@ Pending and spent coins appear in the list when enabled, but they are not select
 <li class="">
 <p>Choose how to split:</p>
 <ul>
-<li class="">Leave <code>Split by Coin Value</code> (or <code>Split by Token Value</code>) off to set <code>Number of Coins to Create</code> (2 to 500)</li>
+<li class="">Leave <code>Split by Coin Value</code> (or <code>Split by Token Value</code>) off to set <code>Number of Coins to Create</code> (2 to 300 for XCH, 2 to 100 for standard tokens, 2 to 80 for revocable tokens)</li>
 <li class="">Turn <code>Split by Coin Value</code> (or <code>Split by Token Value</code>) on to set <code>Value of Each New Coin</code> (or <code>Value of Each New Token</code>)</li>
 </ul>
 </li>
@@ -107,7 +107,7 @@ Pending and spent coins appear in the list when enabled, but they are not select
 <ol start="5">
 <li class="">Confirm the <code>Combine Coins</code> signature request (<code>Sign and Send</code> for a passkey, or approve the request in the Chia Signer app).</li>
 </ol>
-<p>A single combine can include up to 500 XCH coins or 100 tokens. If you select too many, reduce the selection and combine in batches. If the fee would make the output amount zero or negative, lower the fee.</p>
+<p>A single combine can include up to 500 XCH coins, 100 standard tokens or 50 revocable tokens. If you select too many, reduce the selection and combine in batches. If the fee would make the output amount zero or negative, lower the fee.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="sweep-coins">Sweep coins<a href="#sweep-coins" class="hash-link" aria-label="Direct link to Sweep coins" title="Direct link to Sweep coins" translate="no">​</a></h2>
 <p><code>Sweep Coins</code> (or <code>Sweep Tokens</code>) finds your smallest coins that are each worth no more than a maximum amount you set, then combines them. Use it to reduce wallet clutter. Sweep does not require a prior selection.</p>
 <ol>
@@ -118,7 +118,7 @@ Pending and spent coins appear in the list when enabled, but they are not select
 <p>Set <code>Maximum Coin Amount</code> (or <code>Maximum Token Amount</code>). Only coins at or below that amount are included.</p>
 </li>
 <li class="">
-<p>Set <code>Maximum Number of Coins</code> (or <code>Maximum Number of Tokens</code>). The limit is 500 for XCH and 100 for tokens.</p>
+<p>Set <code>Maximum Number of Coins</code> (or <code>Maximum Number of Tokens</code>). The limit is 500 for XCH, 100 for standard tokens and 50 for revocable tokens.</p>
 </li>
 <li class="">
 <p>Set a <code>Fee</code> if needed, then click <code>Sweep</code>.</p>
