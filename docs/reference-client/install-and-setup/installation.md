@@ -30,7 +30,7 @@ The minimum supported specs are that of the Raspberry Pi 4, 4GB model:
 
 - Quad core 1.5Ghz CPU (must be 64 bit)
 - 4 GB RAM
-- As of Chia version 2.5, Python versions 3.9 and later are supported
+- Python 3.10 or later, below 3.15
 
 ### Drive Format
 
@@ -43,6 +43,8 @@ If the computer or hard drives go to sleep during the plotting process, it will 
 ---
 
 ## Install
+
+There are three routes: a Linux package or pip install for a node you manage from the command line, a from-source install for contributing to the codebase, and platform-specific notes for the Raspberry Pi and other environments. Windows and MacOS users who want the GUI should use the [official downloads page](https://www.chia.net/farm/downloads/) instead.
 
 ### Using the CLI
 
@@ -317,7 +319,7 @@ sudo apt-get install -y build-essential python3-dev
 # If you are not using Raspbian 64, add this
 export PIP_EXTRA_INDEX_URL=https://www.piwheels.org/simple/
 
-# Make sure you have 64-bit Python 3.9 or later
+# Make sure you have 64-bit Python 3.10 or later
 python3 -c 'import platform; print(platform.architecture())'
 ```
 
@@ -458,7 +460,7 @@ pip install --extra-index-url https://pypi.chia.net/simple chia-blockchain miniu
 FreeBSD is not officially supported by the Chia team. These instructions are community-contributed and may lag behind the latest release. If you encounter issues, please report them in [chia-blockchain discussions](https://github.com/Chia-Network/chia-blockchain/discussions/8763).
 :::
 
-These instructions are for building Chia from source on **FreeBSD 13 or 14**. Chia requires **Python 3.10 or newer** (see [`install.sh`](https://github.com/Chia-Network/chia-blockchain/blob/main/install.sh)). The build script uses Poetry to resolve all Python dependencies (including `chia_rs`, `clvm_tools`, and `cryptography`) — no manual Rust wheel builds are needed.
+These instructions are for building Chia from source on **FreeBSD 13 or 14**. Chia requires **Python 3.10 or newer** (see [`install.sh`](https://github.com/Chia-Network/chia-blockchain/blob/main/install.sh)). The build script uses Poetry to resolve all Python dependencies (including `chia_rs`, `clvm_tools`, and `cryptography`), so no manual Rust wheel builds are needed.
 
 #### Prerequisites
 
@@ -469,7 +471,7 @@ pkg update
 pkg install bash git cmake gmake gmp rust python311 py311-sqlite3
 ```
 
-Adjust the Python version number (`python311`, `py311-sqlite3`) if your ports tree provides a different minor version (3.11, 3.12, etc.) as long as it is 3.10 or above.
+Adjust the Python version number (`python311`, `py311-sqlite3`) if your ports tree provides a different minor version (3.10, 3.12, etc.) as long as it is 3.10 or above.
 
 Optional but recommended for remote sessions:
 
