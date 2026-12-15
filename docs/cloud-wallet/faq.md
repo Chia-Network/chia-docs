@@ -105,7 +105,7 @@ Open your account settings and use the `Time Zone` card. Choose `Automatic` to f
 
 Dates and times shown in the app, including transaction and activity lists and the date filters and date pickers (which count days in this zone), and in your emails, including watchtower alert and digest emails, use this zone. A saved change applies right away, without reloading the page.
 
-With `Automatic`, `Save` stores the zone of the browser you are using at that moment. Press `Save` again after you change zones. If a saved zone is not known to your browser, the app shows times in the browser's zone instead.
+With `Automatic`, the app saves the zone of the browser you are using whenever it changes. If a saved zone is not known to your browser, the app shows times in the browser's zone instead.
 
 ### How do I change the date format used in the app and in my emails?
 
