@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#122957">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.13.24/dist/katex.min.css" integrity="sha384-odtC+0UGzzFL/6PNoE8rX/SPcQDXBJ+uRepguP4QkPCm2LBxH3FA3y+fKSiJ+AmM" crossorigin="anonymous">
 <script src="/js/matomo.js" async defer="defer"></script><link rel="stylesheet" href="/assets/css/styles.b198d3dc.css">
-<script src="/assets/js/runtime~main.bcf005a0.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.722262d2.js" defer="defer"></script>
 <script src="/assets/js/main.fed1e091.js" defer="defer"></script>
 </head>
 <body>
@@ -26,23 +26,24 @@ There are very high performance consumer NVMe SSDs that will offer great plottin
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="math">Math<a href="#math" class="hash-link" aria-label="Direct link to Math" title="Direct link to Math" translate="no">​</a></h2>
 <ul>
 <li class="">NAND P/E Cycles = amount of program / erase cycles NAND can do before wearing out. NAND programs (writes) in pages and erases in blocks (contains many pages)</li>
-<li class="">Wearing out - SSD no longer meeting UBER (uncorrectable bit error rate), retention (keeping data safe while powered off), failure rate, or user capacity</li>
+<li class="">Wearing out: SSD no longer meeting UBER (uncorrectable bit error rate), retention (keeping data safe while powered off), failure rate, or user capacity</li>
 <li class="">UBER = number of data errors / number of bits read</li>
 <li class="">WAF (Write Amplification Factor) = NAND writes / host writes</li>
-<li class="">TBW or PBW – amount of host writes to SSD before wearing out</li>
+<li class="">TBW or PBW: amount of host writes to SSD before wearing out</li>
 <li class="">TBW = drive capacity * cycles / WAF</li>
 <li class="">DWPD (drive writes per day): amount of data you can write to device each day of the warranty (typically 5 years) without wearing out</li>
 <li class="">DWPD = TBW/365/5/drive capacity</li>
 </ul>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="monitor-endurance-in-linux">Monitor Endurance in Linux<a href="#monitor-endurance-in-linux" class="hash-link" aria-label="Direct link to Monitor Endurance in Linux" title="Direct link to Monitor Endurance in Linux" translate="no">​</a></h2>
+<p>Each drive type reports its wear through a different interface. The commands below read the endurance counters for NVMe, SATA and SAS drives.</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="nvme">NVMe<a href="#nvme" class="hash-link" aria-label="Direct link to NVMe" title="Direct link to NVMe" translate="no">​</a></h3>
 <p>You can learn more about the NVMe CLI on the <a href="https://github.com/linux-nvme/nvme-cli" target="_blank" rel="noopener noreferrer" class="">NVMe CLI GitHub repository</a> or <a href="https://nvmexpress.org/open-source-nvme-management-utility-nvme-command-line-interface-nvme-cli" target="_blank" rel="noopener noreferrer" class="">NVMe CLI blog post</a>.</p>
 <p>You can read total endurance used with the following NVMe CLI command:</p>
 <div class="language-bash chia-code-bar chia-code-label codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#122957;--prism-background-color:#eef0f5"><div class="codeBlockTitle_OeMC">Bash</div><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#122957;background-color:#eef0f5"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#122957"><span class="token plain">sudo nvme smart-log /dev/nvme0 | grep percentage_used</span><br></div></code></pre></div></div>
 <p>This is how to read the amount of writes that the drive has actually done:</p>
 <div class="language-bash chia-code-bar chia-code-label codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#122957;--prism-background-color:#eef0f5"><div class="codeBlockTitle_OeMC">Bash</div><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#122957;background-color:#eef0f5"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#122957"><span class="token plain">sudo nvme smart-log /dev/nvme0 | grep data_units_written</span><br></div></code></pre></div></div>
-<p>Bytes written = output _ 1000 _ 512B</p>
-<p>TBW = output _ 1000 _ 512B / (1000^4) or (1024^4)</p>
+<p>Bytes written = output * 1000 * 512 B</p>
+<p>TBW = output * 1000 * 512 B / (1000^4) or (1024^4)</p>
 <p>To find out NAND writes, you will have use the vendor plugins for NVMe-CLI.</p>
 <div class="language-bash chia-code-bar chia-code-label codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#122957;--prism-background-color:#eef0f5"><div class="codeBlockTitle_OeMC">Bash</div><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#122957;background-color:#eef0f5"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#122957"><span class="token plain">sudo nvme &lt;vendor name&gt; help</span><br></div></code></pre></div></div>
 <p>Example with an Intel SSD</p>
