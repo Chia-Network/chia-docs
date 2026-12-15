@@ -55,7 +55,7 @@ Once you have some XCH in your wallet, go to the pool tab, and click on "Add a P
 
 You now have two options:
 
-1. Self pooling: this plot NFT will not be connected to any pools, and the 1.75 XCH will go directly into your wallet. This is different than OG (original) plots, since OG plots are locked in to self farming forever.
+1. Self pooling: this plot NFT will not be connected to any pools. When you win a block, the farmer portion of the block reward (1/8) goes directly to your farmer target address, and the pool portion (7/8) is held by the plot NFT until you [claim it](#self-pooling). For the original 2 XCH block reward, that is 0.25 XCH and 1.75 XCH; the reward halves on the schedule in [Block Rewards](/chia-blockchain/consensus/block-validation/block-rewards#rewards-schedule). This is different than OG (original) plots, since OG plots are locked in to self farming forever.
    From CLI:
 
 ```bash
@@ -204,32 +204,35 @@ Remote harvesters work the same way as always. They do not need to have any keys
 
 Using the CLI, you can perform the same operations as with the GUI. There is a new command, called `chia plotnft`. Type `chia plotnft -h` to see all the available sub-commands:
 
-```
+````mdx-code-block
+```text
 » chia plotnft -h
 Usage: chia plotnft [OPTIONS] COMMAND [ARGS]...
+
+  Manage your plot NFTs
 
 Options:
   -h, --help  Show this message and exit.
 
 Commands:
-  claim           Claim rewards from a plot NFT
-  create          Create a plot NFT
-  get_login_link  Create a login link for a pool. To get the launcher id, use
-                  plotnft show.
-
-  inspect         Get Detailed plotnft information as JSON
-  join            Join a plot NFT to a Pool
-  leave           Leave a pool and return to self-farming
-  show            Show plotnft information
+  change_payout_instructions  Change the payout instructions for a pool.
+  claim                       Claim rewards from a plot NFT
+  create                      Create a plot NFT
+  get_login_link              Create a login link for a pool
+  inspect                     Get Detailed plotnft information as JSON
+  join                        Join a plot NFT to a Pool
+  leave                       Leave a pool and return to self-farming
+  show                        Show plotnft information
 ```
+````
 
 To create a Plot NFT, run:
 
 ```bash
-chia plotnft create -u <https://poolnamehere.com>
+chia plotnft create -s pool -u https://<pool-url>
 ```
 
-Be sure to change `<https://poolnamehere.com>` to the URL of the pool you want to use.
+Be sure to change `<pool-url>` to the URL of the pool you want to use. The URL must start with `https://`.
 
 To create a plot NFT in self-farming mode, run:
 
@@ -240,7 +243,7 @@ chia plotnft create -s local
 To switch pools, you can run:
 
 ```bash
-chia plotnft join
+chia plotnft join -u https://<pool-url>
 ```
 
 To leave a pool (switch to self farming), run:
