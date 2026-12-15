@@ -35,15 +35,17 @@ You can learn more about SSD endurance from this [SNIA whitepaper from JM](https
 ## Math
 
 - NAND P/E Cycles = amount of program / erase cycles NAND can do before wearing out. NAND programs (writes) in pages and erases in blocks (contains many pages)
-- Wearing out - SSD no longer meeting UBER (uncorrectable bit error rate), retention (keeping data safe while powered off), failure rate, or user capacity
+- Wearing out: SSD no longer meeting UBER (uncorrectable bit error rate), retention (keeping data safe while powered off), failure rate, or user capacity
 - UBER = number of data errors / number of bits read
 - WAF (Write Amplification Factor) = NAND writes / host writes
-- TBW or PBW – amount of host writes to SSD before wearing out
+- TBW or PBW: amount of host writes to SSD before wearing out
 - TBW = drive capacity \* cycles / WAF
 - DWPD (drive writes per day): amount of data you can write to device each day of the warranty (typically 5 years) without wearing out
 - DWPD = TBW/365/5/drive capacity
 
 ## Monitor Endurance in Linux
+
+Each drive type reports its wear through a different interface. The commands below read the endurance counters for NVMe, SATA and SAS drives.
 
 ### NVMe
 
@@ -61,9 +63,9 @@ This is how to read the amount of writes that the drive has actually done:
 sudo nvme smart-log /dev/nvme0 | grep data_units_written
 ```
 
-Bytes written = output _ 1000 _ 512B
+Bytes written = output \* 1000 \* 512 B
 
-TBW = output _ 1000 _ 512B / (1000^4) or (1024^4)
+TBW = output \* 1000 \* 512 B / (1000^4) or (1024^4)
 
 To find out NAND writes, you will have use the vendor plugins for NVMe-CLI.
 

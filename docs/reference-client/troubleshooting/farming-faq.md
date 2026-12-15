@@ -7,7 +7,7 @@ slug: /reference-client/troubleshooting/farming-faq
 
 When you are first operating Chia and wondering if the software is working, here are some tips to keep you sane.
 
-First off, you'll want to have your configuration set up to do additional logging. The configurations can be found in `config.yaml`. This file is usually located in `chia/mainnet/config/config.yaml`.
+First off, you'll want to have your configuration set up to do additional logging. The configurations can be found in `config.yaml`. This file is usually located in `~/.chia/mainnet/config/config.yaml`.
 
 The location of the `.chia` folder varies, On windows you'll want to look in `C:/Users/(your username)/.chia/mainnet/config/config.yaml`. On Mac, this file is located in `/Users/(your username)/.chia/mainnet/config/config.yaml`.
 
@@ -25,7 +25,7 @@ Inside what you are looking for are these lines:
 _2026-11-20T07:02:41.663 2.7.5 harvester chia.harvester.harvester: INFO challenge_hash: f53c496e80 ...1 plots were eligible for farming challengeFound 0 V1 proofs and 0 V2 qualities. Time: 0.00500 s. Total 8 plots_
 ```
 
-This means Chia is working. The filter system is 2 parts. Chia found that 1 plot passed the first part, now it looks inside to determine if a pre-formulated "proof" will be able to do a transaction in the fastest time (2-3 seconds). If it secures one in your plot, you win. Many times it will say 0 V1 proofs. But it shows it's working. (`V2 qualities` counts candidates from plots in the new (v2) proof format, which can only win blocks after the Chia 3.0 hard fork; the farmer turns them into full proofs.) This is where luck/time comes into play. At the end of that line it will indicate how many plots the software registers.
+This means Chia is working. The filter system is 2 parts. Chia found that 1 plot passed the first part, now it looks inside to determine if a pre-formulated "proof" will be able to do a transaction in the fastest time (2-3 seconds). If it finds one in your plot, that proof still has to compete with the proofs other farmers found before you win a block; see the "Checking for proofs" section of [Checking Farm Health](/reference-client/troubleshooting/checking-farm-health). Many times it will say 0 V1 proofs. But it shows it's working. (`V2 qualities` counts candidates from plots in the new (v2) proof format, which can only win blocks after the Chia 3.0 hard fork; the farmer turns them into full proofs.) This is where luck/time comes into play. At the end of that line it will indicate how many plots the software registers.
 
 :::info
 Another way to ensure your farm is operational is checking against a pool. Consistent payouts from regulary partials sent gives you peace of mind. This is opposed to solo farming where you may need to wait days, weeks, or months for a win, the whole time wondering if it truly is set up right. Checkout [pool-farming](/reference-client/farming/pool-farming).
