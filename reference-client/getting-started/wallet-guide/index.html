@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#122957">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.13.24/dist/katex.min.css" integrity="sha384-odtC+0UGzzFL/6PNoE8rX/SPcQDXBJ+uRepguP4QkPCm2LBxH3FA3y+fKSiJ+AmM" crossorigin="anonymous">
 <script src="/js/matomo.js" async defer="defer"></script><link rel="stylesheet" href="/assets/css/styles.b198d3dc.css">
-<script src="/assets/js/runtime~main.33605e02.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.bcf005a0.js" defer="defer"></script>
 <script src="/assets/js/main.fed1e091.js" defer="defer"></script>
 </head>
 <body>
@@ -45,13 +45,13 @@
 <br>
 <p>You will be taken to your wallet, which will show a zero-XCH balance. There will be a round icon in the upper-right corner for the wallet sync status:</p>
 <ul>
-<li class="">Wallet -- this icon will appear yellow at first. Your wallet will attempt to connect to three peers for syncing. It should be synced within a few seconds, at which point the icon will turn green.</li>
+<li class=""><strong>Wallet:</strong> this icon will appear yellow at first. Your wallet will attempt to connect to three peers for syncing. It should be synced within a few seconds, at which point the icon will turn green.</li>
 </ul>
 <div style="text-align:left"><img src="/img/first_plot/05.png" alt="Zero wallet balance"></div>
 <br>
 <hr>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="use-the-chia-wallet">Use the Chia Wallet<a href="#use-the-chia-wallet" class="hash-link" aria-label="Direct link to Use the Chia Wallet" title="Direct link to Use the Chia Wallet" translate="no">​</a></h2>
-<p>This tutorial demonstrates using Chia Offers with the reference wallet GUI.</p>
+<p>This tutorial demonstrates using Chia Offers with the reference wallet GUI. The screenshots in the walkthroughs below, from <a href="#add-a-new-cat" class="">Add a new CAT</a> through <a href="#default-expiration-time" class="">Default expiration time</a>, were taken on a testnet, so they show TXCH (the testnet coin) where a mainnet wallet shows XCH.</p>
 <p>See also our <a class="" href="/guides/offers-cli-tutorial/">command line tutorial</a> and our Offers standard <a href="https://chialisp.com/offers" target="_blank" rel="noopener noreferrer" class="">reference</a>.</p>
 <p>Chia Asset Tokens (CATs) are fungible assets on Chia&#x27;s blockchain. In Chia parlance, &quot;CAT&quot; and &quot;token&quot; are often used interchangeably. Each CAT must come with its own Token and Asset Issuance Limiter (TAIL), a program that dictates how the CAT may be issued. For more information, see our <a href="https://chialisp.com/cats" target="_blank" rel="noopener noreferrer" class="">CAT standard</a> documentation.</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="add-a-new-cat">Add a new CAT<a href="#add-a-new-cat" class="hash-link" aria-label="Direct link to Add a new CAT" title="Direct link to Add a new CAT" translate="no">​</a></h3>
@@ -111,11 +111,14 @@ Otherwise, click the <code>+</code> button:</li>
 <ol start="3">
 <li class="">At this point, the Offer has been created locally. However, until you share it, it is unlikely that anyone will know it exists. Feel free to email the Offer file, share it on social media, etc. The Offer file does not contain any sensitive data. Whoever sees it will only have two options: take it or ignore it.</li>
 </ol>
-<p>You can also use the panel that appears to share your Offer in a few default locations:
-_ Dexie -- a bulletin board that acts as a Decentralized EXchange (DEX)
-_ Hashgreen -- another DEX, as well as an Automated Market Maker (AMM)
-_ Offerpool -- a bulletin board for sharing offers
-_ Spacescan -- an explorer and bulletin board * Finally, you can save the file to your local computer and share it however you want <br><br></p>
+<p>You can also use the panel that appears to share your Offer in a few default locations:</p>
+<ul>
+<li class=""><strong>Dexie:</strong> a bulletin board that acts as a Decentralized EXchange (DEX)</li>
+<li class=""><strong>Hashgreen:</strong> another DEX, as well as an Automated Market Maker (AMM)</li>
+<li class=""><strong>Offerpool:</strong> a bulletin board for sharing offers</li>
+<li class=""><strong>Spacescan:</strong> an explorer and bulletin board</li>
+<li class=""><strong>Save Offer File:</strong> save the file to your local computer and share it however you want</li>
+</ul>
 <div style="text-align:center"><img src="/img/offers_img/gui2/07_offers.png" alt="distribute offer"></div>
 <br>
 <ol start="4">
@@ -144,7 +147,7 @@ _ Spacescan -- an explorer and bulletin board * Finally, you can save the file t
 <div style="text-align:center"><img src="/img/offers_img/gui2/10_offers.png" alt="view offer"></div>
 <br>
 <ol start="3">
-<li class="">In this case, the Offer will expire in 6 days. The Taker must give 1000 CATs in exchange for 1 TXCH. The Maker has included a blockchain fee, and the Taker has the option of adding to this fee if desired. If the terms are acceptable, click <code>ACCEPT OFFER</code>:</li>
+<li class="">In this case, the Offer will expire in 6 days. The Taker must give 1000 CATs in exchange for 1 XCH. The Maker has included a blockchain fee, and the Taker has the option of adding to this fee if desired. If the terms are acceptable, click <code>ACCEPT OFFER</code>:</li>
 </ol>
 <div style="text-align:center"><img src="/img/offers_img/gui2/11_offers.png" alt="accept offer"></div>
 <br>
@@ -256,7 +259,7 @@ _ Spacescan -- an explorer and bulletin board * Finally, you can save the file t
 <div style="text-align:center"><img src="/img/offers_img/gui2/31_offers.png" alt="Cancelled"></div>
 <br>
 <ol start="3">
-<li class="">After the Offer has been created, the assets to be trade will be displayed in the summary, just as with other Offers:</li>
+<li class="">After the Offer has been created, the assets to be traded will be displayed in the summary, just as with other Offers:</li>
 </ol>
 <div style="text-align:center"><img src="/img/offers_img/gui2/32_offers.png" alt="Cancelled"></div>
 <br>
@@ -338,7 +341,7 @@ _ Spacescan -- an explorer and bulletin board * Finally, you can save the file t
 <figure><img src="/img/offers_img/gui_tutorial/issues/06_insufficient_funds.png" alt="Insufficient funds"></figure>
 <hr>
 <h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="taker-accepts-an-unknown-cat-offer">Taker accepts an unknown CAT offer<a href="#taker-accepts-an-unknown-cat-offer" class="hash-link" aria-label="Direct link to Taker accepts an unknown CAT offer" title="Direct link to Taker accepts an unknown CAT offer" translate="no">​</a></h4>
-<p>You should be extra careful before accepting offers for unknown CATs. This is because the Offer <em>might</em> be a scam where a different -- and worthless -- token is actually being offered.</p>
+<p>You should be extra careful before accepting offers for unknown CATs. This is because the Offer <em>might</em> be a scam where a different (and worthless) token is actually being offered.</p>
 <p>Here&#x27;s how the scam would work:</p>
 <p>Let&#x27;s say a potential Taker has 0.1 XCH in their wallet.</p>
 <figure><img src="/img/offers_img/gui_tutorial/issues/07_0.1xch_wallet.png" alt="0.1 XCH wallet"></figure>
@@ -405,7 +408,7 @@ _ Spacescan -- an explorer and bulletin board * Finally, you can save the file t
 <p>Notice that while the Total Balance is 1, the Spendable Balance is 0.</p>
 <figure><img src="/img/offers_img/gui_tutorial/issues/26_cant_send_offer_pending.png" alt="Can&#x27;t send while Offer pending"></figure>
 <br>
-<p>This should be possible -- the Maker has 0.9 XCH, even after taking the Offer into account. The reason for the Exception is because the Maker only has a single coin worth 1 XCH, and that coin has already been reserved for the Offer.</p>
+<p>This should be possible: the Maker has 0.9 XCH, even after taking the Offer into account. The reason for the Exception is because the Maker only has a single coin worth 1 XCH, and that coin has already been reserved for the Offer.</p>
 <p>It&#x27;s similar to using a <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mi>b</mi><mi>i</mi><mi>l</mi><mi>l</mi><mi>t</mi><mi>o</mi><mi>b</mi><mi>u</mi><mi>y</mi><mi>s</mi><mi>o</mi><mi>m</mi><mi>e</mi><mi>t</mi><mi>h</mi><mi>i</mi><mi>n</mi><mi>g</mi><mi>f</mi><mi>o</mi><mi>r</mi></mrow><annotation encoding="application/x-tex">10 bill to buy something for </annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em"></span><span class="mord">10</span><span class="mord mathnormal">bi</span><span class="mord mathnormal">llt</span><span class="mord mathnormal">o</span><span class="mord mathnormal">b</span><span class="mord mathnormal">u</span><span class="mord mathnormal">yso</span><span class="mord mathnormal">m</span><span class="mord mathnormal">e</span><span class="mord mathnormal">t</span><span class="mord mathnormal">hin</span><span class="mord mathnormal" style="margin-right:0.03588em">g</span><span class="mord mathnormal" style="margin-right:0.10764em">f</span><span class="mord mathnormal" style="margin-right:0.02778em">or</span></span></span></span>1. Before you receive your change, you can&#x27;t buy anything else. On the other hand, if you had started with two <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mi>b</mi><mi>i</mi><mi>l</mi><mi>l</mi><mi>s</mi><mi>a</mi><mi>n</mi><mi>d</mi><mi>b</mi><mi>o</mi><mi>u</mi><mi>g</mi><mi>h</mi><mi>t</mi><mi>t</mi><mi>h</mi><mi>e</mi><mi>s</mi><mi>a</mi><mi>m</mi><mi>e</mi></mrow><annotation encoding="application/x-tex">5 bills and bought the same </annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em"></span><span class="mord">5</span><span class="mord mathnormal">bi</span><span class="mord mathnormal" style="margin-right:0.01968em">ll</span><span class="mord mathnormal">s</span><span class="mord mathnormal">an</span><span class="mord mathnormal">d</span><span class="mord mathnormal">b</span><span class="mord mathnormal">o</span><span class="mord mathnormal" style="margin-right:0.03588em">ug</span><span class="mord mathnormal">h</span><span class="mord mathnormal">tt</span><span class="mord mathnormal">h</span><span class="mord mathnormal">es</span><span class="mord mathnormal">am</span><span class="mord mathnormal">e</span></span></span></span>1 item, you could&#x27;ve purchased something else while waiting for your change.</p>
 <p>The Maker can work around this issue by canceling the Offer, then breaking the single large coin into multiple small ones. One simple way to do this would be to send money to him/herself:</p>
 <figure><img src="/img/offers_img/gui_tutorial/issues/27_send_0.1xch_to_self.png" alt="Maker sends money to him/herself"></figure>
