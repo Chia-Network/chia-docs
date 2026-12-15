@@ -26,7 +26,7 @@ First, here is how you switch between farming and wallet mode.
 At the bottom of the settings you'll see the option for setting a passphrase. This is an additional layer of security that requires a password to access the Chia client.
 
 :::warning
-Enabling a passphrase is a recommended step for protecting your funds, but it only protects your local Chia client. This may stop someone from steeling your funds while you're away from your desk, but does not protect your funds if someone gains access to your 24 words.
+Enabling a passphrase is a recommended step for protecting your funds, but it only protects your local Chia client. This may stop someone from stealing your funds while you're away from your desk, but does not protect your funds if someone gains access to your 24 words.
 :::
 
 ## Syncing
@@ -43,7 +43,7 @@ All transactions on the Chia blockchain are added to blocks. These blocks are do
 
 The main cryptocurrency of the Chia network is Chia (XCH). This is used for sending value between wallets and also for fees to ensure transactions go through. In addition to Chia, we have tokens, which are cryptocurrencies built on top of the Chia blockchain. These tokens are known as CATs (Chia asset tokens).
 
-When you open the Tokens tab for the first time, it will look this:
+When you open the Tokens tab for the first time, it will look like this:
 
 <p align='center'>
   <img alt='tokens tab' src='/img/tokens-tab.png' width='700' />
@@ -102,5 +102,5 @@ By using offers you are embracing the decentralized nature of the Chia blockchai
 Starting in version 2.3.0, this is possible. When you attempt to close the application, the confirmation window will now display a checkbox. If you want to continue running your full node, harvester, farmer, etc after closing the GUI, be sure to check the checkbox, as demonstrated in the following image:
 
 <p align='center'>
-  <img alt='offers' src='/img/gui/background_services.png' width='800' />
+  <img alt='Quit confirmation dialog with the Keep service running in the background checkbox checked' src='/img/gui/background_services.png' width='800' />
 </p>

@@ -20,7 +20,7 @@ Chia plotting and farming can seem daunting at first, but it's a relatively stra
 4. [Create a plot](#create-a-plot)
 5. [Start farming](#start-farming)
 
-This guide will take you through each of these steps. We will set up a Chia farm, which includes syncing a full node and creating your first plot. This will take anywhere from an hour to several days, depending on a number of factors. But don't worry -- most of this time will not require you to be active on your computer.
+This guide will take you through each of these steps. We will set up a Chia farm, which includes syncing a full node and creating your first plot. This will take anywhere from an hour to several days, depending on a number of factors. But don't worry. Most of this time will not require you to be active on your computer.
 
 :::info
 
@@ -62,7 +62,7 @@ A laptop or desktop with 400 GB of free space will satisfy these requirements. A
 
 ### Database SSD
 
-In order to store the blockchain database, an SSD with at least 520 MB/s read/write speeds is required (it doesn't need to be a high-speed NVMe SSD, but unfortunately HDDs aren't fast enough). As of mid-2023 the database is ~130 GB; a 256 GB SSD will likely be usable until 2025. External and internal SSDs are both fine.
+In order to store the blockchain database, an SSD with at least 520 MB/s read/write speeds is required (it doesn't need to be a high-speed NVMe SSD, but unfortunately HDDs aren't fast enough). The database grows continuously, so choose a drive with room to spare: a 512 GB SSD is the current recommendation (see the [FAQ](/chia-blockchain/resources/faq#can-i-use-a-fast-sas-hdd-for-storing-the-blockchains-database)). External and internal SSDs are both fine.
 
 :::info
 
@@ -119,8 +119,8 @@ If someone obtains a copy of these words, they can steal your entire wallet, inc
 
 You will be taken to your wallet, which will show a zero-XCH balance. There will be two round icons in the upper-right corner, one for the full node and one for the wallet:
 
-- Full node -- this icon will appear red until you connect to at least one peer. At this point it will turn yellow, which indicates that your full node is syncing.
-- Wallet -- this icon will appear yellow at first. Your wallet will attempt to connect to three peers for syncing. It should be synced within a few seconds, at which point the icon will turn green.
+- **Full node:** this icon will appear red until you connect to at least one peer. At this point it will turn yellow, which indicates that your full node is syncing.
+- **Wallet:** this icon will appear yellow at first. Your wallet will attempt to connect to three peers for syncing. It should be synced within a few seconds, at which point the icon will turn green.
 
 <div style={{ textAlign: 'left' }}>
   <img src="/img/first_plot/05.png" alt="Zero wallet balance" />
@@ -178,7 +178,7 @@ chia keys show
 2. View and copy the **Master Public Key** to the field on the faucet page:
 
 ```bash
-Showing all public keys derived from your master seed and private key:
+Showing all public keys derived from your master key:
 
 Label: Demo Wallet
 Fingerprint: 2281896037
@@ -209,8 +209,8 @@ Click the `Full Node` icon on the left side of your wallet:
 
 This screen shows your node's syncing status. In order to farm Chia, your node needs to be fully synced. You have two options to achieve this:
 
-1. Sync from genesis -- the above image shows this happening. Your node will connect with up to 80 peers and download information for each block. This is the most secure way to sync a node, and the only way to be sure that the information is accurate. However, it will take at least a few days, and possibly a week or more to sync from genesis, depending on your node's speed, your internet connection, and the quality of the peers to which you connect.
-2. Download a checkpoint database -- this option will allow you to sync much faster, but you have to trust that the information is accurate. For most users, this will be a worthwhile tradeoff.
+1. **Sync from genesis:** the above image shows this happening. Your node will connect with up to 80 peers and download information for each block. This is the most secure way to sync a node, and the only way to be sure that the information is accurate. However, it will take at least a few days, and possibly a week or more to sync from genesis, depending on your node's speed, your internet connection, and the quality of the peers to which you connect.
+2. **Download a checkpoint database:** this option will allow you to sync much faster, but you have to trust that the information is accurate. For most users, this will be a worthwhile tradeoff.
    - Head to our official [checkpoint download page](https://www.chia.net/farm/downloads/#database-checkpoint) and click the `Torrent` link for the mainnet Database.
    - When your download has completed, use [BitTorrent](https://www.bittorrent.com/) to open it; be sure to verify it with the checksum listed on the download page.
    - Move the database to the appropriate destination (see below).
@@ -225,7 +225,7 @@ This screen shows your node's syncing status. In order to farm Chia, your node n
 
 By default, the database will be stored in `~/.chia/mainnet/db`. If you don't want to store it there (for example, if your computer lacks sufficient free space), you will need to change your configuration:
 
-- Edit `~/.chia/mainnet/config/config.yaml` -- this is this primary configuration file for all Chia settings.
+- Edit `~/.chia/mainnet/config/config.yaml`. This is the primary configuration file for all Chia settings.
 - Search for `database_path` in the `full_node:` section.
   - The default value is `db/blockchain_v2_CHALLENGE.sqlite`.
   - Change the path to the location of your database. For example, to store the database on an external SSD, you might change this to `/media/externalSSD/db/blockchain_v2_CHALLENGE.sqlite`. You do not need to change the name of the .sqlite file.
@@ -369,7 +369,7 @@ Chia 3.0 will introduce a [new proof format](/chia-blockchain/consensus/proof-of
 
 :::
 
-Certain plotters are also capable of creating compressed plots, which are discussed in great detail in the [Plotting Basics](/reference-client/plotting/plotting-basics) section. If the `Compression Level` dropdown appears, fee free to select `3`. This is a modest level of compression that even low-power systems can harvest. Most farmers will want to create compressed plots, but for now we just want to get a feel for creating a single plot. A C0 (uncompressed) plot is fine for accomplishing this goal.
+Certain plotters are also capable of creating compressed plots, which are discussed in great detail in the [Plotting Basics](/reference-client/plotting/plotting-basics) section. If the `Compression Level` dropdown appears, feel free to select `3`. This is a modest level of compression that even low-power systems can harvest. Most farmers will want to create compressed plots, but for now we just want to get a feel for creating a single plot. A C0 (uncompressed) plot is fine for accomplishing this goal.
 
 <div style={{ textAlign: 'left' }}>
   <img src="/img/first_plot/20.png" alt="Choose K value" />
@@ -378,9 +378,9 @@ Certain plotters are also capable of creating compressed plots, which are discus
 
 Next, you need to select the temporary and final directories for your plot. The medium for temporary storage will greatly affect the speed at which your plot is created:
 
-- **RAM** -- For plots created entirely in RAM, there is no temporary storage. RAM plotters can typically create k32 plots in a few minutes, but they also require a significant amount of memory (256 GB - 416 GB, depending on the plotter).
-- **SSD** -- Most farmers choose to use an enterprise NVMe SSD for the temporary storage. These SSDs can handle large amounts of reads and writes in their lifetimes.
-- **HDD** -- If you don't mind plotting slowly, you can choose a directory located on an HDD.
+- **RAM:** For plots created entirely in RAM, there is no temporary storage. RAM plotters can typically create k32 plots in a few minutes, but they also require a significant amount of memory (256 GB to 416 GB, depending on the plotter).
+- **SSD:** Most farmers choose to use an enterprise NVMe SSD for the temporary storage. These SSDs can handle large amounts of reads and writes in their lifetimes.
+- **HDD:** If you don't mind plotting slowly, you can choose a directory located on an HDD.
 
 The final directory is where the plot will be copied after it has been created. Most farmers will choose to use an HDD as the final directory. However, for this tutorial an NVMe SSD was used for both the temporary and final directories.
 
@@ -445,7 +445,7 @@ Once you have a small farm up and running, you can decide whether to expand, and
 - [List of Chia plotting software](/reference-client/plotting/plotting-software)
 - [How to choose a plot compression level](/reference-client/plotting/plotting-compression)
 - [How to create Chia plots](/reference-client/plotting/plotting-how-to)
-- [Notes about SSD encurance](/reference-client/plotting/ssd-endurance)
+- [Notes about SSD endurance](/reference-client/plotting/ssd-endurance)
 - [How to move plots](/reference-client/plotting/moving-plots) to their final destinations
 
 ## How to Get Help
