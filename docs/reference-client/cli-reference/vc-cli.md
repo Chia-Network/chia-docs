@@ -21,26 +21,30 @@ Options:
 
 | Short Command | Long Command      | Type    | Required | Description                                                                                                             |
 | :------------ | :---------------- | :------ | :------- | :---------------------------------------------------------------------------------------------------------------------- |
-| -wp           | --wallet-rpc-port | INTEGER | False    | Set the port where the Wallet is hosting the RPC interface. See the rpc_port under wallet in config.yaml                |
+| -wp           | --wallet-rpc_port | INTEGER | False    | Set the port where the Wallet is hosting the RPC interface. See the rpc_port under wallet in config.yaml                |
 | -f            | --fingerprint     | INTEGER | False    | Set the fingerprint to specify which key to use                                                                         |
 | -p            | --proof           | TEXT    | True\*   | A flag to add as a proof                                                                                                |
 | -r            | --root-only       | None    | False    | If this flag is set, do not add the proofs to the DB, just output the root from the specified proofs [Default: not set] |
 | -h            | --help            | None    | False    | Show a help message and exit                                                                                            |
 
 <details>
-<summary>Example 1</summary>
+<summary>Example</summary>
 
 Add two proofs:
 
+````mdx-code-block
 ```bash
 chia wallet vcs add_proof_reveal -f 2108245669 --proof test_proof1 --proof test_proof2
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 Proofs added to DB successfully!
 ```
+````
 
 </details>
 
@@ -49,15 +53,89 @@ Proofs added to DB successfully!
 
 Get the root hash of the tree created from adding two proofs:
 
+````mdx-code-block
 ```bash
 chia wallet vcs add_proof_reveal -f 2108245669 --proof test_proof1 --proof test_proof2 --root-only
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 Proof Hash: f063e22557705b14425b8fca60018796b4364eb6354f45d0b99431a71d3043e5
 ```
+````
+
+</details>
+
+---
+
+### `approve_r_cats`
+
+Functionality: Claim any R-CATs that are currently pending VC approval
+
+Usage: chia wallet vcs approve_r_cats [OPTIONS]
+
+Options:
+
+| Short Command | Long Command            | Type      | Required | Description                                                                                              |
+| :------------ | :---------------------- | :-------- | :------- | :------------------------------------------------------------------------------------------------------- |
+| -wp           | --wallet-rpc_port       | INTEGER   | False    | Set the port where the Wallet is hosting the RPC interface. See the rpc_port under wallet in config.yaml |
+| -f            | --fingerprint           | INTEGER   | False    | Set the fingerprint to specify which key to use                                                          |
+| -i            | --id                    | INTEGER   | True     | Id of the wallet with the pending approval balance                                                       |
+| -a            | --min-amount-to-claim   | XCH       | True     | The minimum amount (in CAT units) to approve to move into the wallet                                     |
+| -m            | --fee                   | XCH       | False    | Blockchain fee for the approval transaction, in XCH                                                      |
+|               | --push / --no-push      | BOOLEAN   | False    | Push the transaction to the network [default: push]                                                      |
+|               | --transaction-file-out  | TEXT      | False    | A file to write relevant transactions to                                                                 |
+|               | --valid-at              | INTEGER   | False    | UNIX timestamp at which the associated transactions become valid                                         |
+|               | --expires-at            | INTEGER   | False    | UNIX timestamp at which the associated transactions expire                                               |
+|               | --include-coin          | HEXSTRING | False    | Include this coin in the spend                                                                           |
+|               | --primary-coin          | HEXSTRING | False    | Use this coin as the primary coin that creates the conditions                                            |
+|               | --exclude-coin          | HEXSTRING | False    | Exclude this coin from being spent                                                                       |
+|               | --exclude-amount        | XCH       | False    | Exclude any coins with this XCH or CAT amount from being included                                        |
+| -ma           | --min-coin-amount       | XCH       | False    | Ignore coins worth less than this much XCH or CAT units                                                  |
+| -l            | --max-coin-amount       | XCH       | False    | Ignore coins worth more than this much XCH or CAT units                                                  |
+|               | --reuse / --new-address | BOOLEAN   | False    | Reuse existing address for the change (aliases: --reuse-puzhash / --generate-new-puzhash)                |
+| -h            | --help                  | None      | False    | Show a help message and exit                                                                             |
+
+This command claims CR-CATs that were sent to a wallet holding the required VC; see the [CR-CAT Creation Tutorial](/guides/cr-CAT-tutorial) for the full flow.
+
+<details>
+<summary>Example</summary>
+
+````mdx-code-block
+```bash
+chia wallet vcs approve_r_cats -i 3 -a 100 -m 0.0001
+```
+````
+
+Response:
+
+````mdx-code-block
+```text
+VC successfully approved R-CATs!
+Relevant TX records:
+
+Transaction 07ce240c734515fa6609121ac1c52c571a8b191715d26620a2242b124767c95d
+Status: Pending
+Amount received: 100 CAT 3ba9e16dca39f3fb...
+To address: txch16yqa7dsmax5g258yc2qh57xcs0kxxa53fyc4v8jadl8h6jwf7frsx0s7k4
+Created at: 2023-09-22 09:30:56
+
+Transaction df859cf5cd348c9531885de978eb083072eff4447748a86463a2d51e3a324298
+Status: Pending
+Amount sent: 1E-12 TXCH
+To address: txch1hsyj53wz3wzznxdd0kupk075yj2muew8q49yj83yh5tde92x0uxst6ztpg
+Created at: 2023-09-22 09:30:56
+
+Transaction 41c06dfb0b4e6bd0ed32c8d4942f10e251a0fd9d7b435c6d5672d8571e3bcab7
+Status: Pending
+Amount sent: 0 TXCH
+To address: txch1prssxq8x0s45gzszxpnpwlwpz6p06j5tequtq6ne4fphj7x5yv9qgx493k
+Created at: 2023-09-22 09:30:56
+```
+````
 
 </details>
 
@@ -73,7 +151,7 @@ Options:
 
 | Short Command | Long Command      | Type    | Required | Description                                                                                              |
 | :------------ | :---------------- | :------ | :------- | :------------------------------------------------------------------------------------------------------- |
-| -wp           | --wallet-rpc-port | INTEGER | False    | Set the port where the Wallet is hosting the RPC interface. See the rpc_port under wallet in config.yaml |
+| -wp           | --wallet-rpc_port | INTEGER | False    | Set the port where the Wallet is hosting the RPC interface. See the rpc_port under wallet in config.yaml |
 | -f            | --fingerprint     | INTEGER | False    | Set the fingerprint to specify which key to use                                                          |
 | -s            | --start           | INTEGER | False    | The index to start the list at [default: 0]                                                              |
 | -c            | --count           | INTEGER | False    | How many results to return [default: 50]                                                                 |
@@ -82,19 +160,23 @@ Options:
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```bash
 chia wallet vcs get -f 2108245669
 ```
+````
 
 Response:
 
-```bash
+````mdx-code-block
+```text
 Proofs:
 
 Launcher ID: 89a4ff17372dd3a8814712c0988b87b508a04cd7fa61d0228ce54b74111e7160
 Coin ID: 72e522fecc64b539f8979b89e4cf2ffbcf8ba985faf4b701bcc882c6aec9e040
 Inner Address: txch1at35qwx6djmadnh9v77a72z8vcaxsle36ke3dj26gcpt2fnh654qsqecnj
 ```
+````
 
 </details>
 
@@ -110,7 +192,7 @@ Options:
 
 | Short Command | Long Command      | Type    | Required | Description                                                                                              |
 | :------------ | :---------------- | :------ | :------- | :------------------------------------------------------------------------------------------------------- |
-| -wp           | --wallet-rpc-port | INTEGER | False    | Set the port where the Wallet is hosting the RPC interface. See the rpc_port under wallet in config.yaml |
+| -wp           | --wallet-rpc_port | INTEGER | False    | Set the port where the Wallet is hosting the RPC interface. See the rpc_port under wallet in config.yaml |
 | -f            | --fingerprint     | INTEGER | False    | Set the fingerprint to specify which key to use                                                          |
 | -r            | --proof-hash      | TEXT    | True     | The root to search for                                                                                   |
 | -h            | --help            | None    | False    | Show a help message and exit                                                                             |
@@ -122,17 +204,21 @@ Note that if the root is not currently stored in the VC, the command will fail.
 
 Search for a hash currently stored in the VC:
 
+````mdx-code-block
 ```bash
 chia wallet vcs get_proofs_for_root -f 2108245669 --proof-hash f063e22557705b14425b8fca60018796b4364eb6354f45d0b99431a71d3043e5
 ```
+````
 
 Response:
 
-```bash
+````mdx-code-block
+```text
 Proofs:
  - test_proof1
  - test_proof2
 ```
+````
 
 </details>
 
@@ -148,14 +234,13 @@ Options:
 
 | Short Command | Long Command            | Type      | Required | Description                                                                                              |
 | :------------ | :---------------------- | :-------- | :------- | :------------------------------------------------------------------------------------------------------- |
-| -wp           | --wallet-rpc-port       | INTEGER   | False    | Set the port where the Wallet is hosting the RPC interface. See the rpc_port under wallet in config.yaml |
+| -wp           | --wallet-rpc_port       | INTEGER   | False    | Set the port where the Wallet is hosting the RPC interface. See the rpc_port under wallet in config.yaml |
 | -f            | --fingerprint           | INTEGER   | False    | Set the fingerprint to specify which key to use as the issuing wallet                                    |
-| -d            | --did                   | TEXT      | True     | The DID of the VC's proof provider. Must be owned by the issuing wallet                                  |
-| -t            | --target-address        | TEXT      | False    | The address to send the VC to once it's minted [Default: send to minting wallet]                         |
-| -m            | --fee                   | TEXT      | False    | Blockchain fee for mint transaction, in XCH                                                              |
-|               | --push                  | None      | False    | Push the transaction to the network [Default: True]                                                      |
-|               | --no-push               | None      | False    | Do not push the transaction to the network [Default: False]                                              |
-|               | --transaction-file      | TEXT      | False    | A file to write relevant transactions to                                                                 |
+| -d            | --did                   | ADDRESS   | True     | The DID of the VC's proof provider. Must be owned by the issuing wallet                                  |
+| -t            | --target-address        | ADDRESS   | False    | The address to send the VC to once it's minted [Default: send to minting wallet]                         |
+| -m            | --fee                   | XCH       | False    | Blockchain fee for mint transaction, in XCH                                                              |
+|               | --push / --no-push      | BOOLEAN   | False    | Push the transaction to the network [default: push]                                                      |
+|               | --transaction-file-out  | TEXT      | False    | A file to write relevant transactions to                                                                 |
 |               | --valid-at              | INTEGER   | False    | UNIX timestamp at which the associated transactions become valid                                         |
 |               | --expires-at            | INTEGER   | False    | UNIX timestamp at which the associated transactions expire                                               |
 |               | --include-coin          | HEXSTRING | False    | Include this coin in the spend                                                                           |
@@ -164,7 +249,7 @@ Options:
 |               | --exclude-amount        | XCH       | False    | Exclude any coins with this XCH or CAT amount from being included                                        |
 | -ma           | --min-coin-amount       | XCH       | False    | Ignore coins worth less than this much XCH or CAT units                                                  |
 | -l            | --max-coin-amount       | XCH       | False    | Ignore coins worth more than this much XCH or CAT units                                                  |
-|               | --reuse / --new-address | BOOLEAN   | False    | Reuse existing address for the change                                                                    |
+|               | --reuse / --new-address | BOOLEAN   | False    | Reuse existing address for the change (aliases: --reuse-puzhash / --generate-new-puzhash)                |
 | -h            | --help                  | None      | False    | Show a help message and exit                                                                             |
 
 <details>
@@ -172,26 +257,33 @@ Options:
 
 A DID is required in order to mint a new VC. If the proof provider does not already have a DID, use the `did create` command to create one. For example:
 
+````mdx-code-block
 ```bash
 chia wallet did create -f 2108245669 -n Provider_DID -m 0.0001
 ```
+````
 
 Response:
 
-```bash
+````mdx-code-block
+```text
 Successfully created a DID wallet with name Provider_DID and id 2 on key 2108245669
 Successfully created a DID did:chia:1n2s77g7rer2v62xzrvd0at6tgx8m4g8t6encghs375r64lc6e5mssdkap3 in the newly created DID wallet
 ```
+````
 
 Next, mint a new VC. Note that the DID specified with `-d` must be owned by the fingerprint specified with `-f` (or the one selected if `-f` is not used). For example:
 
+````mdx-code-block
 ```bash
 chia wallet vcs mint -f 2108245669 -d did:chia:1n2s77g7rer2v62xzrvd0at6tgx8m4g8t6encghs375r64lc6e5mssdkap3 -m 0.0001
 ```
+````
 
 Response:
 
-```bash
+````mdx-code-block
+```text
 New VC with launcher ID minted: 13ba084e78475327e41c60df5a108965d7a283f065b5506e266ffb3563937b6c
 Relevant TX records:
 
@@ -201,22 +293,27 @@ Amount sent: 1E-12 XCH
 To address: txch1at35qwx6djmadnh9v77a72z8vcaxsle36ke3dj26gcpt2fnh654qsqecnj
 Created at: 2023-06-15 10:02:31
 ```
+````
 
 After the transaction has been confirmed, it is possible to show the VC by running the `get` command:
 
+````mdx-code-block
 ```bash
 chia wallet vcs get -f 2108245669
 ```
+````
 
 Response:
 
-```bash
+````mdx-code-block
+```text
 Proofs:
 
 Launcher ID: 89a4ff17372dd3a8814712c0988b87b508a04cd7fa61d0228ce54b74111e7160
 Coin ID: 72e522fecc64b539f8979b89e4cf2ffbcf8ba985faf4b701bcc882c6aec9e040
 Inner Address: txch1at35qwx6djmadnh9v77a72z8vcaxsle36ke3dj26gcpt2fnh654qsqecnj
 ```
+````
 
 It is recommended that you save the `Launcher ID` because it will be needed if the VC needs to be revoked later.
 
@@ -234,28 +331,25 @@ Usage: chia wallet vcs revoke [OPTIONS]
 
 Options:
 
-| Short Command | Long Command            | Type      | Required | Description                                                                                                                                                                 |
-| :------------ | :---------------------- | :-------- | :------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| -wp           | --wallet-rpc-port       | INTEGER   | False    | Set the port where the Wallet is hosting the RPC interface. See the rpc_port under wallet in config.yaml                                                                    |
-| -f            | --fingerprint           | INTEGER   | False    | Set the fingerprint to specify which key to use                                                                                                                             |
-| -p            | --parent-coin-id        | TEXT      | True\*   | The ID of the parent coin of the VC (\*optional if VC ID is used)                                                                                                           |
-| -l            | --vc-id TEXT            | TEXT      | True\*   | The launcher ID of the VC to revoke (must be tracked by wallet) (\*optional if Parent ID is used)                                                                           |
-| -m            | --fee                   | TEXT      | False    | Blockchain fee for revocation transaction, in XCH                                                                                                                           |
-|               | --reuse-puzhash         | None      | False    | If this flag is set, then send the VC back to the same puzzle hash it came from (ignored if `--generate-new-puzhash` is also specified) [Default: generate new puzzle hash] |
-|               | --generate-new-puzhash  | None      | False    | If this flag is set, then send the VC to a new puzzle hash. This is the default behavior, and setting this flag will override the `--reuse-puzhash` flag if it is also set  |
-|               | --push                  | None      | False    | Push the transaction to the network [Default: True]                                                                                                                         |
-|               | --no-push               | None      | False    | Do not push the transaction to the network [Default: False]                                                                                                                 |
-|               | --transaction-file      | TEXT      | False    | A file to write relevant transactions to                                                                                                                                    |
-|               | --valid-at              | INTEGER   | False    | UNIX timestamp at which the associated transactions become valid                                                                                                            |
-|               | --expires-at            | INTEGER   | False    | UNIX timestamp at which the associated transactions expire                                                                                                                  |
-|               | --include-coin          | HEXSTRING | False    | Include this coin in the spend                                                                                                                                              |
-|               | --primary-coin          | HEXSTRING | False    | Use this coin as the primary coin that creates the conditions                                                                                                               |
-|               | --exclude-coin          | HEXSTRING | False    | Exclude this coin from being spent                                                                                                                                          |
-|               | --exclude-amount        | XCH       | False    | Exclude any coins with this XCH or CAT amount from being included                                                                                                           |
-| -ma           | --min-coin-amount       | XCH       | False    | Ignore coins worth less than this much XCH or CAT units                                                                                                                     |
-| -l            | --max-coin-amount       | XCH       | False    | Ignore coins worth more than this much XCH or CAT units                                                                                                                     |
-|               | --reuse / --new-address | BOOLEAN   | False    | Reuse existing address for the change                                                                                                                                       |
-| -h            | --help                  | None      | False    | Show a help message and exit                                                                                                                                                |
+| Short Command | Long Command            | Type      | Required | Description                                                                                              |
+| :------------ | :---------------------- | :-------- | :------- | :------------------------------------------------------------------------------------------------------- |
+| -wp           | --wallet-rpc_port       | INTEGER   | False    | Set the port where the Wallet is hosting the RPC interface. See the rpc_port under wallet in config.yaml |
+| -f            | --fingerprint           | INTEGER   | False    | Set the fingerprint to specify which key to use                                                          |
+| -p            | --parent-coin-id        | HEXSTRING | True\*   | The ID of the parent coin of the VC (\*optional if VC ID is used)                                        |
+|               | --vc-id                 | HEXSTRING | True\*   | The launcher ID of the VC to revoke (must be tracked by wallet) (\*optional if Parent ID is used)        |
+| -m            | --fee                   | XCH       | False    | Blockchain fee for revocation transaction, in XCH                                                        |
+|               | --push / --no-push      | BOOLEAN   | False    | Push the transaction to the network [default: push]                                                      |
+|               | --transaction-file-out  | TEXT      | False    | A file to write relevant transactions to                                                                 |
+|               | --valid-at              | INTEGER   | False    | UNIX timestamp at which the associated transactions become valid                                         |
+|               | --expires-at            | INTEGER   | False    | UNIX timestamp at which the associated transactions expire                                               |
+|               | --include-coin          | HEXSTRING | False    | Include this coin in the spend                                                                           |
+|               | --primary-coin          | HEXSTRING | False    | Use this coin as the primary coin that creates the conditions                                            |
+|               | --exclude-coin          | HEXSTRING | False    | Exclude this coin from being spent                                                                       |
+|               | --exclude-amount        | XCH       | False    | Exclude any coins with this XCH or CAT amount from being included                                        |
+| -ma           | --min-coin-amount       | XCH       | False    | Ignore coins worth less than this much XCH or CAT units                                                  |
+| -l            | --max-coin-amount       | XCH       | False    | Ignore coins worth more than this much XCH or CAT units                                                  |
+|               | --reuse / --new-address | BOOLEAN   | False    | Reuse existing address for the change (aliases: --reuse-puzhash / --generate-new-puzhash)                |
+| -h            | --help                  | None      | False    | Show a help message and exit                                                                             |
 
 <details>
 <summary>Example</summary>
@@ -264,13 +358,16 @@ Revoke the proofs from a VC. A few notes:
 
 - The only wallet authorized to call this command is the wallet that contains the DID that created the VC
 
+````mdx-code-block
 ```bash
-chia wallet vcs revoke -l 0x420f69cc8b541be7a0bf1d94ec028a8b2a875ee2cd6721f5316cf1b02519d13a -m 0.0001
+chia wallet vcs revoke --vc-id 0x420f69cc8b541be7a0bf1d94ec028a8b2a875ee2cd6721f5316cf1b02519d13a -m 0.0001
 ```
+````
 
 Response:
 
-```bash
+````mdx-code-block
+```text
 VC successfully revoked!
 Relevant TX records:
 
@@ -286,18 +383,23 @@ Amount sent: 0 XCH
 To address: txch1mahlm65l8q9frcqcfveekx3a29cd74w6gfajqy05ukz2afrzg03syqkz3p
 Created at: 2023-06-23 13:33:50
 ```
+````
 
 After the transactions have completed, the holder of the VC can now show that the VC does not contain any proofs:
 
+````mdx-code-block
 ```bash
 chia wallet vcs get
 ```
+````
 
 Response:
 
-```bash
+````mdx-code-block
+```text
 Proofs:
 ```
+````
 
 </details>
 
@@ -311,29 +413,26 @@ Usage: chia wallet vcs update_proofs [OPTIONS]
 
 Options:
 
-| Short Command | Long Command            | Type      | Required | Description                                                                                                                                                                 |
-| :------------ | :---------------------- | :-------- | :------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| -wp           | --wallet-rpc-port       | INTEGER   | False    | Set the port where the Wallet is hosting the RPC interface. See the rpc_port under wallet in config.yaml                                                                    |
-| -f            | --fingerprint           | INTEGER   | False    | Set the fingerprint to specify which key to use                                                                                                                             |
-| -l            | --vc-id                 | TEXT      | True     | The launcher ID of the VC whose proofs should be updated                                                                                                                    |
-| -t            | --new-puzhash           | TEXT      | False    | The puzzle hash to which to send the VC after the proofs have been updated                                                                                                  |
-| -p            | --new-proof-hash        | TEXT      | True     | The new proof hash to update the VC to                                                                                                                                      |
-| -m            | --fee                   | TEXT      | False    | Blockchain fee for update transaction, in XCH                                                                                                                               |
-|               | --reuse-puzhash         | None      | False    | If this flag is set, then send the VC back to the same puzzle hash it came from (ignored if `--generate-new-puzhash` is also specified) [Default: generate new puzzle hash] |
-|               | --generate-new-puzhash  | None      | False    | If this flag is set, then send the VC to a new puzzle hash. This is the default behavior, and setting this flag will override the `--reuse-puzhash` flag if it is also set  |
-|               | --push                  | None      | False    | Push the transaction to the network [Default: True]                                                                                                                         |
-|               | --no-push               | None      | False    | Do not push the transaction to the network [Default: False]                                                                                                                 |
-|               | --transaction-file      | TEXT      | False    | A file to write relevant transactions to                                                                                                                                    |
-|               | --valid-at              | INTEGER   | False    | UNIX timestamp at which the associated transactions become valid                                                                                                            |
-|               | --expires-at            | INTEGER   | False    | UNIX timestamp at which the associated transactions expire                                                                                                                  |
-|               | --include-coin          | HEXSTRING | False    | Include this coin in the spend                                                                                                                                              |
-|               | --primary-coin          | HEXSTRING | False    | Use this coin as the primary coin that creates the conditions                                                                                                               |
-|               | --exclude-coin          | HEXSTRING | False    | Exclude this coin from being spent                                                                                                                                          |
-|               | --exclude-amount        | XCH       | False    | Exclude any coins with this XCH or CAT amount from being included                                                                                                           |
-| -ma           | --min-coin-amount       | XCH       | False    | Ignore coins worth less than this much XCH or CAT units                                                                                                                     |
-| -l            | --max-coin-amount       | XCH       | False    | Ignore coins worth more than this much XCH or CAT units                                                                                                                     |
-|               | --reuse / --new-address | BOOLEAN   | False    | Reuse existing address for the change                                                                                                                                       |
-| -h            | --help                  | None      | False    | Show a help message and exit                                                                                                                                                |
+| Short Command | Long Command            | Type      | Required | Description                                                                                              |
+| :------------ | :---------------------- | :-------- | :------- | :------------------------------------------------------------------------------------------------------- |
+| -wp           | --wallet-rpc_port       | INTEGER   | False    | Set the port where the Wallet is hosting the RPC interface. See the rpc_port under wallet in config.yaml |
+| -f            | --fingerprint           | INTEGER   | False    | Set the fingerprint to specify which key to use                                                          |
+|               | --vc-id                 | HEXSTRING | True     | The launcher ID of the VC whose proofs should be updated                                                 |
+| -t            | --new-puzhash           | HEXSTRING | False    | The puzzle hash to which to send the VC after the proofs have been updated                               |
+| -p            | --new-proof-hash        | TEXT      | False    | The new proof hash to update the VC to                                                                   |
+| -m            | --fee                   | XCH       | False    | Blockchain fee for update transaction, in XCH                                                            |
+|               | --push / --no-push      | BOOLEAN   | False    | Push the transaction to the network [default: push]                                                      |
+|               | --transaction-file-out  | TEXT      | False    | A file to write relevant transactions to                                                                 |
+|               | --valid-at              | INTEGER   | False    | UNIX timestamp at which the associated transactions become valid                                         |
+|               | --expires-at            | INTEGER   | False    | UNIX timestamp at which the associated transactions expire                                               |
+|               | --include-coin          | HEXSTRING | False    | Include this coin in the spend                                                                           |
+|               | --primary-coin          | HEXSTRING | False    | Use this coin as the primary coin that creates the conditions                                            |
+|               | --exclude-coin          | HEXSTRING | False    | Exclude this coin from being spent                                                                       |
+|               | --exclude-amount        | XCH       | False    | Exclude any coins with this XCH or CAT amount from being included                                        |
+| -ma           | --min-coin-amount       | XCH       | False    | Ignore coins worth less than this much XCH or CAT units                                                  |
+| -l            | --max-coin-amount       | XCH       | False    | Ignore coins worth more than this much XCH or CAT units                                                  |
+|               | --reuse / --new-address | BOOLEAN   | False    | Reuse existing address for the change (aliases: --reuse-puzhash / --generate-new-puzhash)                |
+| -h            | --help                  | None      | False    | Show a help message and exit                                                                             |
 
 <details>
 <summary>Example</summary>
@@ -344,14 +443,17 @@ Update the proofs. A few notes:
 - The `-t` parameter must point to a puzzle hash, not an address
 - The `-p` parameter can be obtained by calling `add_proof_reveal` and adding the `--root-only` flag
 
+````mdx-code-block
 ```bash
-chia wallet vcs update_proofs -f 2108245669 -l 89a4ff17372dd3a8814712c0988b87b508a04cd7fa61d0228ce54b74111e7160 -t 0x6fc9728dcd29358fae2194a1145d54c58acfa4de0380c60f8af377742e67788b -p f063e22557705b14425b8fca60018796b4364eb6354f45d0b99431a71d3043e5 -m 0.0001
+chia wallet vcs update_proofs -f 2108245669 --vc-id 89a4ff17372dd3a8814712c0988b87b508a04cd7fa61d0228ce54b74111e7160 -t 0x6fc9728dcd29358fae2194a1145d54c58acfa4de0380c60f8af377742e67788b -p f063e22557705b14425b8fca60018796b4364eb6354f45d0b99431a71d3043e5 -m 0.0001
 ```
+````
 
 Response:
 
-```
-Proofs successfully updated!
+````mdx-code-block
+```text
+VC successfully spent!
 Relevant TX records:
 
 Transaction 76f5ea8475d695e798518cd405070dc22542e31fc85220ff7d2ca7b44852a45b
@@ -366,16 +468,22 @@ Amount sent: 1E-12 XCH
 To address: txch1dlyh9rwd9y6clt3pjjs3gh25ck9vlfx7qwqvvru27dmhgtn80z9s2rruam
 Created at: 2023-06-15 10:15:28
 ```
+````
 
 After the transactions have completed, the VC will have been transferred to its destination puzzle hash (if one was provided).
 
 The new owner of the VC can now view the proof(s):
 
+````mdx-code-block
 ```bash
 chia wallet vcs get -f 2053849171
 ```
+````
 
-```bash
+Response:
+
+````mdx-code-block
+```text
 Proofs:
 - f063e22557705b14425b8fca60018796b4364eb6354f45d0b99431a71d3043e5
   - test_proof1
@@ -386,6 +494,7 @@ Coin ID: 72e522fecc64b539f8979b89e4cf2ffbcf8ba985faf4b701bcc882c6aec9e040
 Inner Address: txch1at35qwx6djmadnh9v77a72z8vcaxsle36ke3dj26gcpt2fnh654qsqecnj
 Proof Hash: f063e22557705b14425b8fca60018796b4364eb6354f45d0b99431a71d3043e5
 ```
+````
 
 </details>
 
