@@ -67,9 +67,17 @@ The `OAuth App Created` dialog shows the `Client ID`. Copy it, because your appl
 
 ### Approval
 
-A new app has the status `Pending` and cannot be used to authorize users until Cloud Wallet approves it. The status on the app's card changes to `Approved`, `Rejected`, `Revoked` or `Suspended`. The card shows the reason whenever one is given, including for a suspended app.
+A new app has the status `Pending` and cannot be used to authorize users until Cloud Wallet approves it. The status on the app's card changes to `Approved`, `Rejected`, `Revoked` or `Suspended`. The card shows the reason whenever one is given, including for a suspended app, and the administrator who registered the app receives an email when it is rejected, revoked or suspended.
 
 Approval means Chia Network has reviewed the registration. It does not mean Chia Network has audited the application or vouches for it. You are responsible for your application's security and for how it handles users' data and tokens.
+
+Cloud Wallet can suspend an approved app. While the status is `Suspended`:
+
+- The app cannot start new connections, and its token requests (including refreshes) fail with `invalid_client`.
+- Its existing access tokens no longer work, and its refresh tokens are revoked.
+- The permissions users granted it are kept.
+
+A suspension can be lifted. The status then returns to `Approved`, the reason disappears from the card, and the administrator who registered the app receives an email. Tokens revoked by the suspension stay revoked, so send each user through the [authorization flow](#authorize-the-user) again. Because their permissions were kept, they are not asked to approve access again. A suspended app can also be revoked, which is permanent.
 
 <div style={{ textAlign: 'left', marginBottom: '1rem' }}>
   <img src="/img/cloud-wallet/app-integration-05_oauth-apps-list_light.png" alt="OAuth Apps tab on Built by Your Organization listing a new app with the Pending status next to an Approved app, each with its client ID and its scope and redirect URI counts" width="100%" className="theme-image-light"/>
@@ -230,11 +238,11 @@ curl https://api.vault.chiatest.net/revoke \
   --data-urlencode 'token=<access_or_refresh_token>'
 ```
 
-Revoking a refresh token also stops future refreshes. Treat a rejected refresh as a disconnected authorization and send the user through the authorization flow again.
+Revoking a refresh token also stops future refreshes. Treat a rejected refresh as a disconnected authorization and send the user through the authorization flow again. A refresh also fails while your app is suspended (see [Approval](#approval)).
 
 ## Handle errors
 
-Authorization errors redirect to your registered callback with an `error` parameter and sometimes `error_description`. Token endpoint errors return a non-2xx JSON response with the same fields. Handle `invalid_request`, `invalid_client`, `invalid_grant`, `invalid_scope` and `invalid_target`, and do not show the descriptions to untrusted users. An `invalid_grant` on a code exchange or refresh means you must start a new authorization.
+Authorization errors redirect to your registered callback with an `error` parameter and sometimes `error_description`. Token endpoint errors return a non-2xx JSON response with the same fields. Handle `invalid_request`, `invalid_client`, `invalid_grant`, `invalid_scope` and `invalid_target`, and do not show the descriptions to untrusted users. An `invalid_grant` on a code exchange or refresh means you must start a new authorization. An `invalid_client` with the description `client is not approved` means your app's status is not `Approved`: it is still pending, or it has been rejected, revoked or suspended. Check the app's card on the `OAuth Apps` tab (see [Approval](#approval)).
 
 ## Restrictions
 
@@ -268,3 +276,5 @@ Users stay in control of what they have connected. Connected applications are ru
 Permissions the application can ask for but does not currently hold are listed under `Not Granted`. To grant one, including one that was revoked, connect the application again and it will ask.
 
 An application connected before per-resource permissions were available shows a `Legacy` badge and can only be managed as a whole.
+
+Cloud Wallet can suspend an application. A suspended application stays in your list with the permissions you granted, but it cannot use them, so it stops working until Cloud Wallet lifts the suspension. After that you may need to connect it again from the application, but you are not asked to approve its access again. You can disconnect it at any time, suspended or not.
