@@ -14,6 +14,8 @@ You can install our [example WalletConnect dApp](https://github.com/Chia-Network
 
 ## Commands
 
+Each command is a WalletConnect request whose method is the command name and whose params are the fields in its table. Amounts and fees are in mojos. Where a command's output is listed as a table, the response is an object with those fields, and most include a `success` flag that is `true` when the wallet completed the request. The types the responses share are described under [Types](/reference-client/walletconnect/walletconnect#types).
+
 ### `chia_logIn`
 
 Logs in to a wallet key (account), as identified by its fingerprint.
@@ -208,6 +210,8 @@ Gets the current sync status of the wallet.
 
 ## Types
 
+The commands on this page and on the Offers, CATs, NFTs and DIDs pages return the following types. Field names are camelCase versions of the wallet RPC's snake_case fields. The enums defined on this page (`WalletType`, `TransactionType` and `InclusionStatus`) are returned as the integers the wallet stores; `TradeStatus` on the [Offer Commands](/reference-client/walletconnect/offer-wc#tradestatus) page is returned as a name string.
+
 ### WalletInfo
 
 | Parameter | Type                                                                     | Description                              |
@@ -271,21 +275,27 @@ Gets the current sync status of the wallet.
 | `removals`          | [`Coin[]`](/reference-client/walletconnect/walletconnect#coin)                                    | Spent coins in the block.              |
 | `walletId`          | `number`                                                                                          | The wallet id.                         |
 | `toAddress`         | `string`                                                                                          | The bech32m encoded `to_puzzle_hash`.  |
-| `trade_id`          | <code>string &#124; null</code>                                                                   |                                        |
+| `tradeId`           | <code>string &#124; null</code>                                                                   | The offer's trade id, if any.          |
 | `type`              | [`TransactionType`](/reference-client/walletconnect/walletconnect#transactiontype)                | The type of transaction.               |
 | `name`              | `string`                                                                                          | The transaction's id.                  |
-| `memos`             | `Memo[]`                                                                                          | The memos associated with the tx.      |
+| `memos`             | `Record<string, string[]>`                                                                        | Hex encoded memos, keyed by coin id.   |
 
 ### TransactionType
 
-| Name             | Value |
-| ---------------- | ----- |
-| `Incoming`       | 0     |
-| `Outgoing`       | 1     |
-| `CoinbaseReward` | 2     |
-| `FeeReward`      | 3     |
-| `IncomingTrade`  | 4     |
-| `OutgoingTrade`  | 5     |
+The wire value is the integer. Values 0 to 5 are named as in the example dApp's enum. The wallet also records values 6 to 9 (clawback and CR-CAT transactions), listed here with the wallet's own names.
+
+| Name                        | Value |
+| --------------------------- | ----- |
+| `Incoming`                  | 0     |
+| `Outgoing`                  | 1     |
+| `CoinbaseReward`            | 2     |
+| `FeeReward`                 | 3     |
+| `IncomingTrade`             | 4     |
+| `OutgoingTrade`             | 5     |
+| `INCOMING_CLAWBACK_RECEIVE` | 6     |
+| `INCOMING_CLAWBACK_SEND`    | 7     |
+| `OUTGOING_CLAWBACK`         | 8     |
+| `INCOMING_CRCAT_PENDING`    | 9     |
 
 ### Peer
 
@@ -326,11 +336,11 @@ This is a tuple with the following parameters.
 
 ### Coin
 
-| Parameter      | Type     | Description          |
-| -------------- | -------- | -------------------- |
-| `parentCoinId` | `string` | The parent coin id.  |
-| `puzzleHash`   | `string` | The puzzle hash.     |
-| `amount`       | `number` | The amount in mojos. |
+| Parameter        | Type     | Description          |
+| ---------------- | -------- | -------------------- |
+| `parentCoinInfo` | `string` | The parent coin id.  |
+| `puzzleHash`     | `string` | The puzzle hash.     |
+| `amount`         | `number` | The amount in mojos. |
 
 ### WalletBalance
 

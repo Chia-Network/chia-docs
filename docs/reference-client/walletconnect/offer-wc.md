@@ -6,6 +6,8 @@ slug: /reference-client/walletconnect/offer-wc
 
 ## Commands
 
+These commands list, inspect, create, accept and cancel offers through the connected wallet. Offer data is passed around as a bech32m encoded string (the contents of an offer file), and fees are given in mojos as strings. Most responses include a [`TradeRecord`](/reference-client/walletconnect/offer-wc#traderecord), described under [Types](/reference-client/walletconnect/offer-wc#types).
+
 ### `chia_getAllOffers`
 
 Gets a list of offers, based on certain search criteria.
@@ -17,7 +19,7 @@ Gets a list of offers, based on certain search criteria.
 | `sortKey?` _(optional)_            | `string`  | Sort key.                        |
 | `reverse?` _(optional)_            | `boolean` | Whether to reverse order.        |
 | `includeMyOffers?` _(optional)_    | `boolean` | Whether to include own offers.   |
-| `includeTakenOffers?` _(optional)_ | `number`  | Whether to include taken offers. |
+| `includeTakenOffers?` _(optional)_ | `boolean` | Whether to include taken offers. |
 
 #### Output Data
 
@@ -40,11 +42,11 @@ Gets the number of owned offers, taken offers, and total offers.
 
 Cancels an offer either on-chain by spending the coins or off-chain by only removing it from the list.
 
-| Parameter | Type      | Description                           |
-| --------- | --------- | ------------------------------------- |
-| `tradeId` | `string`  | Trade id.                             |
-| `secure`  | `boolean` | Whether to cancel the offer on-chain. |
-| `fee`     | `number`  | Transaction fee in mojos.             |
+| Parameter | Type      | Description                            |
+| --------- | --------- | -------------------------------------- |
+| `tradeId` | `string`  | Trade id.                              |
+| `secure`  | `boolean` | Whether to cancel the offer on-chain.  |
+| `fee`     | `string`  | Transaction fee in mojos, as a string. |
 
 #### Output Data
 
@@ -71,10 +73,10 @@ Checks whether or not an offer is still valid.
 
 Accepts an offer and completes the transaction.
 
-| Parameter | Type     | Description                 |
-| --------- | -------- | --------------------------- |
-| `offer`   | `string` | Bech32m encoded offer data. |
-| `fee`     | `number` | Transaction fee in mojos.   |
+| Parameter | Type     | Description                            |
+| --------- | -------- | -------------------------------------- |
+| `offer`   | `string` | Bech32m encoded offer data.            |
+| `fee`     | `string` | Transaction fee in mojos, as a string. |
 
 #### Output Data
 
@@ -151,6 +153,8 @@ Creates an offer for wallet ids.
 
 ## Types
 
+The offer commands return the following types. `Coin` and `Peer` are defined on the [General Commands](/reference-client/walletconnect/walletconnect#types) page.
+
 ### TradeRecord
 
 | Parameter          | Type                                                                  | Description                                  |
@@ -173,11 +177,11 @@ Creates an offer for wallet ids.
 
 Values that can be returned for the trade_status. Note that offers cannot be resynced and are not available on-chain so granular trade_status is not always available.
 
-| Value             |                                                                                       |
-| ----------------- | ------------------------------------------------------------------------------------- |
-| `PENDING_ACCEPT`  | Acceptance has been pushed to the chain and is pending confirmation.                  |
-| `PENDING_CONFIRM` | Acceptance has been pushed to the chain and is pending confirmation.                  |
-| `PENDING_CANCEL`  | Cancelation has been pushed to the chain (if applicable) and is pending confirmation. |
-| `CANCELLED`       | Offer cancellation has been confirmed onchain (if applicable).                        |
-| `CONFIRMED`       | Offer acceptance has been confirmed onchain.                                          |
-| `FAILED`          | Offer acceptance failed, review logs for reasoning of failure.                        |
+| Value             |                                                                                                              |
+| ----------------- | ------------------------------------------------------------------------------------------------------------ |
+| `PENDING_ACCEPT`  | The offer was created by this wallet and is waiting for another party to accept it. Nothing is on-chain yet. |
+| `PENDING_CONFIRM` | Acceptance has been pushed to the chain and is pending confirmation.                                         |
+| `PENDING_CANCEL`  | Cancelation has been pushed to the chain (if applicable) and is pending confirmation.                        |
+| `CANCELLED`       | Offer cancellation has been confirmed onchain (if applicable).                                               |
+| `CONFIRMED`       | Offer acceptance has been confirmed onchain.                                                                 |
+| `FAILED`          | Offer acceptance failed, review logs for reasoning of failure.                                               |
