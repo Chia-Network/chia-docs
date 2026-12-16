@@ -142,12 +142,15 @@ Request Parameters: None
 <details>
 <summary>Example</summary>
 
-```json
+````mdx-code-block
+```bash
 chia rpc daemon exit
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "services_stopped": [
@@ -159,6 +162,48 @@ Response:
   "success": true
 }
 ```
+````
+
+</details>
+
+---
+
+### `get_network_info`
+
+Functionality: Show the selected network's name, address prefix and genesis challenge
+
+Usage: chia rpc daemon [OPTIONS] get_network_info [REQUEST]
+
+Options:
+
+| Short Command | Long Command | Type     | Required | Description                                                                           |
+| :------------ | :----------- | :------- | :------- | :------------------------------------------------------------------------------------ |
+| -j            | --json-file  | FILENAME | False    | Optionally instead of REQUEST you can provide a json file containing the request data |
+| -h            | --help       | None     | False    | Show a help message and exit                                                          |
+
+Request Parameters: None
+
+<details>
+<summary>Example</summary>
+
+````mdx-code-block
+```bash
+chia rpc daemon get_network_info
+```
+````
+
+Response:
+
+````mdx-code-block
+```json
+{
+  "genesis_challenge": "ccd5bb71183532bff220ba46c268991a3ff07eb358e8255a65c30a2dce0e5fbb",
+  "network_name": "mainnet",
+  "network_prefix": "xch",
+  "success": true
+}
+```
+````
 
 </details>
 
@@ -166,7 +211,7 @@ Response:
 
 ### `get_routes`
 
-Functionality: List all websocket command names exposed by the daemon (same set as `get_command_mapping()` in the daemon server).
+Functionality: List the websocket command names handled by the daemon itself (the keys of `get_command_mapping()` in the daemon server); the [Keychain Server RPCs](#keychain-server-rpcs) are dispatched separately and are not included
 
 Usage: chia rpc daemon [OPTIONS] get_routes [REQUEST]
 
@@ -182,40 +227,44 @@ Request Parameters: None
 <details>
 <summary>Example</summary>
 
-```json
+````mdx-code-block
+```bash
 chia rpc daemon get_routes
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "routes": [
-    "exit",
-    "get_keys_for_plotting",
-    "get_network_info",
-    "get_plotters",
-    "get_routes",
-    "get_status",
-    "get_version",
-    "get_wallet_addresses",
-    "is_keyring_locked",
-    "is_running",
-    "keyring_status",
-    "register_service",
-    "remove_keyring_passphrase",
-    "running_services",
-    "set_keyring_passphrase",
-    "start_plotting",
     "start_service",
+    "start_plotting",
     "stop_plotting",
     "stop_service",
+    "is_running",
+    "running_services",
+    "is_keyring_locked",
+    "keyring_status",
     "unlock_keyring",
-    "validate_keyring_passphrase"
+    "validate_keyring_passphrase",
+    "set_keyring_passphrase",
+    "remove_keyring_passphrase",
+    "exit",
+    "register_service",
+    "get_status",
+    "get_version",
+    "get_plotters",
+    "get_routes",
+    "get_wallet_addresses",
+    "get_keys_for_plotting",
+    "get_network_info"
   ],
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -239,18 +288,22 @@ Request Parameters: None
 <details>
 <summary>Example</summary>
 
-```json
+````mdx-code-block
+```bash
 chia rpc daemon get_status
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "genesis_initialized": true,
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -274,18 +327,22 @@ Request Parameters: None
 <details>
 <summary>Example</summary>
 
-```json
+````mdx-code-block
+```bash
 chia rpc daemon get_version
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "success": true,
   "version": "2.0.0"
 }
 ```
+````
 
 </details>
 
@@ -306,24 +363,27 @@ Options:
 
 Request Parameters:
 
-| Flag                    | Type    | Required | Description                                                                                 |
-| :---------------------- | :------ | :------- | :------------------------------------------------------------------------------------------ |
-| fingerprints            | NUMBER  | False    | List the keys for the specified fingerprints only [Default: list keys for all fingerprints] |
-| index                   | NUMBER  | False    | Starting index for addresses to list [Default: 0]                                           |
-| count                   | NUMBER  | False    | Number of addresses to list [Default: 1]                                                    |
-| non_observer_derivation | BOOLEAN | False    | Set to `True` to use non-observer derivation [Default: `False`]                             |
+| Flag                    | Type    | Required | Description                                                              |
+| :---------------------- | :------ | :------- | :----------------------------------------------------------------------- |
+| fingerprints            | LIST    | False    | A list of fingerprints to list addresses for [Default: all fingerprints] |
+| index                   | NUMBER  | False    | Starting index for addresses to list [Default: 0]                        |
+| count                   | NUMBER  | False    | Number of addresses to list [Default: 1]                                 |
+| non_observer_derivation | BOOLEAN | False    | Set to `True` to use non-observer derivation [Default: `False`]          |
 
 <details>
 <summary>Example 1: default</summary>
 
 The default behavior is to show the first address for all fingerprints.
 
-```json
+````mdx-code-block
+```bash
 chia rpc daemon get_wallet_addresses
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "success": true,
@@ -343,6 +403,7 @@ Response:
   }
 }
 ```
+````
 
 </details>
 
@@ -351,12 +412,15 @@ Response:
 
 Show two addresses from one fingerprint, starting at index 100:
 
-```json
+````mdx-code-block
+```bash
 chia rpc daemon get_wallet_addresses '{"fingerprints":[2104826454], "index": 100, "count": 2}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "success": true,
@@ -374,6 +438,7 @@ Response:
   }
 }
 ```
+````
 
 </details>
 
@@ -397,18 +462,22 @@ Request Parameters: None
 <details>
 <summary>Example</summary>
 
-```json
+````mdx-code-block
+```bash
 chia rpc daemon is_keyring_locked
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "is_keyring_locked": false,
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -416,7 +485,7 @@ Response:
 
 ### `is_running`
 
-Functionality:
+Functionality: Show whether a service is running
 
 Usage: chia rpc daemon [OPTIONS] is_running [REQUEST]
 
@@ -438,12 +507,15 @@ Request Parameters:
 
 Query whether the Chia wallet service is running:
 
-```json
+````mdx-code-block
+```bash
 chia rpc daemon is_running '{"service": "chia_wallet"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "is_running": true,
@@ -451,6 +523,7 @@ Response:
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -474,12 +547,15 @@ Request Parameters: None
 <details>
 <summary>Example</summary>
 
-```json
+````mdx-code-block
+```bash
 chia rpc daemon keyring_status
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "can_save_passphrase": true,
@@ -494,6 +570,7 @@ Response:
   "user_passphrase_is_set": true
 }
 ```
+````
 
 </details>
 
@@ -521,17 +598,21 @@ Request Parameters:
 <details>
 <summary>Example</summary>
 
-```json
+````mdx-code-block
+```bash
 chia rpc daemon register_service '{"service": "chia_wallet"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -561,18 +642,22 @@ Request Parameters:
 
 Remove the real passphrase:
 
-```json
+````mdx-code-block
+```bash
 chia rpc daemon remove_keyring_passphrase '{"current_passphrase": "12345678"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "error": null,
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -581,18 +666,22 @@ Response:
 
 Attempt to remove a fake passphrase:
 
-```json
+````mdx-code-block
+```bash
 chia rpc daemon remove_keyring_passphrase '{"current_passphrase": "12345"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "error": "current passphrase is invalid",
   "success": false
 }
 ```
+````
 
 </details>
 
@@ -616,12 +705,15 @@ Request Parameters: None
 <details>
 <summary>Example</summary>
 
-```json
+````mdx-code-block
+```bash
 chia rpc daemon running_services
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "running_services": [
@@ -634,6 +726,7 @@ Response:
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -641,7 +734,7 @@ Response:
 
 ### `set_keyring_passphrase`
 
-Functionality:
+Functionality: Set or change the keyring passphrase
 
 Usage: chia rpc daemon [OPTIONS] set_keyring_passphrase [REQUEST]
 
@@ -656,7 +749,7 @@ Request Parameters:
 
 | Flag               | Type    | Required | Description                                                                                                                                                                 |
 | :----------------- | :------ | :------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| current_passphrase | STRING  | True     | The current passphrase (if none, use an empty string)                                                                                                                       |
+| current_passphrase | STRING  | False    | The current passphrase; required only when a passphrase is already set                                                                                                      |
 | new_passphrase     | STRING  | True     | The new passphrase, by default must be at least 8 characters long                                                                                                           |
 | passphrase_hint    | STRING  | False    | The new passphrase hint, if one is desired                                                                                                                                  |
 | save_passphrase    | BOOLEAN | False    | Whether to save the new passphrase to your system's secure credential store, thus allowing Chia to access your keys without prompting for your passphrase. [Default: False] |
@@ -664,18 +757,22 @@ Request Parameters:
 <details>
 <summary>Example</summary>
 
-```json
+````mdx-code-block
+```bash
 chia rpc daemon set_keyring_passphrase '{"current_passphrase": "", "new_passphrase": "12345678", "passphrase_hint": "It has eight characters"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "error": null,
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -696,22 +793,25 @@ Options:
 
 Request Parameters:
 
-| Flag    | Type    | Required | Description                                                   |
-| :------ | :------ | :------- | :------------------------------------------------------------ |
-| service | STRING  | True     | The service to start                                          |
-| testing | Boolean | False    | If `true`, then test the start_service RPC [Default: `false`] |
+| Flag    | Type    | Required | Description                                                           |
+| :------ | :------ | :------- | :-------------------------------------------------------------------- |
+| service | STRING  | True     | The service to start                                                  |
+| testing | BOOLEAN | False    | If `true`, start the service with `--testing=true` [Default: `false`] |
 
 <details>
 <summary>Example</summary>
 
 Start the wallet service:
 
-```json
+````mdx-code-block
+```bash
 chia rpc daemon start_service '{"service": "chia_wallet"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "error": null,
@@ -719,6 +819,7 @@ Response:
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -748,18 +849,22 @@ Request Parameters:
 
 Stop the wallet service:
 
-```json
+````mdx-code-block
+```bash
 chia rpc daemon stop_service '{"service": "chia_wallet"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "service_name": "chia_wallet",
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -780,25 +885,29 @@ Options:
 
 Request Parameters:
 
-| Flag | Type   | Required | Description                       |
-| :--- | :----- | :------- | :-------------------------------- |
-| key  | STRING | False    | The key to unlock [Default: None] |
+| Flag | Type   | Required | Description                             |
+| :--- | :----- | :------- | :-------------------------------------- |
+| key  | STRING | True     | The passphrase that unlocks the keyring |
 
 <details>
 <summary>Example</summary>
 
-```json
+````mdx-code-block
+```bash
 chia rpc daemon unlock_keyring '{"key": "12345678"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "error": null,
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -826,18 +935,22 @@ Request Parameters:
 <details>
 <summary>Example</summary>
 
-```json
+````mdx-code-block
+```bash
 chia rpc daemon validate_keyring_passphrase '{"key": "12345678"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "error": null,
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -860,21 +973,24 @@ Options:
 
 Request Parameters:
 
-| Flag         | Type   | Required | Description                                                                                 |
-| :----------- | :----- | :------- | :------------------------------------------------------------------------------------------ |
-| fingerprints | NUMBER | False    | List the keys for the specified fingerprints only [Default: list keys for all fingerprints] |
+| Flag         | Type | Required | Description                                                         |
+| :----------- | :--- | :------- | :------------------------------------------------------------------ |
+| fingerprints | LIST | False    | A list of fingerprints to show keys for [Default: all fingerprints] |
 
 <details>
 <summary>Example</summary>
 
 Show the keys for one specific fingerprint:
 
-```json
+````mdx-code-block
+```bash
 chia rpc daemon get_keys_for_plotting '{"fingerprints":[2104826454]}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "keys": {
@@ -886,6 +1002,7 @@ Response:
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -909,12 +1026,15 @@ Request Parameters: None
 <details>
 <summary>Example</summary>
 
-```json
+````mdx-code-block
+```bash
 chia rpc daemon get_plotters
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "plotters": {
@@ -939,6 +1059,7 @@ Response:
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -959,33 +1080,65 @@ Options:
 
 Request Parameters:
 
-| Flag      | Type    | Required | Description                                                            |
-| :-------- | :------ | :------- | :--------------------------------------------------------------------- |
-| service   | STRING  | True     | The plotting service to use                                            |
-| plotter   | STRING  | False    | The plotter to use [Default: "chiapos"]                                |
-| delay     | INTEGER | False    | The number of seconds to delay before starting to plot [Default: 0]    |
-| parallel  | BOOLEAN | False    | Set to create multiple plots in parallel [Default: false]              |
-| k         | INTEGER | True     | The k-size of the plot to create                                       |
-| overrideK | BOOLEAN | True     | Set to `true` to create a plot smaller than k-32                       |
-| r         | INTEGER | True     | The number of threads to use for creating the plot(s)                  |
-| b         | INTEGER | True     | Size of the buffer, in MB                                              |
-| u         | INTEGER | True     | Number of buckets                                                      |
-| e         | BOOLEAN | True     | Set to `true` to disable bitfield                                      |
-| t         | STRING  | True     | The temporary directory where the plot will be created                 |
-| d         | STRING  | True     | The destination where the plot will be moved after it has been created |
-| x         | BOOLEAN | True     | Set to `true` to skip moving the plot after it has been created        |
-| n         | INTEGER | False    | The number of plots to create [Default: 1]                             |
-| queue     | STRING  | False    | The type of plotting queue [Default: "default"]                        |
+Which keys are required depends on the plotter. In the Required column, `True` means every plotter needs the key, and a plotter name means only that plotter needs it (the key is optional for the others).
+
+| Flag      | Type    | Required                           | Description                                                                |
+| :-------- | :------ | :--------------------------------- | :------------------------------------------------------------------------- |
+| service   | STRING  | True                               | The plotting service name; use `chia_plotter`                              |
+| plotter   | STRING  | False                              | The plotter to use: `chiapos`, `madmax` or `bladebit` [Default: `chiapos`] |
+| plot_type | STRING  | bladebit only                      | The bladebit mode: `diskplot`, `ramplot` or `cudaplot`                     |
+| delay     | INTEGER | False                              | The number of seconds to delay before starting to plot [Default: 0]        |
+| parallel  | BOOLEAN | False                              | Set to create multiple plots in parallel [Default: false]                  |
+| k         | INTEGER | chiapos, madmax                    | The k-size of the plot to create                                           |
+| overrideK | BOOLEAN | chiapos only                       | Set to `true` to create a plot smaller than k-32                           |
+| r         | INTEGER | True                               | The number of threads to use for creating the plot(s)                      |
+| b         | INTEGER | chiapos only                       | Size of the buffer, in MB                                                  |
+| u         | INTEGER | chiapos, madmax                    | Number of buckets                                                          |
+| v         | INTEGER | madmax only                        | Number of buckets for phases 3 and 4                                       |
+| e         | BOOLEAN | chiapos only                       | Set to `true` to disable bitfield                                          |
+| t         | STRING  | chiapos, madmax, bladebit diskplot | The temporary directory where the plot will be created                     |
+| t2        | STRING  | madmax only                        | The second temporary directory; optional for chiapos and bladebit          |
+| d         | STRING  | True                               | The destination where the plot will be moved after it has been created     |
+| x         | BOOLEAN | chiapos only                       | Set to `true` to skip moving the plot after it has been created            |
+| n         | INTEGER | False                              | The number of plots to create [Default: 1]                                 |
+| queue     | STRING  | False                              | The type of plotting queue [Default: "default"]                            |
+
+<details>
+<summary>Example</summary>
+
+Create one k-32 plot with the `chiapos` plotter:
+
+````mdx-code-block
+```bash
+chia rpc daemon start_plotting '{"service": "chia_plotter", "plotter": "chiapos", "k": 32, "overrideK": false, "r": 2, "b": 3390, "u": 128, "e": false, "t": "/mnt/plot_temp", "d": "/mnt/plots", "x": false, "n": 1}'
+```
+````
+
+Response:
+
+````mdx-code-block
+```json
+{
+  "ids": [
+    "68607640-4dfc-4946-9a0d-186beec3b8f8"
+  ],
+  "service_name": "chia_plotter",
+  "success": true
+}
+```
+````
+
+</details>
 
 ---
 
 ### `stop_plotting`
 
-Functionality:
+Functionality: Stop creating a plot
 
 Usage: chia rpc daemon [OPTIONS] stop_plotting [REQUEST]
 
-Options: Stop creating a plot
+Options:
 
 | Short Command | Long Command | Type     | Required | Description                                                                           |
 | :------------ | :----------- | :------- | :------- | :------------------------------------------------------------------------------------ |
@@ -1001,17 +1154,21 @@ Request Parameters:
 <details>
 <summary>Example</summary>
 
-```json
+````mdx-code-block
+```bash
 chia rpc daemon stop_plotting '{"id": "68607640-4dfc-4946-9a0d-186beec3b8f8"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -1053,18 +1210,22 @@ Requirements for the mnemonic word list:
 
 The following example adheres to each of the above rules:
 
-```json
+````mdx-code-block
+```bash
 chia rpc daemon add_private_key '{"mnemonic": "concert tooth egg defy journey lottery deposit market share lion diesel hand", "label": "Example Key"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "fingerprint": 1542304282,
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -1073,18 +1234,22 @@ Response:
 
 The mnemonic must be either 12 or 24 words. Else, an error will be returned. For example:
 
-```json
+````mdx-code-block
+```bash
 chia rpc daemon add_private_key '{"mnemonic": "1 2 3 4 5 6 7 8 9 10 11 12 13", "label": "Example Key"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "error": "Invalid mnemonic length",
   "success": false
 }
 ```
+````
 
 </details>
 
@@ -1093,18 +1258,22 @@ Response:
 
 Each word must be in the BIP-39 word list. Else, an error will be returned. For example:
 
-```json
+````mdx-code-block
+```bash
 chia rpc daemon add_private_key '{"mnemonic": "1 2 3 4 5 6 7 8 9 10 11 12", "label": "Example Key"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "error": "'1' is not in the mnemonic dictionary; may be misspelled",
   "success": false
 }
 ```
+````
 
 </details>
 
@@ -1113,18 +1282,73 @@ Response:
 
 If the mnemonic is 12 or 24 words, and each word is in the BIP-39 word list, the final check is that the words form a valid mnemonic phrase. For example:
 
-```json
+````mdx-code-block
+```bash
 chia rpc daemon add_private_key '{"mnemonic": "you can test this example word list because they tell you stuff", "label": "Example Key"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "error": "Invalid order of mnemonic words",
   "success": false
 }
 ```
+````
+
+</details>
+
+---
+
+### `add_key`
+
+Functionality: Add a key from a mnemonic word list, or add a public key only (no secrets) when `private` is `false`
+
+Usage: chia rpc daemon [OPTIONS] add_key [REQUEST]
+
+Options:
+
+| Short Command | Long Command | Type     | Required | Description                                                                           |
+| :------------ | :----------- | :------- | :------- | :------------------------------------------------------------------------------------ |
+| -j            | --json-file  | FILENAME | False    | Optionally instead of REQUEST you can provide a json file containing the request data |
+| -h            | --help       | None     | False    | Show a help message and exit                                                          |
+
+Request Parameters:
+
+| Flag           | Type    | Required | Description                                                                      |
+| :------------- | :------ | :------- | :------------------------------------------------------------------------------- |
+| mnemonic_or_pk | STRING  | True     | A mnemonic word list, or a public key (hex or bech32m) when `private` is `false` |
+| label          | STRING  | False    | The label to assign for this key [Default: None]                                 |
+| private        | BOOLEAN | False    | Set to `false` to add a public key only [Default: `true`]                        |
+
+The mnemonic word list follows the same rules as for `add_private_key`. A public key may be given as hex, or as a bech32m string with the `bls1238` prefix.
+
+Note that this command will fail if the OS key ring is locked.
+
+<details>
+<summary>Example</summary>
+
+Add a public key without its secrets:
+
+````mdx-code-block
+```bash
+chia rpc daemon add_key '{"mnemonic_or_pk": "a2cc00aff448432ef72e7c60ef4ef6f39ce72748c91f1ec15262821cf7f56bcf0a509c9354ec5104604ebbe276511263", "label": "Public Key Only", "private": false}'
+```
+````
+
+Response:
+
+````mdx-code-block
+```json
+{
+  "fingerprint": 1542304282,
+  "success": true
+}
+```
+````
 
 </details>
 
@@ -1132,7 +1356,7 @@ Response:
 
 ### `check_keys`
 
-Functionality:
+Functionality: Check the farmer and pool reward addresses in `config.yaml` against the keychain's keys, set them if they are missing, and add each key's pool public key to the farmer's `pool_public_keys` list
 
 Usage: chia rpc daemon [OPTIONS] check_keys [REQUEST]
 
@@ -1145,9 +1369,34 @@ Options:
 
 Request Parameters:
 
-| Flag      | Type   | Required |
-| :-------- | :----- | :------- |
-| root_path | STRING | True     |
+| Flag      | Type   | Required | Description                                                   |
+| :-------- | :----- | :------- | :------------------------------------------------------------ |
+| root_path | STRING | True     | The Chia root directory that holds the `config.yaml` to check |
+
+The response carries only `success`. If the keychain holds no keys, nothing is checked and the command still succeeds. If a reward address is set but was not derived from one of the first 50 addresses of any key, it is left unchanged; a warning is printed only to the daemon's standard output, not written to its log or returned in the response.
+
+Note that this command will fail if the OS key ring is locked.
+
+<details>
+<summary>Example</summary>
+
+````mdx-code-block
+```bash
+chia rpc daemon check_keys '{"root_path": "/home/user/.chia/mainnet"}'
+```
+````
+
+Response:
+
+````mdx-code-block
+```json
+{
+  "success": true
+}
+```
+````
+
+</details>
 
 ---
 
@@ -1173,6 +1422,27 @@ Note that this command will fail if the OS key ring is locked.
 This command will delete all of your local Chia keys. Use with caution.
 
 :::
+
+<details>
+<summary>Example</summary>
+
+````mdx-code-block
+```bash
+chia rpc daemon delete_all_keys
+```
+````
+
+Response:
+
+````mdx-code-block
+```json
+{
+  "success": true
+}
+```
+````
+
+</details>
 
 ---
 
@@ -1200,26 +1470,33 @@ Note that this command will fail if the OS key ring is locked.
 <details>
 <summary>Example</summary>
 
-```json
+````mdx-code-block
+```bash
 chia rpc daemon delete_key_by_fingerprint '{"fingerprint": 1542304282}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "success": true
 }
 ```
+````
 
 To verify that the key was deleted, you can call `get_public_key`. For example:
 
-```json
+````mdx-code-block
+```bash
 chia rpc daemon get_public_key '{"fingerprint": 1542304282}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "error": "key not found",
@@ -1229,6 +1506,7 @@ Response:
   "success": false
 }
 ```
+````
 
 </details>
 
@@ -1254,27 +1532,27 @@ Note that this command will fail if the OS key ring is locked.
 <details>
 <summary>Example</summary>
 
-```json
+````mdx-code-block
+```bash
 chia rpc daemon get_all_private_keys
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
-    "private_keys": [
-        {
-            "entropy": "2ebc991b1cd787080ec441c53044f634",
-            "pk": "a2cc00aff448432ef72e7c60ef4ef6f39ce72748c91f1ec15262821cf7f56bcf0a509c9354ec5104604ebbe276511263",
-        }
-        {
-            "entropy": "entropy of pk2",
-            "pk": "pk2"
-        }
-    ],
-    "success": true
+  "private_keys": [
+    {
+      "entropy": "2ebc991b1cd787080ec441c53044f634",
+      "pk": "a2cc00aff448432ef72e7c60ef4ef6f39ce72748c91f1ec15262821cf7f56bcf0a509c9354ec5104604ebbe276511263"
+    }
+  ],
+  "success": true
 }
 ```
+````
 
 </details>
 
@@ -1300,19 +1578,25 @@ Note that this command will fail if the OS key ring is locked.
 <details>
 <summary>Example</summary>
 
-```json
+````mdx-code-block
+```bash
 chia rpc daemon get_first_private_key
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
-  "entropy": "2ebc991b1cd787080ec441c53044f634",
-  "pk": "a2cc00aff448432ef72e7c60ef4ef6f39ce72748c91f1ec15262821cf7f56bcf0a509c9354ec5104604ebbe276511263",
+  "private_key": {
+    "entropy": "2ebc991b1cd787080ec441c53044f634",
+    "pk": "a2cc00aff448432ef72e7c60ef4ef6f39ce72748c91f1ec15262821cf7f56bcf0a509c9354ec5104604ebbe276511263"
+  },
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -1333,19 +1617,24 @@ Options:
 
 Request Parameters:
 
-| Flag        | Type    | Required | Description                                             |
-| :---------- | :------ | :------- | :------------------------------------------------------ |
-| fingerprint | INTEGER | False    | The fingerprint to look up [Default: get the first key] |
+| Flag        | Type    | Required | Description                                                  |
+| :---------- | :------ | :------- | :----------------------------------------------------------- |
+| fingerprint | INTEGER | True     | The fingerprint to look up; send `null` to get the first key |
+
+The `fingerprint` field must be present in the request. Omitting it returns an error; sending `null` returns the first key.
 
 <details>
 <summary>Example</summary>
 
-```json
+````mdx-code-block
+```bash
 chia rpc daemon get_key_for_fingerprint '{"fingerprint": 1542304282}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "entropy": "2ebc991b1cd787080ec441c53044f634",
@@ -1353,6 +1642,7 @@ Response:
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -1381,12 +1671,15 @@ Request Parameters:
 <details>
 <summary>Example</summary>
 
-```json
+````mdx-code-block
+```bash
 chia rpc daemon get_key '{"fingerprint": 1542304282}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "key": {
@@ -1398,6 +1691,7 @@ Response:
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -1425,12 +1719,15 @@ Request Parameters:
 <details>
 <summary>Example</summary>
 
-```json
+````mdx-code-block
+```bash
 chia rpc daemon get_keys
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "keys": [
@@ -1444,6 +1741,7 @@ Response:
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -1471,12 +1769,15 @@ Request Parameters:
 <details>
 <summary>Example</summary>
 
-```json
+````mdx-code-block
+```bash
 chia rpc daemon get_public_key '{"fingerprint": 1542304282}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "key": {
@@ -1487,6 +1788,7 @@ Response:
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -1510,12 +1812,15 @@ Request Parameters: None
 <details>
 <summary>Example</summary>
 
-```json
+````mdx-code-block
+```bash
 chia rpc daemon get_public_keys
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "keys": [
@@ -1528,6 +1833,7 @@ Response:
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -1556,26 +1862,33 @@ Request Parameters:
 <details>
 <summary>Example</summary>
 
-```json
+````mdx-code-block
+```bash
 chia rpc daemon set_label '{"fingerprint": 1542304282, "label": "New Label"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "success": true
 }
 ```
+````
 
 To verify that the label was set, you can call `get_public_key`. For example:
 
-```json
+````mdx-code-block
+```bash
 chia rpc daemon get_public_key '{"fingerprint": 1542304282}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "key": {
@@ -1586,6 +1899,7 @@ Response:
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -1613,26 +1927,33 @@ Request Parameters:
 <details>
 <summary>Example</summary>
 
-```json
+````mdx-code-block
+```bash
 chia rpc daemon delete_label '{"fingerprint": 1542304282}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "success": true
 }
 ```
+````
 
 To verify that the label was set, you can call `get_public_key`. For example:
 
-```json
+````mdx-code-block
+```bash
 chia rpc daemon get_public_key '{"fingerprint": 1542304282}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "key": {
@@ -1643,6 +1964,7 @@ Response:
   "success": true
 }
 ```
+````
 
 </details>
 
