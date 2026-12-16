@@ -154,11 +154,12 @@ chia plotters bladebit cudaplot -d /mnt/plots -n 1 --compress 7
 
 A few notes about the `disk-16` option:
 
-- As of BladeBit 3.0.1 (Chia 2.1.0), `disk-16` is experimental.
-- This option has been disabled in the Chia 2.1.0 release. It is currently only available from the [standalone version](https://github.com/Chia-Network/bladebit/) of BladeBit.
-- Plots created with this option on Linux with direct I/O disabled appear to work, but more testing is still needed.
-- Plots created with this option on Windows are more likely to encounter issues.
-- Be sure to check all plots created with this option, as they could be invalid even if the plotter appeared to succeed.
+- As of BladeBit 3.1.0 (Chia 2.1.0), `disk-16` is experimental and still under development.
+- The option is available in `chia plotters bladebit cudaplot`. The BladeBit that Chia installs is the same version as the [standalone release](https://github.com/Chia-Network/bladebit/).
+- The mode needs a temporary directory. Set `tmp_dir`; `tmp_dir2` defaults to the same directory if you leave it out.
+- Linux only. BladeBit exits with an error if you use `disk-16` on Windows.
+- BladeBit turns off direct I/O for the temporary directories in this mode. Plots created this way appear to work, but more testing is still needed.
+- Be sure to check all plots created with this option with [`chia plots check`](/reference-client/cli-reference/plots-cli#plots-check), as they could be invalid even if the plotter appeared to succeed.
 
 :::
 

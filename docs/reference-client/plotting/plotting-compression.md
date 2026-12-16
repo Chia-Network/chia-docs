@@ -17,7 +17,7 @@ You can mix and match plots with different compression levels. For example, you 
 
 As a reminder, BladeBit CUDA and BladeBit RAM are plotters supported by CNI that are capable of creating compressed plots. Whenever we mention compression levels, we are referring to those defined by BladeBit. (Many people have also used the third-party [GigaHorse](https://github.com/madMAx43v3r/chia-gigahorse) plotter by madMAx. This plotter uses a similar nomenclature for its compression levels, but they have different definitions.)
 
-The next sections list three methods to determine the compression level that will work best for your farm, starting with the most general and ending with the most specific for your own hardware.
+The next sections list four methods to determine the compression level that will work best for your farm, starting with the most general and ending with the most specific for your own hardware.
 
 ### Compression table
 
@@ -93,8 +93,8 @@ The simulator will only work with compressed plots.
 
 The simulator can also be configured to run a real-time simulation against a farm of any given size. This will give you a much better idea of how your system will perform on mainnet. To activate this mode, use the following flags:
 
-- `--power <time>` -- The number of seconds the simulation will run
-- `--size <size>` -- The size of the farm to simulate
+- `--power <time>`: The number of seconds the simulation will run
+- `--size <size>`: The size of the farm to simulate
 
 Every 9.375 seconds, a new simulated signage point will be received, and a number of simulated plots will be decompressed based on the value of `--size`. For example, the following command will simulate running a 1 PB farm for ten minutes:
 
