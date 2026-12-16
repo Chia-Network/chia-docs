@@ -118,6 +118,10 @@ Common scopes:
 
 When a scope applies to vaults or another resource type, the consent screen asks the user which resources to grant it for. Include `offline_access` if your application needs a refresh token. The older `read_vault` and `write_vault` scopes are deprecated, so use the granular scopes in new integrations.
 
+### Signing with a user's token
+
+`wallet.sign` lets your application call `signSignatureRequest` only for vaults the user can already sign for, which means the vaults they own. Holding a signer with the same public key as another vault's spend key does not give the user signing access to that vault. When the signature request exists but the user has no signing access to its vault, the mutation fails with a GraphQL error whose `extensions.code` is `UNAUTHORIZED` and whose `extensions.permissionKey` is `wallet.sign`. If the signature request ID does not exist, the error has the same code but no `permissionKey`. Granting `wallet.sign` on the consent screen does not change this, because consent never adds access the user does not have.
+
 ## Authorize the user
 
 OAuth uses the authorization code flow with PKCE (`S256`). The endpoints are on the same host as the GraphQL API. The examples use testnet, so replace `api.vault.chiatest.net` with `api.vault.chia.net` for mainnet.
@@ -241,6 +245,7 @@ Authorization errors redirect to your registered callback with an `error` parame
 - Public clients use PKCE and do not send a client secret. Never put a confidential secret in browser, desktop or mobile code.
 - OAuth access tokens work for GraphQL over HTTP. GraphQL subscriptions are not available to OAuth sessions, because the WebSocket handshake rejects them.
 - A token can only call operations that support OAuth, and only for the scopes and vaults the user consented to.
+- `signSignatureRequest` works only for vaults the user owns. See [Signing with a user's token](#signing-with-a-users-token).
 - Account security and connected-application management operations can require a direct user session and reject delegated OAuth access.
 
 ## Manage connected applications
