@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#122957">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.13.24/dist/katex.min.css" integrity="sha384-odtC+0UGzzFL/6PNoE8rX/SPcQDXBJ+uRepguP4QkPCm2LBxH3FA3y+fKSiJ+AmM" crossorigin="anonymous">
 <script src="/js/matomo.js" async defer="defer"></script><link rel="stylesheet" href="/assets/css/styles.b198d3dc.css">
-<script src="/assets/js/runtime~main.22156da3.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.a21e5c38.js" defer="defer"></script>
 <script src="/assets/js/main.fed1e091.js" defer="defer"></script>
 </head>
 <body>
@@ -23,7 +23,7 @@
 </ul>
 <p>The rest of this page only pertains to the original proof format.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="costtime-tradeoffs">Cost/time tradeoffs<a href="#costtime-tradeoffs" class="hash-link" aria-label="Direct link to Cost/time tradeoffs" title="Direct link to Cost/time tradeoffs" translate="no">​</a></h2>
-<p>Plotting requires compute - the more compute, the faster the plot time. With that in mind, it may be tempting to run out and buy the fastest computer you can find for plotting. But first, you should consider a few important points, and answer some related questions:</p>
+<p>Plotting requires compute: the more compute, the faster the plot time. With that in mind, it may be tempting to run out and buy the fastest computer you can find for plotting. But first, you should consider a few important points, and answer some related questions:</p>
 <ul>
 <li class="">Most computers made within the last decade can be used to create Chia plots.<!-- -->
 <ul>
@@ -94,6 +94,7 @@ Depending on your setup, it may be a viable option, but do keep in mind that thi
 <p>If you want to create compressed plots, you will need to choose either <code>GPU + RAM</code>, <code>GPU + SSD</code>, or <code>CPU + RAM</code>. At some point, <code>CPU + SSD</code> might become capable of creating compressed plots as well, but for now this is not an option.</p>
 <p>The rest of this page will list a few decent configurations, depending on your budget and goals.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="compressed-plotting-systems">Compressed plotting systems<a href="#compressed-plotting-systems" class="hash-link" aria-label="Direct link to Compressed plotting systems" title="Direct link to Compressed plotting systems" translate="no">​</a></h2>
+<p>This section covers the hardware and software you need to create compressed plots with the BladeBit plotters included with Chia. It starts with the minimum requirements, then lists the configurations that have been tested the most.</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="required">Required<a href="#required" class="hash-link" aria-label="Direct link to Required" title="Direct link to Required" translate="no">​</a></h3>
 <p>The following hardware and software components are required for creating compressed plots:</p>
 <h5 class="anchor anchorTargetStickyNavbar_Vzrq" id="hardware">Hardware<a href="#hardware" class="hash-link" aria-label="Direct link to Hardware" title="Direct link to Hardware" translate="no">​</a></h5>
@@ -104,13 +105,13 @@ Depending on your setup, it may be a viable option, but do keep in mind that thi
 <li class="">A 64-bit CPU (Intel x86, AMD x86, or arm64)</li>
 <li class="">System RAM<!-- -->
 <ul>
-<li class=""><strong>Experimental</strong> RAM + disk plotting: at least 16 GB (only available with the <a href="https://github.com/Chia-Network/bladebit/" target="_blank" rel="noopener noreferrer" class="">standalone version</a> of BladeBit)</li>
-<li class="">Fully supported RAM + disk plotting: at least 128 GB</li>
+<li class=""><strong>Experimental</strong> RAM + disk plotting: at least 16 GB, Linux only. Use the <code>--disk-16</code> option of <code>chia plotters bladebit cudaplot</code> (available since Chia 2.1.0) together with <code>--tmp_dir</code> (<code>--tmp_dir2</code> defaults to the same directory). BladeBit exits with an error if you use this mode on Windows. Because the mode is still under development, check every plot it creates with <a class="" href="/reference-client/cli-reference/plots-cli/#plots-check"><code>chia plots check</code></a>. See the <a class="" href="/reference-client/cli-reference/plotter-cli/#cudaplot">plotter CLI reference</a> for the full notes</li>
+<li class="">Fully supported RAM + disk plotting: at least 128 GB. Use the <code>--disk-128</code> option of <code>chia plotters bladebit cudaplot</code></li>
 <li class="">RAM only: at least 256 GB</li>
 </ul>
 </li>
 </ul>
-<p>For BladeBit Disk plotting:</p>
+<p>For BladeBit RAM plotting:</p>
 <ul>
 <li class="">At least 416 GB of system RAM</li>
 <li class="">A 64-bit CPU (Intel x86, AMD x86, or arm64)</li>
@@ -119,7 +120,7 @@ Depending on your setup, it may be a viable option, but do keep in mind that thi
 <p>64-bit Linux or Windows (MacOS is not supported)</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="most-tested">Most tested<a href="#most-tested" class="hash-link" aria-label="Direct link to Most tested" title="Direct link to Most tested" translate="no">​</a></h3>
 <p>A wide range of hardware and software configurations that meet the above requirements could potentially be used for creating compressed plots.
-The following setups have received the most testing scruitiny. The further your system strays from these setups, the more likely you are to encounter problems.
+The following setups have received the most testing scrutiny. The further your system strays from these setups, the more likely you are to encounter problems.
 Unfortunately, we may not be able to offer support if your machine does not fall within these parameters.</p>
 <p>Operating Systems</p>
 <p><a href="https://ubuntu.com/about/release-cycle" target="_blank" rel="noopener noreferrer" class="">Ubuntu</a></p>
@@ -193,7 +194,7 @@ This guide is well worth a visit if you are interested in creating compressed pl
 <p>Most Chia farmers will want to create compressed plots. However, some will opt for uncompressed plots, including those who:</p>
 <ul>
 <li class="">Intend to keep their farm small</li>
-<li class="">Are not be primarily motivated by profit</li>
+<li class="">Are not primarily motivated by profit</li>
 <li class="">Do not want to spend any money on plotting hardware</li>
 <li class="">Pay a high amount for electricity, such that creating compressed plots is not economically justifiable</li>
 </ul>
