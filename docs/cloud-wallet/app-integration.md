@@ -56,7 +56,7 @@ An organization administrator registers an application. In `Settings`, the `OAut
   <img src="/img/cloud-wallet/app-integration-03_create-app-form-scopes_dark.png" alt="Create OAuth App form scrolled to the Account, Contacts and General scopes" width="100%" className="theme-image-dark"/>
 </div>
 
-5. Select `Create App`.
+5. Select `Create App`. Creating, editing or deleting an app needs a login within the last 15 minutes, so the `Confirm It's You` dialog may ask for your passkey first.
 
 The `OAuth App Created` dialog shows the `Client ID`. Copy it, because your application needs it for every request. The dialog also shows a `Client Secret` once. Public applications sign in with PKCE and do not use the secret, so you do not need it yet.
 
@@ -254,7 +254,7 @@ Authorization errors redirect to your registered callback with an `error` parame
 - OAuth access tokens work for GraphQL over HTTP. GraphQL subscriptions are not available to OAuth sessions, because the WebSocket handshake rejects them.
 - A token can only call operations that support OAuth, and only for the scopes and vaults the user consented to.
 - `signSignatureRequest` works only for vaults the user owns. See [Signing with a user's token](#signing-with-a-users-token).
-- Account security and connected-application management operations can require a direct user session and reject delegated OAuth access.
+- Account security and connected-application management operations can require a direct user session and reject delegated OAuth access. These include the operations that ask a logged-in user to confirm it's them (see `Why does the Cloud Wallet ask me to Confirm It's You?` in the [FAQ](/cloud-wallet/faq)). An OAuth session never gets that prompt; where an operation is closed to OAuth, the request is refused.
 
 ## Manage connected applications
 
@@ -277,6 +277,8 @@ Users stay in control of what they have connected. Connected applications are ru
 3. To change which vaults a permission applies to, adjust the selection and select `Save`. To remove a permission, revoke it. A revoke takes effect immediately, including for any session the application has open.
 
 4. To remove the application entirely, select `Disconnect` and confirm. The application loses every permission and can be connected again from the application itself.
+
+Revoking a permission or disconnecting an application needs a login within the last 15 minutes. Otherwise the `Confirm It's You` dialog asks for your passkey first. Logging out a session from `Settings` > `Security` also disconnects the applications connected from it. See `Logging in and account security` in the [FAQ](/cloud-wallet/faq).
 
 Permissions the application can ask for but does not currently hold are listed under `Not Granted`. To grant one, including one that was revoked, connect the application again and it will ask.
 

@@ -35,6 +35,8 @@ Set up a Chia Cloud Wallet at [vault.chia.net](https://vault.chia.net/). You wil
   <img src="/img/cloud-wallet/getting-started-04_passkey_dark.png" alt="Set a name and a login passkey" width="100%" className="theme-image-dark"/>
 </div>
 
+A login ends after 15 minutes without activity. On a device you own, you can turn on **Stay Logged In** under **Settings** > **Security** to stay logged in for 7 days without use. Changes to your passkeys or email may ask you to confirm it's you, and you get an email about each one. See `Logging in and account security` in the [FAQ](/cloud-wallet/faq).
+
 ## Create a vault
 
 1. On **Add Your First Vault**, click **Create** on **Single Signature Vault**.
