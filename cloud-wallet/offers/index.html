@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#122957">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.13.24/dist/katex.min.css" integrity="sha384-odtC+0UGzzFL/6PNoE8rX/SPcQDXBJ+uRepguP4QkPCm2LBxH3FA3y+fKSiJ+AmM" crossorigin="anonymous">
 <script src="/js/matomo.js" async defer="defer"></script><link rel="stylesheet" href="/assets/css/styles.b198d3dc.css">
-<script src="/assets/js/runtime~main.828c1eeb.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.ac53ee01.js" defer="defer"></script>
 <script src="/assets/js/main.fed1e091.js" defer="defer"></script>
 </head>
 <body>
@@ -35,6 +35,7 @@
 </ol>
 <div style="text-align:left;margin-bottom:1rem"><img src="/img/cloud-wallet/offers-01_empty_light.png" alt="Offers page before any offers, with Accept Offer and Create Offer" width="100%" class="theme-image-light"><img src="/img/cloud-wallet/offers-01_empty_dark.png" alt="Offers page before any offers, with Accept Offer and Create Offer" width="100%" class="theme-image-dark"></div>
 <p>If you have unsigned offer transactions waiting, a <code>Pending Signature</code> section appears above the lists. Use <code>Sign &amp; Submit</code> to finish signing, or <code>Cancel</code> to discard an unsigned offer.</p>
+<p>Vault names on the offers lists and the offer details page are links to that vault.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="create-an-offer">Create an Offer<a href="#create-an-offer" class="hash-link" aria-label="Direct link to Create an Offer" title="Direct link to Create an Offer" translate="no">​</a></h2>
 <ol>
 <li class="">
@@ -90,13 +91,16 @@
 <p>Under <code>Offer Details</code>, paste the offer string (it starts with <code>offer1</code>) into the text area, click <code>Upload File</code> to load an offer file, or drop an offer file anywhere on the page.</p>
 </li>
 <li class="">
-<p>Review <code>You give</code> and <code>You receive</code> (including any NFT royalty lines). Confirm you have enough balance and any required NFTs.</p>
+<p>Review <code>You give</code> and <code>You receive</code> (including any NFT royalty lines). Each token shows an <code>Asset ID</code> and each NFT shows an <code>NFT ID</code>, with a copy button next to it. XCH has no asset ID row. Confirm you have enough balance and any required NFTs.</p>
 </li>
 </ol>
 <div style="text-align:left;margin-bottom:1rem"><img src="/img/cloud-wallet/offers-06_accept_light.png" alt="Accept Offer with a pasted offer: you give XCH and receive a token" width="100%" class="theme-image-light"><img src="/img/cloud-wallet/offers-06_accept_dark.png" alt="Accept Offer with a pasted offer: you give XCH and receive a token" width="100%" class="theme-image-dark"></div>
 <ol start="5">
 <li class="">
-<p>Review fees. If the maker included a fee, you may see <code>Included fee</code>. You can also set an <code>Additional Fee (Optional)</code> or <code>Transaction Fee</code>.</p>
+<p>Check the <code>Expires</code> row under the offer details. It shows when the offer expires and is absent for offers that never expire. An expired offer shows the alert <code>This offer has expired and can no longer be accepted.</code> and <code>Accept Offer</code> is disabled. An offer that was taken or canceled shows <code>This offer can no longer be accepted. It was taken, canceled, or has expired.</code></p>
+</li>
+<li class="">
+<p>Review fees. If the maker included a fee, the fee card is titled <code>Additional Fee (Optional)</code> and says that any fee you enter is added to the <code>Included Fee</code> of that amount. Otherwise it is titled <code>Transaction Fee</code>.</p>
 </li>
 <li class="">
 <p>Click <code>Accept Offer</code>, then confirm and sign (<code>Sign and Send</code> for a passkey, or approve the request in the Chia Signer app).</p>
