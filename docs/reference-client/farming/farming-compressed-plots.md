@@ -38,13 +38,16 @@ In the future, we plan to enable decompression at the farmer level. This means t
 
    However, the generation and speed of your CPU will also have a large impact on the optimal setting. If you do increase `Parallel Decompressor Count`, be sure to monitor your harvester's performance as there is no one-size-fits-all solution.
 
-5. The default value for `Decompressor Thread Count` is `0`. This is the number of threads that will participate in decompressing plots. This number, multiplied by `Parallel Decompressor Count`, needs to less than or equal to the total number of harvester cores.
+5. `Decompressor Thread Count` is the number of threads that will participate in decompressing plots. The default value is `0`, which means the harvester uses half of the machine's available logical CPU cores. Any other value is used as given. This number, multiplied by `Parallel Decompressor Count`, needs to be less than or equal to the total number of harvester cores.
 
-For example, if your harvester has one CPU with eight cores, you might use the following settings:
-_ `Parallel Decompressor Count`: `1`
-_ `Decompressor Thread Count`: `6`
+   For example, if your harvester has one CPU with eight cores, you might use the following settings:
+   - `Parallel Decompressor Count`: `1`
+   - `Decompressor Thread Count`: `6`
 
-This would instruct the harvester process to use six of the eight cores for decompressing plots, and to use the remaining cores to run the OS, etc. 5. If you want to use a GPU for harvesting, slide the `Enable GPU Harvesting` slider to the right, as shown in the above image. Note that in order to use this setting, your harvester must have an NVIDIA CUDA-class GPU. For harvesting C7 plots, 600-700 MB of DRAM is required. 6. If your harvester has multiple GPUs, you can use `GPU Device Index` to choose which one to use. If your harvester only has one GPU, then leave this set to `0`.
+   This would instruct the harvester process to use six of the eight cores for decompressing plots, and to use the remaining cores to run the OS, etc.
+
+6. If you want to use a GPU for harvesting, slide the `Enable GPU Harvesting` slider to the right, as shown in the above image. Note that in order to use this setting, your harvester must have an NVIDIA CUDA-class GPU. For harvesting C7 plots, 600-700 MB of DRAM is required.
+7. If your harvester has multiple GPUs, you can use `GPU Device Index` to choose which one to use. If your harvester only has one GPU, then leave this set to `0`.
 
 After all of these settings have been properly set, click the red `RESTART LOCAL HARVESTER TO APPLY CHANGES` button. After your harvester restarts, it will use the updated settings.
 
@@ -83,7 +86,7 @@ max_compression_level_allowed: 7
 At this point, regardless of whether you are upgrading or running a new build of Chia on this harvester, your copy of `config.yaml` contains all of the latest settings. Their definitions and recommended values are as follows:
 
 - `parallel_decompressor_count`: The number of CPUs to be used for decompressing plots. If this is set to `0`, then harvesting of compressed plots will be disabled. For GPU harvesting, set this value to `1`. For CPU harvesting, set it to the number of CPUs you want to use for decompression (typically `1`).
-- `decompressor_thread_count`: The number of CPU threads that will participate in decompressing plots. This number multiplied by `Parallel Decompressor Count` needs to less than or equal to the total number of CPU cores.
+- `decompressor_thread_count`: The number of CPU threads that will participate in decompressing plots. If this is set to `0` (the default), the harvester uses half of the machine's available logical CPU cores. This number multiplied by `parallel_decompressor_count` needs to be less than or equal to the total number of CPU cores.
 - `use_gpu_harvesting`: Set to `true` to enable harvesting with a GPU. Note that in order to use this setting, your harvester must have an NVIDIA GPU with CUDA capability 5.2 and up, with at least 8GB of vRAM.
 - `gpu_index`: If your harvester has multiple GPUs, use this setting to choose which one to use. If your harvester only has one GPU, then leave this set to `0`.
 - `enforce_gpu_index`: Set to `true` if your harvester has more than one GPU and you want to use one other than the default of `0`.

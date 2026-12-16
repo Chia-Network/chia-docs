@@ -3,8 +3,6 @@ title: Farming on Many Machines
 slug: /reference-client/farming/farming-many-machines
 ---
 
-Another title for this:
-
 # How to harvest on other machines that are not your main machine
 
 :::tip
@@ -85,7 +83,7 @@ For step 4, you are using a copy of your `/ca` directory from your main machine 
 ~/.chia/mainnet/config/config.yaml
 ```
 
-Search for the remote **`harvester`**'s farmer_peer section (NOT `full_node`). Enter the local IP address of your main machine (typically `192.168.xxx.yyy`) as the `host` value.
+Search for the remote `harvester`'s `farmer_peers` section (NOT `full_node`). Enter the local IP address of your main machine (typically `192.168.xxx.yyy`) as the `host` value.
 
 In other words, replace `<Main.Machine.IP>` in the following snippet with your main machine's local IP:
 

@@ -25,7 +25,7 @@ To combat the infrequency and inconsistency of winning, you can [join a pool](/r
 
 An additional benefit of pooling is instant feedback as to whether your farm is running properly. With solo-farming you may be left wondering if you really can win a block.
 
-Chia has designed an official pooling protocol that introduces pooling in a way never done by by other cryptocurrencies. This allows for officially-supported predictability without compromising on decentralization.
+Chia has designed an official pooling protocol that introduces pooling in a way never done by other cryptocurrencies. This allows for officially-supported predictability without compromising on decentralization.
 
 ## Block Reward
 

@@ -46,7 +46,7 @@ chia configure --testnet true
 
 ```bash
 yq -i '.daemon_port = 55401' ./config.yaml
-yq -i '."*".log_syslog_port = 1514' ./config.yaml
+yq -i '.logging.log_syslog_port = 1514' ./config.yaml
 
 yq -i '.data_layer.rpc_port = 10562' ./config.yaml
 yq -i '.data_layer.wallet_peer.port = 11256' ./config.yaml
