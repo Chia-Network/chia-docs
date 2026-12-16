@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#122957">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.13.24/dist/katex.min.css" integrity="sha384-odtC+0UGzzFL/6PNoE8rX/SPcQDXBJ+uRepguP4QkPCm2LBxH3FA3y+fKSiJ+AmM" crossorigin="anonymous">
 <script src="/js/matomo.js" async defer="defer"></script><link rel="stylesheet" href="/assets/css/styles.b198d3dc.css">
-<script src="/assets/js/runtime~main.00cce700.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.a15d9ba3.js" defer="defer"></script>
 <script src="/assets/js/main.fed1e091.js" defer="defer"></script>
 </head>
 <body>
@@ -50,15 +50,16 @@
 <p>Open the vault, click the more actions button (<code>⋯</code>), then click <code>Recover Vault</code>.</p>
 </li>
 <li class="">
-<p>Choose <code>Choose Instant Recovery</code> or <code>Choose Timelocked Recovery</code>. The buttons stay disabled while the vault has a pending transaction (one that is waiting for a signature or waiting in the mempool), with the reason <code>This vault currently has a pending transaction. Please wait for it to settle before initiating a recovery.</code> Wait for it to settle, or cancel the unsigned transaction or offer, then try again.</p>
+<p>The first step, <code>Setup New Keys</code>, starts by asking only for the recovery type: click <code>Choose Instant Recovery</code> or <code>Choose Timelocked Recovery</code>. The recovery clawback and reason cards appear below the key cards once you have chosen. Both <code>Choose</code> buttons stay disabled while the vault has a pending transaction (one that is waiting for a signature or waiting in the mempool), with the reason <code>This vault currently has a pending transaction. Please wait for it to settle before initiating a recovery.</code> Wait for it to settle, or cancel the unsigned transaction or offer, then try again.</p>
 </li>
 </ol>
 <div style="text-align:left;margin-bottom:1rem"><img src="/img/cloud-wallet/recovery-01_options_light.png" alt="Recover Vault page with Instant Recovery and Timelocked Recovery" width="100%" class="theme-image-light"><img src="/img/cloud-wallet/recovery-01_options_dark.png" alt="Recover Vault page with Instant Recovery and Timelocked Recovery" width="100%" class="theme-image-dark"></div>
+<p>If you choose Timelocked Recovery and your recovery key is a passkey or a Chia Signer key, the app first checks that key on a card titled <code>Passkey Recovery</code>, <code>App (Hardware Key) Recovery</code> or <code>App (Software Key) Recovery</code>, still within the <code>Setup New Keys</code> step. This check only concerns the key: it does not ask for the clawback or the reason. Instant Recovery, and a Timelocked Recovery with a recovery phrase key, skip this check and go straight to the key cards. Use <code>Change</code> on the card at the top to pick the other recovery type instead.</p>
 <ol start="3">
-<li class="">On <code>Setup New Keys</code>, choose for the <code>Spend Key</code> and the <code>Recovery Key</code> whether to keep the current one or turn on <code>Create new</code>. Set the <code>New Recovery Clawback</code> (days, hours, minutes; the app recommends at least 12 hours) and, optionally, a <code>Recovery Reason</code> (required for a timelocked recovery on a vault that uses a recovery provider).</li>
+<li class="">Still on <code>Setup New Keys</code>, choose for the <code>Spend Key</code> and the <code>Recovery Key</code> whether to keep the current one or turn on <code>Create new</code>. Below the key cards, set the <code>New Recovery Clawback</code> (days, hours, minutes; the app recommends at least 12 hours) and, optionally, a <code>Recovery Reason</code> of up to 500 characters. If you click <code>Change</code> to switch the type, the app keeps the clawback and reason you entered.</li>
 </ol>
 <div style="text-align:left;margin-bottom:1rem"><img src="/img/cloud-wallet/recovery-02_instant_light.png" alt="Instant Recovery: Setup New Keys with spend key, recovery key, recovery clawback, and reason" width="100%" class="theme-image-light"><img src="/img/cloud-wallet/recovery-02_instant_dark.png" alt="Instant Recovery: Setup New Keys with spend key, recovery key, recovery clawback, and reason" width="100%" class="theme-image-dark"></div>
-<p>Timelocked Recovery uses the same first step:</p>
+<p>Timelocked Recovery uses the same <code>Setup New Keys</code> step:</p>
 <div style="text-align:left;margin-bottom:1rem"><img src="/img/cloud-wallet/recovery-03_timelocked_light.png" alt="Timelocked Recovery: Setup New Keys" width="100%" class="theme-image-light"><img src="/img/cloud-wallet/recovery-03_timelocked_dark.png" alt="Timelocked Recovery: Setup New Keys" width="100%" class="theme-image-dark"></div>
 <ol start="4">
 <li class="">Click <code>Next</code>, check <code>Review &amp; Start Recovery</code>, and sign: Instant Recovery with your current spend key, Timelocked Recovery with your recovery key.</li>
