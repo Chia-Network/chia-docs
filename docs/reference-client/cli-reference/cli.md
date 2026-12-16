@@ -159,7 +159,7 @@ The cli reference for all plotters can be found in the [Plotters CLI Page](/refe
 
 `chia plotnft` manages plot NFTs and pool membership through the wallet RPC. Command tables, pooling flows, and more examples are on [Farmer CLI, Plot NFT](/reference-client/cli-reference/farmer-cli#plot-nft).
 
-Subcommands from `chia plotnft -h`:
+Subcommands from `chia plotnft -h`. `melt` and `transfer` are available in Chia 3.0.0 and later versions (currently beta) and are not listed in 2.7.6 or earlier releases:
 
 ````mdx-code-block
 ```text
@@ -176,7 +176,9 @@ Commands:
   inspect         Get Detailed plotnft information as JSON
   join            Join a plot NFT to a Pool
   leave           Leave a pool and return to self-farming
+  melt            Melt a plot NFT (v2 only)
   show            Show plotnft information
+  transfer        Transfer a plot NFT (v2 only)
 ```
 ````
 
