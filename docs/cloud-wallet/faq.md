@@ -178,7 +178,7 @@ Recovery alerts (recovery initiated, completed, aborted or rolled back, and reco
 - Tokens revoked
 - Large spend: a spend from the vault that goes over a limit you set
 
-For a large spend alert, you set one or more limits (up to 20). Each limit is an amount above zero in XCH, USD or a token. The alert stays off until you save at least one valid limit. It is always sent immediately, never in a digest you choose; only the hourly email limit described below can hold it for the daily digest.
+For a large spend alert, you set one or more limits (up to 20). Each limit is an amount above zero in XCH, USD or a token. The alert stays off until you save at least one valid limit. It is always sent immediately, never in a digest you choose; only the hourly email limit described below can hold it for the daily digest. See [Large spend alert thresholds](#how-do-i-set-large-spend-limits) for where to set the limits and the rules they follow.
 
 The vault setup wizard turns on every activity alert on its **Notification Preferences** step, with immediate delivery, except for large spend, which starts off. Until you choose otherwise in **Notification Settings**, your vault's **Email** column follows those wizard settings, so a vault that kept the defaults is emailed right away about everything but large spends. Under **All Vaults**, where the wizard's settings do not apply, only tokens revoked starts on and the other alerts are off. In the app's inbox, every alert starts on except farming rewards and NFT royalties. Recovery alerts read **Always** in both columns: they reach every vault, including one with no saved notification settings. You change them in **Notification Settings**, where related alerts share a row: for example, **Outgoing Spend** covers funds sent, large spends and tokens revoked, so those three are set together. See [How do I choose which alerts I get, and whether by email or in the app?](#how-do-i-choose-which-alerts-i-get-and-whether-by-email-or-in-the-app). Transfers received, outgoing spends, clawbacks finalized, NFT royalties received, farming rewards received, and offers accepted, canceled or expired can be sent as they happen, or batched into a daily, weekly or monthly digest email. Recovery alerts, received clawbacks, large spend alerts and tokens revoked alerts are always sent as they happen, subject only to the hourly limit below.
 
@@ -206,6 +206,24 @@ Some rows combine related alerts. **Outgoing Spend** covers funds sent, large sp
 The **Vault** menu at the top of the page shows **All Vaults** and your vault. Choices made under **All Vaults** are your defaults. Pick your vault to set a row differently for it: the row then shows a **Set for** badge with the vault's name, and **Same as All Vaults** goes back to the default. With your vault picked, the Outgoing Spend row also shows the vault's large spend limits, with **Add Limits** or **Edit Limits** to change them.
 
 Changes are saved as you make them.
+
+### Large spend alert thresholds {#how-do-i-set-large-spend-limits}
+
+Each large spend limit is a threshold for the alert: a spend above it still goes through, and you are told about it. Limits do not block or cap spending. They belong to the vault rather than to your account, so everyone who gets the vault's alerts shares them. They stay saved if you set the **Outgoing Spend** row's email to **Off** in **Notification Settings**: the emails stop, and start again with the same limits once you choose another option.
+
+You can set the limits when you create the vault, or at any time afterwards:
+
+- **When creating the vault.** On the **Notification Preferences** step, turn on the **Large Spend** switch. The **Alert When a Spend Is More Than** rows appear below it, with one empty row to start. Fill in a row, click **Add Threshold** for another, and click a row's trash icon to remove it; the step keeps at least one row while the switch is on. The limits are saved with the vault when you click **Create Vault**. Leaving the switch off creates the vault without the alert.
+- **On an existing vault.** Open **Notification Settings** (see [How do I choose which alerts I get, and whether by email or in the app?](#how-do-i-choose-which-alerts-i-get-and-whether-by-email-or-in-the-app) for where to find it) and pick your vault in the **Vault** menu. The **Outgoing Spend** row then shows the vault's limits in a line, such as `A spend counts as large over 100 XCH or $5,000 in XCH`, or `No large spend limits set`, with an **Add Limits** or **Edit Limits** link if you can change the vault. The link opens the **Large Spend Limits** dialog, which lists the current limits as rows: **Add Threshold** adds a row, and a row's trash icon removes it; here every row can be removed. Unlike the rest of the page, nothing in the dialog is saved until you click **Save**, and **Cancel** discards your changes. Saving the first limit turns the large spend alert on, and saving with no rows left turns it off. The limits are not shown under **All Vaults**.
+
+Each row is an amount and a unit, and follows these rules:
+
+- The unit is `XCH` (`TXCH` on testnet), `USD (XCH only)`, or a token from your token list, shown by its ticker. The token list is the one on your account **Settings** page, on its **Token Details** tab. It holds a set of common Chia tokens, every token you have [issued](/cloud-wallet/tokens#create-a-token) with the symbol you gave it, and every other token you have received, which that page looks for each time it opens. So a token you were sent that is not a common one joins the unit list only after you have opened that tab once. A received token with no ticker appears in the unit list with an empty name until you give it one; see [Custom name and ticker](/cloud-wallet/tokens#custom-name-and-ticker) in the Tokens guide for adding a token's name and ticker by hand. A USD limit applies to XCH spends only and is compared with the value of the XCH in US dollars.
+- Each unit can be used once, so a unit that is already in a row cannot be chosen for another. There can be up to 20 rows.
+- An amount must be above zero. A row that is empty or zero shows `Enter an amount above zero.`
+- Decimal places are capped per unit: 2 for USD, 12 for XCH and 3 for a token. Over the cap, the row shows `Use at most N decimal places.`
+- Only the assets you list are checked. A spend of any other asset never counts as large.
+- A row with an error blocks saving until you fix or remove it. In the dialog, **Save** then shows `Fix the amounts marked above.`
 
 ### Will I be told if an issuer revokes my tokens?
 
