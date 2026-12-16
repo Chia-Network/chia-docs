@@ -31,6 +31,8 @@ You need a Cloud Wallet account and at least one vault. If you have not created 
 
 If you have unsigned offer transactions waiting, a `Pending Signature` section appears above the lists. Use `Sign & Submit` to finish signing, or `Cancel` to discard an unsigned offer.
 
+Vault names on the offers lists and the offer details page are links to that vault.
+
 ## Create an Offer
 
 1. From Offers, click `Create Offer`.
@@ -94,16 +96,18 @@ Only share offers with people you intend to trade with. Anyone who has the offer
 
 3. Under `Offer Details`, paste the offer string (it starts with `offer1`) into the text area, click `Upload File` to load an offer file, or drop an offer file anywhere on the page.
 
-4. Review `You give` and `You receive` (including any NFT royalty lines). Confirm you have enough balance and any required NFTs.
+4. Review `You give` and `You receive` (including any NFT royalty lines). Each token shows an `Asset ID` and each NFT shows an `NFT ID`, with a copy button next to it. XCH has no asset ID row. Confirm you have enough balance and any required NFTs.
 
 <div style={{ textAlign: 'left', marginBottom: '1rem' }}>
   <img src="/img/cloud-wallet/offers-06_accept_light.png" alt="Accept Offer with a pasted offer: you give XCH and receive a token" width="100%" className="theme-image-light"/>
   <img src="/img/cloud-wallet/offers-06_accept_dark.png" alt="Accept Offer with a pasted offer: you give XCH and receive a token" width="100%" className="theme-image-dark"/>
 </div>
 
-5. Review fees. If the maker included a fee, you may see `Included fee`. You can also set an `Additional Fee (Optional)` or `Transaction Fee`.
+5. Check the `Expires` row under the offer details. It shows when the offer expires and is absent for offers that never expire. An expired offer shows the alert `This offer has expired and can no longer be accepted.` and `Accept Offer` is disabled. An offer that was taken or canceled shows `This offer can no longer be accepted. It was taken, canceled, or has expired.`
 
-6. Click `Accept Offer`, then confirm and sign (`Sign and Send` for a passkey, or approve the request in the Chia Signer app).
+6. Review fees. If the maker included a fee, the fee card is titled `Additional Fee (Optional)` and says that any fee you enter is added to the `Included Fee` of that amount. Otherwise it is titled `Transaction Fee`.
+
+7. Click `Accept Offer`, then confirm and sign (`Sign and Send` for a passkey, or approve the request in the Chia Signer app).
 
 If the offer asks for one of your NFTs, the Cloud Wallet compares the royalty the offer states for that NFT with the royalty set on the NFT itself. When they differ, clicking `Accept Offer` shows an error: `This offer states the wrong royalty for NFT nft1…, so it can't be taken. Ask whoever created it for a new one.` Without this check, an offer that states no royalty would move the NFT without paying its royalty recipient. The offer cannot be taken as written. Ask the maker to create a new offer for that NFT and accept that one instead.
 
