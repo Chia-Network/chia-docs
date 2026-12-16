@@ -328,3 +328,25 @@ Unlike the original implementation of Clawbacks, Clawback 2.0 lets the sender fi
 ### What are the purchase limits for Buy XCH?
 
 Users currently have a minimum purchase limit of \$25. Limits help keep the system stable and secure during rollout.
+
+## Transaction export
+
+### How do I export my transaction history?
+
+Open the transaction list of a vault or of a single token and select `Export` next to the filters.
+
+In the `Export Transactions` dialog:
+
+1. If the list has a filter other than its time range, or is the list of one token, choose `What to Export`: `Current View` (the transactions that match your filters) or `All Transactions` (every transaction in the vault).
+2. Choose a `Period`: `All Time`, `Last 7 Days`, `Last 30 Days`, `Last 90 Days`, `Last 12 Months`, `This Year (2026)`, `Last Year (2025)` (the current and previous calendar years), or `Custom Range` with a `From` and `To` date. The period is preset to your list's time range. Days and years in the period count in [the time zone the app uses](#how-do-i-change-the-time-zone-used-in-my-emails), while the timestamps in the file are in UTC.
+3. Select `Export CSV`.
+
+The file is prepared in the background, whatever the size of the vault. A message tells you when it's ready, and you can download it from `Recent Exports` in the same dialog. A file stays available for 7 days, and only the person who requested an export can download it.
+
+### What does the exported file contain?
+
+The file holds the transactions the list would show for the filters you chose, with one row for each asset that changed, so a swap has a row for each asset. Pinned transactions appear in date order instead of at the top, and transactions created after you requested the export are left out. The columns are `Transaction ID`, `Created (UTC)`, `Confirmed (UTC)`, `Type`, `Status`, `Direction`, `Asset`, `Asset ID`, `Amount` and `Fee (XCH)`. The fee is on a transaction's first row only. Amounts are signed, and a CAT amount is in token units, not mojos.
+
+### Why can't I start another export?
+
+To keep the service responsive, each vault allows one export in progress per user. Asking again for the same filters within an hour returns the file you already exported, and you can make up to 10 exports per vault in any 24 hours. If you reach the limit, the message says when you can try again.
