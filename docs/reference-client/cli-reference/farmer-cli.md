@@ -151,7 +151,7 @@ Other outcomes include `Solver address must be in format [IP:Port]`, `✗ Failed
 
 ## Plot NFT {#plot-nft}
 
-The `chia plotnft` group calls the **wallet** RPC for pooling operations. Long options on many subcommands use `--wallet-rpc_port` (underscore), matching `chia plotnft -h` output.
+The `chia plotnft` group manages plot NFTs through the wallet RPC. The subcommands `show`, `create`, `join`, `leave`, `inspect`, `claim`, `transfer` and `melt` share two wallet options: `-f` / `--fingerprint` INTEGER selects the key, and `-wp` / `--wallet-rpc_port` INTEGER (underscore, as `chia plotnft -h` prints it) sets the wallet RPC port. Where `-i` / `--id` INTEGER is accepted it picks the pool wallet and is optional: without it the command uses the only pool wallet, and otherwise fails with `No pool wallet found. Use 'chia plotnft create' to create a new pooling wallet.` or `More than one pool wallet found. Use -i to specify pool wallet id.`; an id that is not a pool wallet fails with `Wallet with id: N is not a pool wallet.` Every `-m` / `--fee` is in XCH, required, and defaults to `0`; the help text is the same sentence on every command, but only `create` spends the fee twice. `get_login_link` and `change_payout_instructions` take no wallet options. `transfer` and `melt` are available in Chia 3.0.0 and later (currently beta); they are not in 2.7.6 or earlier.
 
 ### `chia plotnft show`
 
@@ -188,7 +188,7 @@ Sync status: Synced
 Wallet ID: 3
 Current state: SELF_POOLING
 Current state from block height: 3050000
-Launcher ID: 0x7f8e9d0c1b2a345678901234567890abcdef1234567890abcdef1234567890
+Launcher ID: 0x7f8e9d0c1b2a345678901234567890abcdef1234567890abcdef1234567890ab
 Target address (not for plotting): xch1jgfdw46k802z8e5ms70mywcahtwj7wur46x8z69uchpvgazmyjqsr92pf
 Number of plots: 8
 Owner public key: 0xabcdef...
@@ -210,16 +210,16 @@ Usage: `chia plotnft create [OPTIONS]`
 
 Options:
 
-| Short Command | Long Command        | Type    | Required | Description                                                                        |
-| :------------ | :------------------ | :------ | :------- | :--------------------------------------------------------------------------------- |
-| `-f`          | `--fingerprint`     | INTEGER | False    | Fingerprint of the wallet to use.                                                  |
-| `-wp`         | `--wallet-rpc_port` | INTEGER | False    | Wallet RPC port.                                                                   |
-| `-s`          | `--state`           | CHOICE  | True     | `local` (self-farming) or `pool` (see `chia plotnft create -h`).                   |
-| `-u`          | `--pool-url`        | TEXT    | False    | HTTPS host:port of the pool; required when `--state` is `pool`.                    |
-| `-m`          | `--fee`             | XCH     | True     | Fee per transaction in XCH (used twice: singleton creation and init) [default: 0]. |
-| `-y`          | `--yes`             | None    | False    | No prompts.                                                                        |
-| `-v`          | `--version`         | CHOICE  | True     | Version of the plot NFT: `1` or `2` [default: 1].                                  |
-| `-h`          | `--help`            | None    | False    | Show a help message and exit.                                                      |
+| Short Command | Long Command        | Type    | Required | Description                                                                                                                                                                                                                     |
+| :------------ | :------------------ | :------ | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `-f`          | `--fingerprint`     | INTEGER | False    | Fingerprint of the wallet to use.                                                                                                                                                                                               |
+| `-wp`         | `--wallet-rpc_port` | INTEGER | False    | Wallet RPC port.                                                                                                                                                                                                                |
+| `-s`          | `--state`           | CHOICE  | True     | `local` (self-farming) or `pool` (see `chia plotnft create -h`).                                                                                                                                                                |
+| `-u`          | `--pool-url`        | TEXT    | False    | Pool URL including its scheme, for example `https://pool.example.com:444`; must start with `https://` on mainnet (`Pool URLs must be HTTPS on mainnet` otherwise); required when `--state` is `pool` and rejected with `local`. |
+| `-m`          | `--fee`             | XCH     | True     | Fee per transaction in XCH (used twice: singleton creation and init) [default: 0].                                                                                                                                              |
+| `-y`          | `--yes`             | None    | False    | No prompts.                                                                                                                                                                                                                     |
+| `-v`          | `--version`         | CHOICE  | True     | Version of the plot NFT: `1` or `2` [default: 1].                                                                                                                                                                               |
+| `-h`          | `--help`            | None    | False    | Show a help message and exit.                                                                                                                                                                                                   |
 
 :::note
 
@@ -252,18 +252,357 @@ Run 'chia wallet get_transaction -f 2121994410 -tx 0xd4e5f6a7b8c9012345678901234
 
 </details>
 
-### Other `chia plotnft` subcommands
+<!-- Legacy anchors preserved for external links -->
 
-| Command                      | Purpose                                                    |
-| :--------------------------- | :--------------------------------------------------------- |
-| `join`                       | Join a plot NFT to a pool (`-u` pool URL required).        |
-| `leave`                      | Leave a pool and return to self-farming.                   |
-| `claim`                      | Claim pool rewards.                                        |
-| `inspect`                    | Detailed plot NFT JSON (wallet options `-f`, `-wp`, `-i`). |
-| `get_login_link`             | Pool login link (`-l` / `--launcher_id` required).         |
-| `change_payout_instructions` | Update payout address (`-l` launcher id, `-a` address).    |
+<span id="other-chia-plotnft-subcommands"></span>
 
-Run `chia plotnft <command> -h` for the full option table of each subcommand.
+### `chia plotnft join`
+
+Functionality: Join a plot NFT to a pool, or switch it to a different pool.
+
+Usage: `chia plotnft join [OPTIONS]`
+
+Options:
+
+| Short Command | Long Command        | Type    | Required | Description                                                                                                                                                        |
+| :------------ | :------------------ | :------ | :------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `-f`          | `--fingerprint`     | INTEGER | False    | Fingerprint of the wallet to use.                                                                                                                                  |
+| `-wp`         | `--wallet-rpc_port` | INTEGER | False    | Wallet RPC port (see `wallet.rpc_port` in `config.yaml`).                                                                                                          |
+| `-u`          | `--pool-url`        | TEXT    | True     | Pool URL including its scheme, for example `https://pool.example.com:444`; must start with `https://` on mainnet (`Pool URLs must be HTTPS on mainnet` otherwise). |
+| `-m`          | `--fee`             | XCH     | True     | Fee per transaction in XCH [default: 0].                                                                                                                           |
+| `-y`          | `--yes`             | None    | False    | No prompts.                                                                                                                                                        |
+| `-i`          | `--id`              | INTEGER | False    | Wallet id of the plot NFT to use (see [Plot NFT](#plot-nft) for the default).                                                                                      |
+| `-h`          | `--help`            | None    | False    | Show a help message and exit.                                                                                                                                      |
+
+The wallet must be synced (`Wallet must be synced before joining a pool.`), and a plot NFT that already farms to the same URL is rejected with `Wallet id: <id> is already farming to pool <url>`, where `<id>` is the `-i` value as given, so it reads `Wallet id: None` when `-i` is left out. The command fetches `<url>/pool_info` (or `<url>/v2/pool_info` for a version 2 plot NFT) and fails if the pool's `relative_lock_height` is above 1000 (`Relative lock height too high for this pool, cannot join`) or its `protocol_version` differs from the plot NFT version. It then pretty-prints the pool info, states its intent and asks for confirmation unless `-y` is given. The wallet side is [`pw_join_pool`](/reference-client/rpc-reference/wallet-rpc#pw_join_pool).
+
+<details>
+<summary>Example</summary>
+
+````mdx-code-block
+```bash
+chia plotnft join -f 2121994410 -i 3 -u https://pool.example.com:444 -m 0.00005
+```
+````
+
+Response:
+
+[`join_pool`](https://github.com/Chia-Network/chia-blockchain/blob/main/chia/cmds/plotnft_funcs.py) prints the pool info, the intent line and the confirmation prompt, then on submission the same two lines as `create` (pool values vary):
+
+````mdx-code-block
+```text
+{'authentication_token_timeout': 5,
+ 'description': 'Example pool',
+ 'fee': '0.01',
+ 'logo_url': 'https://pool.example.com/logo.png',
+ 'minimum_difficulty': 10,
+ 'name': 'Example Pool',
+ 'protocol_version': 1,
+ 'relative_lock_height': 100,
+ 'target_puzzle_hash': '0x2f2c9ba1b2315d413a92b5f034fa03282ccba1767fd9ae7b14d942b969ed5d57'}
+
+Will join pool: https://pool.example.com:444 with Plot NFT 2121994410.
+Confirm (y/n): y
+Transaction submitted to nodes: [{'peer_id': 'a1b2c3d4e5f6…', 'inclusion_status': 'SUCCESS', 'error_msg': None}]
+Run 'chia wallet get_transaction -f 2121994410 -tx 0xd4e5f6a7b8c9012345678901234567890abcdef1234567890abcdef1234567890' to get status
+```
+````
+
+</details>
+
+### `chia plotnft leave`
+
+Functionality: Leave a pool and return the plot NFT to self-farming.
+
+Usage: `chia plotnft leave [OPTIONS]`
+
+Options:
+
+| Short Command | Long Command        | Type    | Required | Description                                                                   |
+| :------------ | :------------------ | :------ | :------- | :---------------------------------------------------------------------------- |
+| `-f`          | `--fingerprint`     | INTEGER | False    | Fingerprint of the wallet to use.                                             |
+| `-wp`         | `--wallet-rpc_port` | INTEGER | False    | Wallet RPC port (see `wallet.rpc_port` in `config.yaml`).                     |
+| `-y`          | `--yes`             | None    | False    | No prompts.                                                                   |
+| `-m`          | `--fee`             | XCH     | True     | Fee per transaction in XCH [default: 0].                                      |
+| `-i`          | `--id`              | INTEGER | False    | Wallet id of the plot NFT to use (see [Plot NFT](#plot-nft) for the default). |
+| `-h`          | `--help`            | None    | False    | Show a help message and exit.                                                 |
+
+The command states its intent and asks for confirmation unless `-y` is given. The wallet side is [`pw_self_pool`](/reference-client/rpc-reference/wallet-rpc#pw_self_pool).
+
+<details>
+<summary>Example</summary>
+
+````mdx-code-block
+```bash
+chia plotnft leave -f 2121994410 -i 3 -m 0.00005
+```
+````
+
+Response:
+
+[`self_pool`](https://github.com/Chia-Network/chia-blockchain/blob/main/chia/cmds/plotnft_funcs.py) prints the intent line and the prompt, then on submission the same two lines as `create`:
+
+````mdx-code-block
+```text
+Will start self-farming with Plot NFT on wallet id 3 fingerprint 2121994410.
+Confirm (y/n): y
+Transaction submitted to nodes: [{'peer_id': 'a1b2c3d4e5f6…', 'inclusion_status': 'SUCCESS', 'error_msg': None}]
+Run 'chia wallet get_transaction -f 2121994410 -tx 0xd4e5f6a7b8c9012345678901234567890abcdef1234567890abcdef1234567890' to get status
+```
+````
+
+</details>
+
+### `chia plotnft claim`
+
+Functionality: Claim the rewards a self-farming plot NFT has won.
+
+Usage: `chia plotnft claim [OPTIONS]`
+
+Options:
+
+| Short Command | Long Command        | Type    | Required | Description                                                                   |
+| :------------ | :------------------ | :------ | :------- | :---------------------------------------------------------------------------- |
+| `-f`          | `--fingerprint`     | INTEGER | False    | Fingerprint of the wallet to use.                                             |
+| `-wp`         | `--wallet-rpc_port` | INTEGER | False    | Wallet RPC port (see `wallet.rpc_port` in `config.yaml`).                     |
+| `-i`          | `--id`              | INTEGER | False    | Wallet id of the plot NFT to use (see [Plot NFT](#plot-nft) for the default). |
+| `-m`          | `--fee`             | XCH     | True     | Fee per transaction in XCH [default: 0].                                      |
+| `-h`          | `--help`            | None    | False    | Show a help message and exit.                                                 |
+
+There is no confirmation prompt and no `-y` option. The wallet side is [`pw_absorb_rewards`](/reference-client/rpc-reference/wallet-rpc#pw_absorb_rewards).
+
+<details>
+<summary>Example</summary>
+
+````mdx-code-block
+```bash
+chia plotnft claim -f 2121994410 -i 3 -m 0.00005
+```
+````
+
+Response:
+
+[`claim_cmd`](https://github.com/Chia-Network/chia-blockchain/blob/main/chia/cmds/plotnft_funcs.py) prints the intent line, then on submission the same two lines as `create`:
+
+````mdx-code-block
+```text
+Will claim rewards for wallet ID: 3.
+Transaction submitted to nodes: [{'peer_id': 'a1b2c3d4e5f6…', 'inclusion_status': 'SUCCESS', 'error_msg': None}]
+Run 'chia wallet get_transaction -f 2121994410 -tx 0xd4e5f6a7b8c9012345678901234567890abcdef1234567890abcdef1234567890' to get status
+```
+````
+
+</details>
+
+### `chia plotnft inspect`
+
+Functionality: Print the plot NFT's pool wallet state and unconfirmed transactions as one line of JSON.
+
+Usage: `chia plotnft inspect [OPTIONS]`
+
+Options:
+
+| Short Command | Long Command        | Type    | Required | Description                                                                   |
+| :------------ | :------------------ | :------ | :------- | :---------------------------------------------------------------------------- |
+| `-f`          | `--fingerprint`     | INTEGER | False    | Fingerprint of the wallet to use.                                             |
+| `-wp`         | `--wallet-rpc_port` | INTEGER | False    | Wallet RPC port (see `wallet.rpc_port` in `config.yaml`).                     |
+| `-i`          | `--id`              | INTEGER | False    | Wallet id of the plot NFT to use (see [Plot NFT](#plot-nft) for the default). |
+| `-h`          | `--help`            | None    | False    | Show a help message and exit.                                                 |
+
+The `pool_wallet_info` object is the `state` returned by [`pw_status`](/reference-client/rpc-reference/wallet-rpc#pw_status); each unconfirmed transaction is reduced to its `sent_to` list and `transaction_id`.
+
+<details>
+<summary>Example</summary>
+
+````mdx-code-block
+```bash
+chia plotnft inspect -f 2121994410 -i 3
+```
+````
+
+Response:
+
+[`inspect_cmd`](https://github.com/Chia-Network/chia-blockchain/blob/main/chia/cmds/plotnft_funcs.py) prints a single `json.dumps` line. Shown here wrapped and with the long `current_inner` puzzle abbreviated as `…`; the full value is in the `pw_status` example:
+
+````mdx-code-block
+```json
+{"pool_wallet_info": {"current": {"owner_pubkey": "0xa2c2a511421dcc4a88cb523f2c8784050687982c3b22deaee6b2ab0b409fe50660101079619d34f71214d00d650dd88f", "pool_url": "", "relative_lock_height": 0, "state": 1, "target_puzzle_hash": "0x7b1ede8172c025d85040db053aa1b03115daf3099acb302cc92cd545202137f2", "version": 1}, "current_inner": "0xff02ffff01ff02ffff01ff02ffff03ff82017fffff01ff04ffff04ff1cffff04ff5fff808080…", "launcher_coin": {"amount": 1, "parent_coin_info": "0x0908243d25a95d27a254c46301ae954bf9aca2fe7a18673a3b29dc40401d2416", "puzzle_hash": "0xeff07522495060c066f66f32acc2a77e3a3e737aca8baea4d1a64ea4cdc13da9"}, "launcher_id": "0x7f8e9d0c1b2a345678901234567890abcdef1234567890abcdef1234567890ab", "p2_singleton_puzzle_hash": "0xd1a74bf2022d701bee11b17b30118ef16edd258493d16e710fbc984bffc17aa3", "singleton_block_height": 2871654, "target": null, "tip_singleton_coin_id": "0xa7c25e2640c6d009c8d7a02bd06eb103071b1572a23d24cccc5810bb01000160"}, "unconfirmed_transactions": [{"sent_to": [["a1b2c3d4e5f6…", 1, null]], "transaction_id": "d4e5f6a7b8c9012345678901234567890abcdef1234567890abcdef1234567890"}]}
+```
+````
+
+</details>
+
+### `chia plotnft get_login_link`
+
+Functionality: Print a login link for the pool a plot NFT farms to.
+
+Usage: `chia plotnft get_login_link [OPTIONS]`
+
+Options:
+
+| Short Command | Long Command    | Type      | Required | Description                                                                                                         |
+| :------------ | :-------------- | :-------- | :------- | :------------------------------------------------------------------------------------------------------------------ |
+| `-l`          | `--launcher_id` | HEXSTRING | True     | Launcher ID of the plot NFT: 64 hex characters (32 bytes), with or without `0x`. Use `chia plotnft show` to get it. |
+| `-h`          | `--help`        | None      | False    | Show a help message and exit.                                                                                       |
+
+This command takes no wallet options. It calls the farmer RPC, so the farmer must be running. The farmer side is [`get_pool_login_link`](/reference-client/rpc-reference/farmer-rpc#get_pool_login_link).
+
+<details>
+<summary>Example</summary>
+
+````mdx-code-block
+```bash
+chia plotnft get_login_link -l 0x7f8e9d0c1b2a345678901234567890abcdef1234567890abcdef1234567890ab
+```
+````
+
+Response:
+
+[`get_login_link`](https://github.com/Chia-Network/chia-blockchain/blob/main/chia/cmds/plotnft_funcs.py) prints the URL the farmer returns (`<pool url>/login`, or `<pool url>/v2/login` for a version 2 plot NFT, with the launcher id, the current authentication token and a 96-byte BLS signature as 192 hex characters), or fails with `Was not able to get login link.`:
+
+````mdx-code-block
+```text
+https://pool.example.com:444/login?launcher_id=7f8e9d0c1b2a345678901234567890abcdef1234567890abcdef1234567890ab&authentication_token=4823911&signature=8f0c2b1a3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8a0b1c2d3e4f5061728394a5b6c7d8e9f0a1b2c3d4e5f60718293a4b5c6d7e8f9b1c2d3e4f5a60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90
+```
+````
+
+</details>
+
+### `chia plotnft change_payout_instructions`
+
+Functionality: Change the address a pool pays rewards to for one plot NFT.
+
+Usage: `chia plotnft change_payout_instructions [OPTIONS]`
+
+Options:
+
+| Short Command | Long Command    | Type      | Required | Description                                                                                                         |
+| :------------ | :-------------- | :-------- | :------- | :------------------------------------------------------------------------------------------------------------------ |
+| `-l`          | `--launcher_id` | HEXSTRING | True     | Launcher ID of the plot NFT: 64 hex characters (32 bytes), with or without `0x`. Use `chia plotnft show` to get it. |
+| `-a`          | `--address`     | ADDRESS   | True     | New address for payout instructions; must be an XCH address.                                                        |
+| `-h`          | `--help`        | None      | False    | Show a help message and exit.                                                                                       |
+
+This command takes no wallet options and makes no RPC call: it rewrites `payout_instructions` for that launcher in the pooling share state on this machine (see [Pool Farming](/reference-client/farming/pool-farming) for the file). Repeat it on every machine that farms the plot NFT.
+
+<details>
+<summary>Example</summary>
+
+````mdx-code-block
+```bash
+chia plotnft change_payout_instructions -l 0x7f8e9d0c1b2a345678901234567890abcdef1234567890abcdef1234567890ab -a xch1jgfdw46k802z8e5ms70mywcahtwj7wur46x8z69uchpvgazmyjqsr92pf
+```
+````
+
+Response:
+
+[`change_payout_instructions`](https://github.com/Chia-Network/chia-blockchain/blob/main/chia/cmds/plotnft_funcs.py) prints the launcher id without the `0x` prefix. The second and third lines echo the parsed address object, not the bare address: `CliAddress(puzzle_hash=<bytes32: ...>, original_address='xch1...', address_type=<AddressType.XCH: 'xch'>)`, where `puzzle_hash` is the 32-byte puzzle hash decoded from the address and `original_address` is the address as typed (the puzzle hash below is illustrative):
+
+````mdx-code-block
+```text
+Launcher Id: 7f8e9d0c1b2a345678901234567890abcdef1234567890abcdef1234567890ab Found, Updating Config.
+Payout Instructions for launcher id: 7f8e9d0c1b2a345678901234567890abcdef1234567890abcdef1234567890ab successfully updated to: CliAddress(puzzle_hash=<bytes32: 9212d75d58eea11f34dc3cfd9176777aee97b3b83ae8e3d4bcc5c2c47459b240>, original_address='xch1jgfdw46k802z8e5ms70mywcahtwj7wur46x8z69uchpvgazmyjqsr92pf', address_type=<AddressType.XCH: 'xch'>).
+You will need to change the payout instructions on every device you use to: CliAddress(puzzle_hash=<bytes32: 9212d75d58eea11f34dc3cfd9176777aee97b3b83ae8e3d4bcc5c2c47459b240>, original_address='xch1jgfdw46k802z8e5ms70mywcahtwj7wur46x8z69uchpvgazmyjqsr92pf', address_type=<AddressType.XCH: 'xch'>).
+```
+````
+
+If no plot NFT on this machine has that launcher id: `Launcher Id: 7f8e9d0c1b2a345678901234567890abcdef1234567890abcdef1234567890ab Not found.`
+
+</details>
+
+### `chia plotnft transfer`
+
+Functionality: Transfer a version 2 plot NFT to another key (fingerprint) on this machine.
+
+Usage: `chia plotnft transfer [OPTIONS]`
+
+Options:
+
+| Short Command | Long Command           | Type    | Required | Description                                                                   |
+| :------------ | :--------------------- | :------ | :------- | :---------------------------------------------------------------------------- |
+| `-f`          | `--fingerprint`        | INTEGER | False    | Fingerprint of the wallet to use.                                             |
+| `-wp`         | `--wallet-rpc_port`    | INTEGER | False    | Wallet RPC port (see `wallet.rpc_port` in `config.yaml`).                     |
+| `-i`          | `--id`                 | INTEGER | False    | Wallet id of the plot NFT to use (see [Plot NFT](#plot-nft) for the default). |
+|               | `--target-fingerprint` | INTEGER | True     | Fingerprint of the key that receives the plot NFT.                            |
+| `-m`          | `--fee`                | XCH     | True     | Fee per transaction in XCH [default: 0].                                      |
+| `-h`          | `--help`               | None    | False    | Show a help message and exit.                                                 |
+
+:::note
+
+**Available in**: Chia 3.0.0 and later versions (currently beta). This subcommand is not in 2.7.6 or earlier releases.
+
+Version 2 only. On a version 1 plot NFT the wallet RPC fails with `` `plotnft_transfer` called on a non-pooling v2 wallet ``. See the version 2 note under [`chia plotnft create`](#chia-plotnft-create).
+
+:::
+
+<details>
+<summary>Example</summary>
+
+````mdx-code-block
+```bash
+chia plotnft transfer -f 2121994410 -i 3 --target-fingerprint 3344556677 -m 0.00005
+```
+````
+
+Response:
+
+[`transfer_cmd`](https://github.com/Chia-Network/chia-blockchain/blob/main/chia/cmds/plotnft_funcs.py) prints the intent line without a prompt, then on submission the same two lines as `create`:
+
+````mdx-code-block
+```text
+Will transfer plot NFT for wallet ID: 3 to fingerprint: 3344556677.
+Transaction submitted to nodes: [{'peer_id': 'a1b2c3d4e5f6…', 'inclusion_status': 'SUCCESS', 'error_msg': None}]
+Run 'chia wallet get_transaction -f 2121994410 -tx 0xd4e5f6a7b8c9012345678901234567890abcdef1234567890abcdef1234567890' to get status
+```
+````
+
+</details>
+
+### `chia plotnft melt`
+
+Functionality: Melt a version 2 plot NFT, destroying its singleton. The plot NFT must be self-farming; the wallet rejects a pooling one with `Cannot melt a pooling PlotNFT`.
+
+Usage: `chia plotnft melt [OPTIONS]`
+
+Options:
+
+| Short Command | Long Command        | Type    | Required | Description                                                                   |
+| :------------ | :------------------ | :------ | :------- | :---------------------------------------------------------------------------- |
+| `-f`          | `--fingerprint`     | INTEGER | False    | Fingerprint of the wallet to use.                                             |
+| `-wp`         | `--wallet-rpc_port` | INTEGER | False    | Wallet RPC port (see `wallet.rpc_port` in `config.yaml`).                     |
+| `-i`          | `--id`              | INTEGER | False    | Wallet id of the plot NFT to use (see [Plot NFT](#plot-nft) for the default). |
+| `-m`          | `--fee`             | XCH     | True     | Fee per transaction in XCH [default: 0].                                      |
+| `-h`          | `--help`            | None    | False    | Show a help message and exit.                                                 |
+
+:::note
+
+**Available in**: Chia 3.0.0 and later versions (currently beta). This subcommand is not in 2.7.6 or earlier releases.
+
+Version 2 only. On a version 1 plot NFT the wallet RPC fails with `` `plotnft_melt` called on a non-pooling v2 wallet ``. See the version 2 note under [`chia plotnft create`](#chia-plotnft-create).
+
+:::
+
+<details>
+<summary>Example</summary>
+
+````mdx-code-block
+```bash
+chia plotnft melt -f 2121994410 -i 3 -m 0.00005
+```
+````
+
+Response:
+
+[`melt_cmd`](https://github.com/Chia-Network/chia-blockchain/blob/main/chia/cmds/plotnft_funcs.py) prints the intent line without a prompt, then on submission the same two lines as `create`:
+
+````mdx-code-block
+```text
+Will melt plot NFT for wallet ID: 3
+Transaction submitted to nodes: [{'peer_id': 'a1b2c3d4e5f6…', 'inclusion_status': 'SUCCESS', 'error_msg': None}]
+Run 'chia wallet get_transaction -f 2121994410 -tx 0xd4e5f6a7b8c9012345678901234567890abcdef1234567890abcdef1234567890' to get status
+```
+````
+
+</details>
 
 When plotting **pool** plots, pass the **pool contract address** from `chia plotnft show` to your plotter (`-c`), not the legacy pool public key option.
 
