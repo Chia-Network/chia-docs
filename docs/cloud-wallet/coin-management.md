@@ -45,7 +45,7 @@ The token coins screen is titled `Manage Tokens` and uses the same split, combin
 
 The coins screen shows your balance and a table of coins for that asset.
 
-- Total balance and `Spendable` balance appear at the top. Spendable can be lower than total when some coins are locked by pending transactions or reserved by open offers.
+- Total balance and `Spendable` balance appear at the top. The total already reflects transactions you have submitted from the Cloud Wallet that are still waiting in the mempool, so it changes as soon as you send, not when the transaction confirms. A payment from another Cloud Wallet vault is added as soon as it is submitted, unless it was sent with a clawback, which is added once the clawback window ends or the sender finalizes it early. Payments from wallets outside the Cloud Wallet are added once they confirm on-chain. `Spendable` counts only confirmed coins that are not locked, so it can be lower than the total when some coins are tied up by pending transactions or reserved by open offers. Offers are the exception: the total does not change for an offer until the offer settles on-chain.
 - By default the list shows settled, unspent coins you can act on. Two toggles add more rows for inspection only:
   - `Include Pending` — coins tied to transactions that are not fully settled yet (for example still confirming). Useful when spendable balance looks lower than you expect and you want to see what is locked.
   - `Include Spent` — coins that have already been spent. Useful for history and for matching amounts to past transactions.
@@ -122,7 +122,7 @@ A single combine can include up to 500 XCH coins, 100 standard tokens or 50 revo
 ## Troubleshooting
 
 - Only settled, unlocked coins can be selected for split or combine
-- If spendable balance looks low, check for pending transactions or coins reserved by open offers
+- If spendable balance looks low, check for pending transactions or coins reserved by open offers. The total already counts your unconfirmed sends, so a gap between the two usually closes once those transactions confirm
 - If the vault is still being minted, wait until this clears: `This vault is currently being minted. You cannot perform transactions until the minting process is complete.`
 - For signing problems, confirm your Chia Signer app or passkey can approve the split, combine, or sweep request
 - For additional support, use [In App Support](/cloud-wallet/in-app-support)

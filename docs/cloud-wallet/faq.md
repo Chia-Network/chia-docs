@@ -77,7 +77,7 @@ In the reference wallet, the key used for signing transactions is located on the
 
 We plan to release three tiers with the Cloud Wallet:
 
-- Free Tier (currently available, albeit in beta form). It includes one vault, with a single key for spending and a single key for recovery. The free tier will provide easy onboarding for new users, and will offer a more secure solution than what exists in most of the industry.
+- Free Tier (currently available, albeit in beta form). It includes vaults with a single key for spending and a single key for recovery. The free tier will provide easy onboarding for new users, and will offer a more secure solution than what exists in most of the industry.
 - Pro Tier (coming soon). It will include support for multisig vaults, as well as some advanced trading tools. This will be the perfect solution for individuals and small groups who want to share custody, as well as for high-frequency traders. It will be available for a monthly fee.
 - Enterprise Tier (coming soon). It will provide custody, management, and support solutions for large enterprises.
 
@@ -95,9 +95,15 @@ Create a ticket with the `Bug Report` type from the Support screen. See [In App 
 
 If you discover any security issues, you can file a report on our [bug bounty site](https://hackerone.com/chia_network). Thanks for your help!
 
-### Why is the `Add Vault` button disabled after I create my first vault?
+### Why is the `Add Vault` button disabled? {#why-is-the-add-vault-button-disabled-after-i-create-my-first-vault}
 
-Currently the only tier you can choose is the `Free` tier, which only allows you to create one vault. In the future we will enable the `Pro` and `Enterprise` tiers, which enable multiple vaults, along with several other features.
+The `Free` plan lets you create more than one vault, up to its vault limit. Once your organization reaches that limit, the `Add Vault` button is disabled and shows the tooltip `Upgrade your plan to create more vaults`. The `Pro` and `Enterprise` plans are coming soon. Contact [hello@chia.net](mailto:hello@chia.net) to learn more.
+
+### Why did my vault balance change before my transaction confirmed?
+
+Your vault's total balance already reflects transactions you have submitted from the Cloud Wallet that are still waiting in the mempool. When you send XCH or tokens, the total drops right away, and a payment to your vault from another Cloud Wallet vault is added as soon as it is submitted, unless it was sent with a clawback, which is added once the clawback window ends or the sender finalizes it early. Payments from wallets outside the Cloud Wallet are added once they confirm on-chain. Offers are the exception: the total does not change for an offer until the offer settles on-chain.
+
+The `Spendable` balance below the total counts only confirmed coins that are not locked by a pending transaction or reserved by an open offer, so it can be lower than the total until those transactions confirm. See [Coin Management](/cloud-wallet/coin-management) to inspect the coins behind both numbers.
 
 ### How do I change the time zone used in the app and in my emails? {#how-do-i-change-the-time-zone-used-in-my-emails}
 
@@ -337,7 +343,7 @@ Securely link your bank account and complete a purchase in the Cloud Wallet. A c
 
 ### Why do I see a “pending” transaction in my vault?
 
-XCH purchase transactions use Chia’s Clawback 2.0 feature ensuring that if your bank payment does not clear, the transaction can be safely reversed.
+XCH purchase transactions use Chia’s Clawback 2.0 feature ensuring that if your bank payment does not clear, the transaction can be safely reversed. Unlike a send you submit from the Cloud Wallet, which your total balance reflects right away, the purchased XCH is not added to your vault's balance until the clawback is finalized or its window ends.
 
 ### What does “Finalizing“ a Clawback Transaction mean?
 
