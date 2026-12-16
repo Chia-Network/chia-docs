@@ -82,7 +82,7 @@ displays the _Master Private Key, Farmer Private Key, and Seed Phrase / Mnemonic
 2. View and copy the needed keyset:
 
 ```bash
-Showing all public keys derived from your master seed and private key:
+Showing all public keys derived from your master key:
 
 Label: Demo Wallet
 Fingerprint: 2281896037
