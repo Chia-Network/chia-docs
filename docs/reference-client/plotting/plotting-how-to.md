@@ -9,15 +9,17 @@ import TabItem from '@theme/TabItem';
 
 To create plots, you must have:
 
-- **A farmer public key** -- created upon creating a new wallet
-- **A pool public key** -- created upon creating a new wallet
-- **A pool contract address** -- created upon creating a new plot NFT
+- **A farmer public key:** created upon creating a new wallet
+- **A pool public key:** created upon creating a new wallet
+- **A pool contract address:** created upon creating a new plot NFT
 
 This page will give a basic overview of how to obtain these values. For a detailed description, see the [Beginner's Guide to Farming](/reference-client/getting-started/farming-guide).
 
 If you already have a wallet with a plot NFT, feel free to skip to the section for [CLI Plotting](#cli-plotting) or [GUI Plotting](#gui-plotting).
 
 ## Public Keys
+
+Your farmer public key and pool public key are derived from your master key. You can read them from either the CLI or the GUI, as described in the following subsections.
 
 ### CLI
 
@@ -46,7 +48,7 @@ chia keys show
 The result will include the farmer public key and the pool public key. Make note of them for the subsequent steps. For example:
 
 ```bash
-Showing all public keys derived from your master seed and private key:
+Showing all public keys derived from your master key:
 
 Label: Test Wallet
 Fingerprint: 2225787457
@@ -177,8 +179,8 @@ Open your wallet, click the `Pooling` icon in the lower-left corner, and click `
 
 Select either option:
 
-- `Self pool` -- Select this if you are a solo farmer. Technically, you will be joining a "pool" where you are the only member.
-- `Connect to pool` -- You will need to enter a valid pool URL. We will use OpenChia for this example, but there are many great pools to choose from. For a list of reputable pools, see [Chialinks.com](https://chialinks.com/pools/). (Chia Network Inc. does not run a pool, and is not affiliated with OpenChia or Chialinks).
+- `Self pool`: Select this if you are a solo farmer. Technically, you will be joining a "pool" where you are the only member.
+- `Connect to pool`: You will need to enter a valid pool URL. We will use OpenChia for this example, but there are many great pools to choose from. For a list of reputable pools, see [Chialinks.com](https://chialinks.com/pools/). (Chia Network Inc. does not run a pool, and is not affiliated with OpenChia or Chialinks).
 
 :::info
 
@@ -228,12 +230,13 @@ The [plotters CLI documentation](/reference-client/cli-reference/plotter-cli) wi
 
 :::info
 
-As of Chia 2.1, plotting with at least 16 GB of RAM (but less than 128 GB) is still experimental. A few notes:
+Plotting with at least 16 GB of RAM (but less than 128 GB) is still experimental. A few notes:
 
-- The `--disk-16` option has been disabled in the Chia 2.1.0 release. It is currently only available from the [standalone version](https://github.com/Chia-Network/bladebit/) of BladeBit.
-- Plots created with this option on Linux with direct I/O disabled appear to work, but more testing is still needed.
-- Plots created with this option on Windows are more likely to encounter issues.
-- Be sure to check all plots created with this option, as they could be invalid even if the plotter appeared to succeed.
+- The `--disk-16` option has been available in `chia plotters bladebit cudaplot` since Chia 2.1.0. The BladeBit that Chia installs is the same version as the [standalone release](https://github.com/Chia-Network/bladebit/). The standalone build also offers its built-in plot check (`--check` and `--check-threshold`), which the `chia` command does not expose; use `chia plots check` instead.
+- The mode needs a temporary directory. Set `--tmp_dir`; `--tmp_dir2` defaults to the same directory if you leave it out.
+- Linux only. BladeBit exits with an error if you use `--disk-16` on Windows.
+- BladeBit warns that the mode is still under development and turns off direct I/O for the temporary directories while using it. Plots created this way appear to work, but more testing is still needed.
+- Be sure to check all plots created with this option with [`chia plots check`](/reference-client/cli-reference/plots-cli#plots-check), as they could be invalid even if the plotter appeared to succeed.
 - **Use `--disk-16` at your own risk!**
 
 :::

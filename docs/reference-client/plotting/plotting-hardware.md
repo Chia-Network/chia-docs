@@ -19,7 +19,7 @@ The rest of this page only pertains to the original proof format.
 
 ## Cost/time tradeoffs
 
-Plotting requires compute - the more compute, the faster the plot time. With that in mind, it may be tempting to run out and buy the fastest computer you can find for plotting. But first, you should consider a few important points, and answer some related questions:
+Plotting requires compute: the more compute, the faster the plot time. With that in mind, it may be tempting to run out and buy the fastest computer you can find for plotting. But first, you should consider a few important points, and answer some related questions:
 
 - Most computers made within the last decade can be used to create Chia plots.
   - Do you already own a computer that is not being heavily used?
@@ -96,6 +96,8 @@ The rest of this page will list a few decent configurations, depending on your b
 
 ## Compressed plotting systems
 
+This section covers the hardware and software you need to create compressed plots with the BladeBit plotters included with Chia. It starts with the minimum requirements, then lists the configurations that have been tested the most.
+
 ### Required
 
 The following hardware and software components are required for creating compressed plots:
@@ -108,11 +110,11 @@ For BladeBit CUDA plotting:
 - At least 8GB of vRAM
 - A 64-bit CPU (Intel x86, AMD x86, or arm64)
 - System RAM
-  - **Experimental** RAM + disk plotting: at least 16 GB (only available with the [standalone version](https://github.com/Chia-Network/bladebit/) of BladeBit)
-  - Fully supported RAM + disk plotting: at least 128 GB
+  - **Experimental** RAM + disk plotting: at least 16 GB, Linux only. Use the `--disk-16` option of `chia plotters bladebit cudaplot` (available since Chia 2.1.0) together with `--tmp_dir` (`--tmp_dir2` defaults to the same directory). BladeBit exits with an error if you use this mode on Windows. Because the mode is still under development, check every plot it creates with [`chia plots check`](/reference-client/cli-reference/plots-cli#plots-check). See the [plotter CLI reference](/reference-client/cli-reference/plotter-cli#cudaplot) for the full notes
+  - Fully supported RAM + disk plotting: at least 128 GB. Use the `--disk-128` option of `chia plotters bladebit cudaplot`
   - RAM only: at least 256 GB
 
-For BladeBit Disk plotting:
+For BladeBit RAM plotting:
 
 - At least 416 GB of system RAM
 - A 64-bit CPU (Intel x86, AMD x86, or arm64)
@@ -124,7 +126,7 @@ For BladeBit Disk plotting:
 ### Most tested
 
 A wide range of hardware and software configurations that meet the above requirements could potentially be used for creating compressed plots.
-The following setups have received the most testing scruitiny. The further your system strays from these setups, the more likely you are to encounter problems.
+The following setups have received the most testing scrutiny. The further your system strays from these setups, the more likely you are to encounter problems.
 Unfortunately, we may not be able to offer support if your machine does not fall within these parameters.
 
 Operating Systems
@@ -210,7 +212,7 @@ Daily plot capacity: 60-95 TB
 Most Chia farmers will want to create compressed plots. However, some will opt for uncompressed plots, including those who:
 
 - Intend to keep their farm small
-- Are not be primarily motivated by profit
+- Are not primarily motivated by profit
 - Do not want to spend any money on plotting hardware
 - Pay a high amount for electricity, such that creating compressed plots is not economically justifiable
 
