@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#122957">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.13.24/dist/katex.min.css" integrity="sha384-odtC+0UGzzFL/6PNoE8rX/SPcQDXBJ+uRepguP4QkPCm2LBxH3FA3y+fKSiJ+AmM" crossorigin="anonymous">
 <script src="/js/matomo.js" async defer="defer"></script><link rel="stylesheet" href="/assets/css/styles.b198d3dc.css">
-<script src="/assets/js/runtime~main.a15d9ba3.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.4fa00ff6.js" defer="defer"></script>
 <script src="/assets/js/main.fed1e091.js" defer="defer"></script>
 </head>
 <body>
@@ -39,8 +39,8 @@
 <li class="">Spend the 0.6-XCH coin and create two new coins: one worth 0.5 XCH for Bob, and one worth 0.1 XCH for Alice&#x27;s change.</li>
 <li class="">Spend the coins worth 0.3 XCH and 0.2 XCH and create one new coin worth 0.5 XCH for Bob. No change coin is needed in this case.</li>
 </ol>
-<p>For option 1, Alice&#x27;s wallet spends one coin and creates two coins -- 1 input, 2 outputs.</p>
-<p>For option 2, Alice&#x27;s wallet spends two coins and creates one coin -- 2 inputs, 1 output.</p>
+<p>For option 1, Alice&#x27;s wallet spends one coin and creates two coins: 1 input, 2 outputs.</p>
+<p>For option 2, Alice&#x27;s wallet spends two coins and creates one coin: 2 inputs, 1 output.</p>
 <p>Which option will Alice&#x27;s wallet choose?</p>
 <h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="old-algorithm----largest-first">Old algorithm -- largest first<a href="#old-algorithm----largest-first" class="hash-link" aria-label="Direct link to Old algorithm -- largest first" title="Direct link to Old algorithm -- largest first" translate="no">​</a></h4>
 <p>Prior to version 1.4 of Chia&#x27;s reference wallet, option 1 would have been chosen. This is because the reference wallet simply selected the largest coin available. If that coin didn&#x27;t contain a sufficient amount of XCH to complete the transaction, the wallet added the next-largest coin, and so on until a sufficient amount was reached.</p>
@@ -54,17 +54,18 @@
 <p>Starting in version 1.4, Chia&#x27;s reference wallet switched to using the same coin-selection algorithm as Bitcoin Core. This algorithm&#x27;s basic outline goes like this:</p>
 <ol>
 <li class="">Search for a single coin that matches the amount to be sent, including the transaction fee. If an exact match is found, use it.</li>
-<li class="">Add up all of the coins smaller than the amount to be sent. If they match exactly, use them.</li>
+<li class="">Add up all of the coins smaller than the amount to be sent. If they match exactly (and fewer than 500 coins are needed), use them.</li>
 <li class="">If the sum of the smaller coins is smaller than the amount to be sent, then an exact match is impossible. In this case, use the smallest coin that is larger than the amount to be sent.</li>
 <li class="">Run the knapsack selection algorithm:<!-- -->
 <ul>
 <li class="">Sort all coins that are smaller than the amount to be sent, in descending order.</li>
-<li class="">Traverse the list of sorted coins, and choose whether to select each individual coin, where each coin has a 50% probability of being selected.</li>
-<li class="">As each new coin is selected, determine whether the sum of the selected coins is greater than or equal to the amount to be sent. If yes, then a valid solution has been found. If, and only if, this is the best valid solution so far (defined as the solution that comes closest to the amount to be sent), save it.</li>
-<li class="">Replace the last coin selected with a smaller coin. If, an only if, this results in the best solution so far, save it.</li>
-<li class="">Continue to traverse the list, using various combinations of selected coins in search of a better solution than the best one found so far. Do this for up to 1000 iterations.</li>
-<li class="">If no valid solution has been found after 1000 iterations, re-traverse the list of smaller coins, this time selecting all of them. Once again, save only the best solution.</li>
-<li class="">Perform up to 1000 iterations of this second traversal. If we exclude edge cases, such as when a wallet contains more than 1000 coins, a valid solution will be found -- the sum of the smaller coins is larger than the amount to be sent.</li>
+<li class="">Run up to 1000 trials. Each trial starts with no coins selected and makes up to two passes over the sorted list.</li>
+<li class="">In the first pass, traverse the list and choose whether to select each individual coin, where each coin has a 50% probability of being selected.</li>
+<li class="">As each new coin is selected, determine whether the sum of the selected coins is greater than or equal to the amount to be sent. If the sum matches exactly, the search is over: use these coins. If the sum is greater than the amount, a valid solution has been found. If, and only if, this is the best valid solution so far (defined as the solution that comes closest to the amount to be sent), save it, then remove the coin that was just selected and continue the pass, so the smaller coins that follow it get a chance to take its place. If the sum is over the amount but not a new best, the coin stays selected and the pass continues with the larger sum.</li>
+<li class="">Each pass runs through the whole sorted list, even after the sum has passed the amount. Later coins in the pass are still added, and each time the sum is a new best it is saved and the coin just added is removed, as described above. The one exception is a limit of 500 coins: once more than 500 coins are selected, the pass stops at the next coin it would have added.</li>
+<li class="">If the first pass ends without the sum ever reaching the amount, make a second pass that adds every coin the first pass skipped, in order, through the whole list (subject to the same 500-coin limit). The second pass saves the best solution in the same way.</li>
+<li class="">A trial ends after the pass in which the amount was reached, or after both passes if it never was. The next trial starts over with a different random choice of coins.</li>
+<li class="">After 1000 trials, use the best solution that was saved. A solution is almost always found, because the sum of the smaller coins is larger than the amount to be sent. If no solution was saved (for example, because more than 500 coins would be needed), the wallet falls back to adding up the largest of the smaller coins until the amount is reached. If that also needs more than 500 coins, it uses the smallest coin that is larger than the amount to be sent instead.</li>
 </ul>
 </li>
 </ol>
@@ -98,7 +99,7 @@
 <li class="">No single coin matches the amount plus the fee (0.50001).</li>
 <li class="">The sum of the smaller coins is 0.5 + 0.4 + 0.3 + 0.2 = 1.4, which does not equal 0.50001.</li>
 <li class="">The sum from step 2 is larger than the amount to be sent.</li>
-<li class="">Let&#x27;s say the following coin selections occur:<!-- -->
+<li class="">Let&#x27;s say the following coin selections occur in the first pass of the first trial:<!-- -->
 <ul>
 <li class="">0.5 - not selected</li>
 <li class="">0.4 - selected</li>
@@ -106,10 +107,10 @@
 </ul>
 </li>
 </ol>
-<p>At this point, we have a valid match: 0.4 + 0.3 &gt; 0.50001. The final coin in Alice&#x27;s wallet is worth 0.2 XCH. If this coin is selected, it will replace the coin worth 0.3 XCH, making the best match 0.4 + 0.2. If this coin is not selected, a better match will not be found.</p>
+<p>At this point, we have a valid match: 0.4 + 0.3 &gt; 0.50001. The wallet saves it as the best solution so far, then removes the 0.3-XCH coin and continues the pass. The final coin in Alice&#x27;s wallet is worth 0.2 XCH. If this coin is selected, 0.4 + 0.2 also exceeds the amount and comes closer to it, so it becomes the best match. If this coin is not selected, this trial ends with 0.4 + 0.3 as the best match. The remaining trials then try other random combinations, and the wallet uses the best match found across all of them.</p>
 <p>This example shows two interesting facets of the new algorithm:</p>
 <ol>
-<li class="">It is not always possible to predict which coins will be selected.</li>
+<li class="">It is not practical to predict which coins will be selected without running the algorithm.</li>
 <li class="">The best possible match is not guaranteed to be found.</li>
 </ol>
 <h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="why-use-knapsack">Why use knapsack?<a href="#why-use-knapsack" class="hash-link" aria-label="Direct link to Why use knapsack?" title="Direct link to Why use knapsack?" translate="no">​</a></h4>

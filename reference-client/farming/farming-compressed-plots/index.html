@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#122957">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.13.24/dist/katex.min.css" integrity="sha384-odtC+0UGzzFL/6PNoE8rX/SPcQDXBJ+uRepguP4QkPCm2LBxH3FA3y+fKSiJ+AmM" crossorigin="anonymous">
 <script src="/js/matomo.js" async defer="defer"></script><link rel="stylesheet" href="/assets/css/styles.b198d3dc.css">
-<script src="/assets/js/runtime~main.a15d9ba3.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.4fa00ff6.js" defer="defer"></script>
 <script src="/assets/js/main.fed1e091.js" defer="defer"></script>
 </head>
 <body>
@@ -38,13 +38,21 @@
 <p>However, the generation and speed of your CPU will also have a large impact on the optimal setting. If you do increase <code>Parallel Decompressor Count</code>, be sure to monitor your harvester&#x27;s performance as there is no one-size-fits-all solution.</p>
 </li>
 <li class="">
-<p>The default value for <code>Decompressor Thread Count</code> is <code>0</code>. This is the number of threads that will participate in decompressing plots. This number, multiplied by <code>Parallel Decompressor Count</code>, needs to less than or equal to the total number of harvester cores.</p>
+<p><code>Decompressor Thread Count</code> is the number of threads that will participate in decompressing plots. The default value is <code>0</code>, which means the harvester uses half of the machine&#x27;s available logical CPU cores. Any other value is used as given. This number, multiplied by <code>Parallel Decompressor Count</code>, needs to be less than or equal to the total number of harvester cores.</p>
+<p>For example, if your harvester has one CPU with eight cores, you might use the following settings:</p>
+<ul>
+<li class=""><code>Parallel Decompressor Count</code>: <code>1</code></li>
+<li class=""><code>Decompressor Thread Count</code>: <code>6</code></li>
+</ul>
+<p>This would instruct the harvester process to use six of the eight cores for decompressing plots, and to use the remaining cores to run the OS, etc.</p>
+</li>
+<li class="">
+<p>If you want to use a GPU for harvesting, slide the <code>Enable GPU Harvesting</code> slider to the right, as shown in the above image. Note that in order to use this setting, your harvester must have an NVIDIA CUDA-class GPU. For harvesting C7 plots, 600-700 MB of DRAM is required.</p>
+</li>
+<li class="">
+<p>If your harvester has multiple GPUs, you can use <code>GPU Device Index</code> to choose which one to use. If your harvester only has one GPU, then leave this set to <code>0</code>.</p>
 </li>
 </ol>
-<p>For example, if your harvester has one CPU with eight cores, you might use the following settings:
-_ <code>Parallel Decompressor Count</code>: <code>1</code>
-_ <code>Decompressor Thread Count</code>: <code>6</code></p>
-<p>This would instruct the harvester process to use six of the eight cores for decompressing plots, and to use the remaining cores to run the OS, etc. 5. If you want to use a GPU for harvesting, slide the <code>Enable GPU Harvesting</code> slider to the right, as shown in the above image. Note that in order to use this setting, your harvester must have an NVIDIA CUDA-class GPU. For harvesting C7 plots, 600-700 MB of DRAM is required. 6. If your harvester has multiple GPUs, you can use <code>GPU Device Index</code> to choose which one to use. If your harvester only has one GPU, then leave this set to <code>0</code>.</p>
 <p>After all of these settings have been properly set, click the red <code>RESTART LOCAL HARVESTER TO APPLY CHANGES</code> button. After your harvester restarts, it will use the updated settings.</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="cli">CLI<a href="#cli" class="hash-link" aria-label="Direct link to CLI" title="Direct link to CLI" translate="no">​</a></h3>
 <p>All of the new harvester settings live inside <code>~/.chia/mainnet/config/config.yaml</code>.</p>
@@ -65,7 +73,7 @@ _ <code>Decompressor Thread Count</code>: <code>6</code></p>
 <p>At this point, regardless of whether you are upgrading or running a new build of Chia on this harvester, your copy of <code>config.yaml</code> contains all of the latest settings. Their definitions and recommended values are as follows:</p>
 <ul>
 <li class=""><code>parallel_decompressor_count</code>: The number of CPUs to be used for decompressing plots. If this is set to <code>0</code>, then harvesting of compressed plots will be disabled. For GPU harvesting, set this value to <code>1</code>. For CPU harvesting, set it to the number of CPUs you want to use for decompression (typically <code>1</code>).</li>
-<li class=""><code>decompressor_thread_count</code>: The number of CPU threads that will participate in decompressing plots. This number multiplied by <code>Parallel Decompressor Count</code> needs to less than or equal to the total number of CPU cores.</li>
+<li class=""><code>decompressor_thread_count</code>: The number of CPU threads that will participate in decompressing plots. If this is set to <code>0</code> (the default), the harvester uses half of the machine&#x27;s available logical CPU cores. This number multiplied by <code>parallel_decompressor_count</code> needs to be less than or equal to the total number of CPU cores.</li>
 <li class=""><code>use_gpu_harvesting</code>: Set to <code>true</code> to enable harvesting with a GPU. Note that in order to use this setting, your harvester must have an NVIDIA GPU with CUDA capability 5.2 and up, with at least 8GB of vRAM.</li>
 <li class=""><code>gpu_index</code>: If your harvester has multiple GPUs, use this setting to choose which one to use. If your harvester only has one GPU, then leave this set to <code>0</code>.</li>
 <li class=""><code>enforce_gpu_index</code>: Set to <code>true</code> if your harvester has more than one GPU and you want to use one other than the default of <code>0</code>.</li>
