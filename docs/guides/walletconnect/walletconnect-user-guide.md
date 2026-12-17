@@ -99,7 +99,7 @@ The link has been copied, so you are ready to set up WalletConnect in Chia's ref
 
 While it's possible to use WalletConnect on Chia's mainnet, this example will use the testnet.
 The primary command to convert your system to use the testnet is `chia configure -t true`.
-See our [testnet setup guide](/guides/chialisp-testnet-setup) for more info.
+See our [testnet setup guide](https://chialisp.com/chialisp-testnet-setup/) for more info.
 
 After your system has been configured to use the testnet, you can start your Chia reference wallet.
 

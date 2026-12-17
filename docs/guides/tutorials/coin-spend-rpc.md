@@ -3,7 +3,7 @@ slug: /guides/coin-spend-rpc-tutorial
 title: RPC Coin Spend
 ---
 
-This tutorial teaches you how to spend a coin with any puzzle using RPC calls. We will be using the [password-locked coin](/guides/chialisp-first-smart-coin) puzzle as an example.
+This tutorial teaches you how to spend a coin with any puzzle using RPC calls. We will be using the [password-locked coin](https://chialisp.com/chialisp-first-smart-coin/#password-puzzle) puzzle as an example.
 
 ## Get your coin's info (amount, puzzle hash & parent info)
 

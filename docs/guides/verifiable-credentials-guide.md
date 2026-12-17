@@ -46,7 +46,7 @@ In order to mint a VC, you will need to have:
 - One mojo to create a VC singleton
 - Sufficient funds to cover blockchain fees, the amount of which depend on how busy the blockchain is at any moment
 
-You are recommended to test minting VCs on the testnet prior to minting them on mainnet. If you are unsure of how to configure your wallet to use the testnet, see our [guide](https://docs.chia.net/guides/chialisp-testnet-setup).
+You are recommended to test minting VCs on the testnet prior to minting them on mainnet. If you are unsure of how to configure your wallet to use the testnet, see our [guide](https://chialisp.com/chialisp-testnet-setup/).
 
 We also have faucets available if you don't have sufficient funds to get started:
 
