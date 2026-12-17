@@ -241,6 +241,62 @@ This alert is on unless you turn it off: the vault setup wizard turns it on, and
 
 Yes! The Chia blockchain is a public ledger, so anyone can build software to monitor it. We may open-source some of our watchtower code as well, which would make it easier for community members to create custom watchtowers for their own needs.
 
+## Logging in and account security
+
+You log in to the Cloud Wallet with a passkey. This section covers how long a login lasts, the `Confirm It's You` prompt that protects changes to your account, the `Sessions` list that shows where you are logged in, and the emails you get about logins and changes to your account.
+
+### Why does the Cloud Wallet ask me to Confirm It's You?
+
+Changes to how you log in, or to what your account can do, need a login within the last 15 minutes. This includes your passkeys, your login email and additional email addresses, the `Session Duration` setting, deleting your account, linking the Chia Signer app, connected applications and OAuth app registrations, API keys, logging out sessions, and turning `Stay Logged In` on. If your last login or confirmation is older than that, the `Confirm It's You` dialog opens with the text `To continue, confirm it's you.` and a `Use Passkey` button.
+
+Confirm with the passkey you log in with. Closing the dialog cancels the change, and nothing is saved. After you confirm, the app sends the change you started again by itself, so you do not need to repeat it. The one exception is adding a passkey in a browser that needs a fresh click: the app shows `Add the passkey again to finish`, and you choose `Add a Passkey` again.
+
+If the dialog says this account has no passkey that can confirm it's you, log out and choose `Trouble logging in?` on the login page to set up a new passkey. If your passkey is not on the device you are using, the dialog tells you to log out and log back in to continue.
+
+Applications connected through OAuth never see this prompt. Their sessions are refused these operations instead. See [App Integration (OAuth)](/cloud-wallet/app-integration).
+
+### How long do I stay logged in?
+
+A login ends after 15 minutes without activity. To change this, open your account settings and use the `Session Duration` card; the minimum is 5 minutes.
+
+To stay logged in on a device you own, open `Settings`, select the `Security` tab and turn on the `Stay Logged In` switch. Its description reads `Keeps you logged in on this device, so you won't need to log in each time. Turn off on a shared computer.` A remembered login lasts 7 days without use and survives closing the browser. Turning the switch on asks you to confirm it's you; turning it off does not.
+
+After you log in on the same device more than once in a week, the `Stay Logged In on This Device?` dialog also offers this, on the vaults screen or after you approve a signature request. Choose `Stay Logged In` to remember the login, or `Not Now`. `Not Now` stops the offer on this device for a week. Each later `Not Now` stops it for twice as long as the one before, up to 180 days.
+
+The login page has no keep-me-signed-in checkbox. The switch and the dialog are the only way to stay logged in.
+
+### How do I see where I'm logged in and log out other devices?
+
+Open `Settings`, select the `Security` tab and find the `Sessions` card. It lists every browser and device logged in to your account, with these columns:
+
+- `Device`: the browser and operating system. A `Remembered` badge marks a login kept by `Stay Logged In`.
+- `Signed In From`: the IP address the login came from.
+- `Logged In`: when the login happened.
+- `Last Active`: when the session was last used. A session used in the last hour shows `Within the hour`.
+- `Actions`: a `This Device` badge marks the session you are using. Every other row has a `Log Out` button.
+
+`Log Out` on a row opens the `Log Out Session` confirmation; the device will need to log in again. `Log Out Other Sessions` at the bottom of the card logs out every session except this one. Both ask you to confirm it's you if your last login is older than 15 minutes. Logging out a session also disconnects the applications connected from it, so they need to reconnect. To log out the device you are using, log out from your account menu.
+
+If you do not recognize a session, log it out, then reset your login from `Trouble logging in?` on the login page and contact support. A login reset also signs out every other session on your account.
+
+### Which emails will I get about changes to my account?
+
+The Cloud Wallet emails you when your passkeys, login email or additional email addresses change, and when someone logs in from a new device. These emails go to your login email and to each verified additional email address on your account. They are always sent and cannot be turned off, and they are not part of your watchtower notification settings. The time in each email uses your account's time zone (see [How do I change the time zone used in my emails?](#how-do-i-change-the-time-zone-used-in-my-emails)).
+
+- `New device login to your account`: someone logged in from a browser or device you have not used before. The email lists the browser, the operating system, the login method, an approximate location when one is known, the IP address and the time. A device is recognized by a browser cookie, so a browser that cleared its cookies or a private window counts as a new device. Your first login ever, before any device is on record, sends no email. If you do not recognize the login, open the `Sessions` card under `Settings` > `Security` and log that device out, then follow the steps in the next question.
+- `New passkey added to your account`: a passkey was added, with its name, its provider when known, and the time. If the passkey came from a login reset, the email says it replaced every other passkey on your account.
+- `Passkey Removed from Your Account`: a passkey was removed and can no longer be used to log in, with its name, its provider when known, and the time.
+- `Your Login Email Was Changed`: your login email changed, with the old and new address and the time. It goes to both addresses. You now log in with the new address.
+
+You also get `Additional email address added`, `Additional email address changed` or `Additional email address removed` when an additional email address on your account changes (a removed or replaced address gets it too).
+
+### What should I do if I get a security email I did not expect?
+
+1. Reset your login from `Trouble logging in?` on the login page. Verify your email, then set up a new passkey. The new passkey replaces every other passkey on the account, and the reset signs you out everywhere else.
+2. Log in and review your passkeys under `Settings` > `Keys`. Remove any you do not recognize.
+3. Check the `Sessions` card under `Settings` > `Security` and use `Log Out Other Sessions`.
+4. Contact support from the account menu. See [In App Support](/cloud-wallet/in-app-support).
+
 ## Chia Signer
 
 ### What is the Chia Signer app?
