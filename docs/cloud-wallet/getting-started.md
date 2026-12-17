@@ -55,7 +55,7 @@ A login ends after 15 minutes without activity. On a device you own, you can tur
   <img src="/img/cloud-wallet/getting-started-06_create_vault_dark.png" alt="Name the vault and link a Chia Signer spend key" width="100%" className="theme-image-dark"/>
 </div>
 
-Use **Passkey** only if you do not have an iPhone or Android phone. Choose an existing passkey on this device or **Add a New Passkey**. If you pick your login passkey, losing it affects both signing in and signing transactions.
+Use **Passkey** only if you do not have an iPhone or Android phone. Choose an existing passkey on this device or **Add a New Passkey**. If you pick your login passkey, losing it affects both signing in and signing transactions: a login reset gives you a new account passkey, but the vault stays bound to the old one and must be recovered, with its recovery key unless a synced copy of the old passkey still exists. See [What if I lose my login passkey?](/cloud-wallet/faq#what-if-i-lose-my-login-passkey) in the FAQ.
 
 <div style={{ textAlign: 'left', marginBottom: '1rem' }}>
   <img src="/img/cloud-wallet/getting-started-06_passkey_spend_light.png" alt="Passkey selected as the vault spend key" width="100%" className="theme-image-light"/>
