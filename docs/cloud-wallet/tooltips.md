@@ -49,14 +49,16 @@ A contact is a saved name for an address. Once you add one, you can pick it as t
 
 ## Restore Vault {#restore-vault}
 
-Restoring adds an existing vault to your Cloud Wallet account, for example a vault from an account you deleted, or one created in another account. A vault can be in only one account at a time, so the other account must no longer hold it. Restoring does not change the vault's keys. To replace a lost or stolen key, use a [Recovery](/cloud-wallet/recovery) instead.
+Restoring adds an existing vault to your Cloud Wallet account, for example a vault from an account you deleted, or one created in another account. A vault can be in only one account at a time, so the other account must no longer hold it, and a vault that is already in your account is refused with `This vault is already in your account`. Restoring does not change the vault's keys. To replace a lost or stolen key, use a [Recovery](/cloud-wallet/recovery) instead.
 
 You need the vault's [configuration file](#vault-config) and one of its keys. To restore a vault:
 
 1. On the vaults page, open `Create Vault` and choose `Restore Vault from Config`. If you have no vaults yet, click `Restore` on the `Restore Vault from Config` card instead.
 2. In the `Restore Vault` dialog, enter a name under `Give your vault a name`.
-3. Add the vault's [configuration file](#vault-config) in the upload area labeled `Drop the configuration file here, or click to select it`. Only `.json` files are accepted. Then click `Continue`.
+3. Add the vault's [configuration file](#vault-config) in the upload area labeled `Drop the configuration file here, or click to select it`. Only `.json` files are accepted; any other file shows `This isn't a vault configuration file. Choose the .json file you downloaded from Cloud Wallet.` Then click `Continue`. A file downloaded before a recovery is refused with `The vault configuration does not match the current on-chain vault state`, so use the latest copy.
 4. Prove that you own the vault by signing a one-time challenge with any one of the vault's keys: `Sign with Passkey`, `Use Chia Signer App`, `Enter Recovery Phrase`, or link the key from the Chia Signer app.
+
+The vault then opens with `Vault restored successfully`. Each key in the configuration file is linked to the Cloud Wallet account that already holds that key, so the other key holders of a vault with several keys keep their access. A key that no account holds is linked to your account.
 
 If you no longer have the vault's spend key, you can still restore the vault, but you cannot send funds from it until you complete a [recovery](/cloud-wallet/recovery).
 
@@ -64,7 +66,7 @@ A restored vault counts toward the number of vaults your plan allows. Once you r
 
 ## Vault Config {#vault-config}
 
-The vault configuration file is a JSON backup of your vault's setup: its public keys, [launcher ID](#launcher-id) and recovery settings. It does not contain private keys, so it cannot move funds on its own. You need it to [restore the vault](#restore-vault).
+The vault configuration file is a JSON backup of your vault's setup: its public keys, [launcher ID](#launcher-id) and recovery settings. It does not contain private keys, so it cannot move funds on its own. You need it to [restore the vault](#restore-vault). The downloaded file is named `vault-config-<vault name>.json`, with spaces and other punctuation in the name replaced by underscores.
 
 You can download it from:
 
@@ -73,7 +75,7 @@ You can download it from:
 - The warning banner shown after a recovery, or when the configuration was never downloaded
 - The `Download Vault Configs` dialog shown when you delete your account, which offers `Download Configs` for every vault before the final `Delete Account` confirmation
 
-A recovery changes the vault's setup, so download a new copy after each recovery.
+After downloading, keep a copy somewhere permanent, such as a password manager. A recovery changes the vault's setup, so download a new copy after each recovery.
 
 The file is also attached to the `Your vault <name> is ready` email, sent once a single-key vault is minted, and to the `Recovery complete for <name>` email. Keep those emails.
 

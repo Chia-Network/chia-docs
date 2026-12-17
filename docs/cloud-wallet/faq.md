@@ -109,7 +109,7 @@ The permanent on-chain ID of your vault, shown as `0x` plus 64 hexadecimal chara
 
 ### What is the vault configuration file?
 
-A JSON backup of your vault's setup (public keys, launcher ID and recovery settings) that you need to restore the vault. It holds no private keys, so it cannot move funds on its own. Download a new copy after each recovery. See [Vault Config](/cloud-wallet/tooltips#vault-config).
+A JSON backup of your vault's setup (public keys, launcher ID and recovery settings), named `vault-config-<vault name>.json`, that you need to restore the vault. It holds no private keys, so it cannot move funds on its own. Download a new copy after each recovery. See [Vault Config](/cloud-wallet/tooltips#vault-config).
 
 ### How do I change the time zone used in the app and in my emails? {#how-do-i-change-the-time-zone-used-in-my-emails}
 
