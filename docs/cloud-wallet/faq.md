@@ -53,6 +53,22 @@ A passkey provides a way to log onto websites and apps without a username and pa
 
 Two ways: as a replacement for logging in with your email and password, and as a vault signer.
 
+### What if I lose my login passkey?
+
+Click `Trouble logging in?` on the login page. The first screen, `Lost your passkey?`, asks you to try a few things before you reset anything, because the passkey is often still on another device:
+
+1. **Check your other devices.** A passkey made on an iPhone, iPad or Mac is usually on every device signed in to the same Apple Account. One made in Android or Chrome follows your Google Account. One made with Windows Hello stays on the Windows PC where you made it.
+2. **Check your password managers.** Any password manager you use, such as 1Password, Bitwarden or Dashlane, may hold it.
+3. **Log in on that device.** Open the Cloud Wallet there and choose `Log in`.
+
+If you cannot find it anywhere, click `I can't find it on any device`. The `Before you reset` screen explains what a reset does: once you set a new account passkey, every passkey you have now stops working for login. Select the checkbox that starts `I understand`, enter your email and click `Send reset code`. Enter the 6-digit code from the email (use `Resend` if it did not arrive or has expired), then click `Set new passkey` and save the new passkey somewhere you will find it again, such as iCloud Keychain, Google Password Manager, Windows Hello or 1Password. If the password manager you pick already holds one of your passkeys, the browser refuses to save another one and the app offers `Log in` (try the passkey it found first) or `Save somewhere else`. Nothing is reset until the new passkey is saved.
+
+If you think someone else has your passkey, use the `Think someone else has your passkey? Reset now` link on the first screen to go straight to the reset.
+
+**If a vault used that passkey as its spend key**, read the warning on the `Before you reset` screen carefully. A new login passkey only gets you back into your account. It cannot approve transactions from a vault that used the old passkey, because the vault is bound to the old key on the blockchain. After the reset, the old passkey is kept in your account as archived rather than deleted: it appears under `Settings` > `Keys` with a `Login Removed` label, and the vault's recovery settings still name it as the spend key. If a synced copy of it still exists in a password manager or on another device, that copy can still sign for the vault, and you can use it for [Instant Recovery](/cloud-wallet/recovery/#instant-recovery) to move the vault to a new spend key. If the old passkey is gone for good, use [Timelocked Recovery](/cloud-wallet/recovery/#timelocked-recovery) with the vault's recovery key, then wait out the vault's recovery clawback before completing it. If you have lost both the passkey and the recovery key, the vault cannot be recovered.
+
+A login passkey that no vault uses is archived too, with an `Archived` label. It is hidden from `Settings` > `Keys` until you turn on `Show archived`.
+
 ### What is a vault?
 
 A vault is a new way to custody your assets on Chia's blockchain. Instead of securing your XCH, CATs, NFTs, etc with a single key, a vault uses multiple keys and more advanced custody rules. The current iteration of Chia vaults have two keys, one for signing transactions (either a passkey or a hardware key from the Chia Signer app), and one for recovery purposes (a BLS key).
@@ -251,7 +267,7 @@ Changes to how you log in, or to what your account can do, need a login within t
 
 Confirm with the passkey you log in with. Closing the dialog cancels the change, and nothing is saved. After you confirm, the app sends the change you started again by itself, so you do not need to repeat it. The one exception is adding a passkey in a browser that needs a fresh click: the app shows `Add the passkey again to finish`, and you choose `Add a Passkey` again.
 
-If the dialog says this account has no passkey that can confirm it's you, log out and choose `Trouble logging in?` on the login page to set up a new passkey. If your passkey is not on the device you are using, the dialog tells you to log out and log back in to continue.
+If the dialog says this account has no passkey that can confirm it's you, log out and choose `Trouble logging in?` on the login page to set up a new passkey, as described in [What if I lose my login passkey?](#what-if-i-lose-my-login-passkey). If your passkey is not on the device you are using, the dialog tells you to log out and log back in to continue.
 
 Applications connected through OAuth never see this prompt. Their sessions are refused these operations instead. See [App Integration (OAuth)](/cloud-wallet/app-integration).
 

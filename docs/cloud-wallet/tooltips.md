@@ -188,7 +188,8 @@ We recommend using a passkey as a spend key if you are unable to use the Chia Si
 - A passkey is a less secure option than using the Chia Signer app
 - Passkeys don't have screens, so you won't be able to see what you are signing with 100% certainty (you will need to rely on blind signing)
 - Be sure to take appropriate security measures to ensure that your passkey cannot easily be accessed in case your device is stolen (eg ensure that your password manager automatically locks after not being used for a few minutes)
-- If your passkey is lost, stolen, or damaged, you can recover your vault to a new phone by using one of the recommended recovery keys
+- If your passkey is lost, stolen, or damaged, you can recover your vault to a new spend key by using one of the recommended recovery keys
+- If the lost passkey is also your login passkey, use `Trouble logging in?` on the login page to set a new account passkey first. The new passkey does not sign for the vault, so recover the vault afterwards. See [What if I lose my login passkey?](/cloud-wallet/faq#what-if-i-lose-my-login-passkey) in the FAQ
 
 **As a recovery key**
 
