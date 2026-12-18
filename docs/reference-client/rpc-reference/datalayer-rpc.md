@@ -14,15 +14,19 @@ This document will use Linux/MacOS RPC syntax. When running rpc commands on Wind
 
 For example, here is a typical RPC command on Linux and MacOS:
 
+````mdx-code-block
 ```powershell
 chia rpc wallet create_new_wallet '{"wallet_type": "nft_wallet"}'
 ```
+````
 
 To run the same command on Windows, you need to escape the quotes, so it looks like this (the braces have been removed to support the formatting for this page. You still need to use them in your actual commands.):
 
+````mdx-code-block
 ```powershell
 chia rpc wallet create_new_wallet '{\"wallet_type\": \"nft_wallet\"}'
 ```
+````
 
 </details>
 
@@ -36,11 +40,10 @@ Chia **strongly recommends** using DataLayer with a **trusted full node fully sy
 
 By default, the DataLayer RPC API is exposed on port 8562. This is configured in `~/.chia/mainnet/config/config.yaml` under `data_layer:rpc_port`. This port must not be exposed publicly for security concerns.
 
-Commands that modify the blockchain include an optional fee. This fee can be specified in two ways:
+Commands that modify the blockchain include an optional fee, in mojos:
 
-1. The "fee" parameter can be configured explicitly in the command, as several of the examples in this document show
-2. If the fee option is not explicitly specified, then the `data_layer:fee` setting in `~/.chia/mainnet/config/config.yaml` will be used. By default, this is set to 1 billion mojos (0.001 XCH)
-3. If neither of these options is set, then no fee will be used
+1. Set the `fee` parameter explicitly in the command, as several of the examples in this document show
+2. If `fee` is omitted or `null`, no fee is used. Exception: [cancel_offer](#cancel_offer), [make_offer](#make_offer), [take_offer](#take_offer) and [verify_offer](#verify_offer) require the `fee` key to be present (pass `null` or `0` for no fee); omitting it returns an error. Before version 2.3, the `data_layer:fee` setting in `~/.chia/mainnet/config/config.yaml` was used instead; that setting is no longer read
 
 For commands that change the state of the DataLayer singleton (ie all on-chain commands), you will need to wait for confirmation before running another command. If you run a command before the previous transaction has been confirmed, you will receive this error: `Request failed: {'error': 'Already have a pending root waiting for confirmation.', 'success': False}`
 
@@ -75,17 +78,21 @@ Request Parameters:
 
 Create one mirror with multiple URLs:
 
+````mdx-code-block
 ```json
 chia rpc data_layer add_mirror '{"id":"0x1ad0908e248f48cc3e9b3cf8f68c748d2e3c5a2a933765032d3222086231ea5e", "urls":["http://www.example.com:8575", "http://www.example2.com:8575"], "amount":1000000}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -93,9 +100,9 @@ Response:
 
 ### `add_missing_files`
 
-Functionality: Use the database to restore all files for one or more owned data stores
+Functionality: Use the local database to rebuild the `.dat` files for one or more data stores
 
-Note: For subscribed stores, this command will do nothing. Use [unsubscribe](#unsubscribe) and [subscribe](#subscribe) instead
+Note: The files are rebuilt from the local database for every store in `ids`, whether you own the store or only subscribe to it. Without `ids`, only the stores in your subscription list (see [subscriptions](#subscriptions)) are processed. The DataLayer service tracks owned stores without adding them to that list, so pass the ID of any owned store you have not subscribed to. Nothing is downloaded from mirrors. To fetch a subscribed store's data again instead, use [unsubscribe](#unsubscribe) and then [subscribe](#subscribe)
 
 Usage: chia rpc data_layer [OPTIONS] add_missing_files [REQUEST]
 
@@ -108,61 +115,75 @@ Options:
 
 Request Parameters:
 
-| Flag       | Type    | Required | Description                                                                                                                                  |
-| :--------- | :------ | :------- | :------------------------------------------------------------------------------------------------------------------------------------------- |
-| ids        | TEXT    | False    | A list of hexadecimal store IDs to restore (default: all subscribed stores)                                                                  |
-| override   | BOOLEAN | False    | If `True`, will overwrite files that already exist (default: `False`)                                                                        |
-| foldername | TEXT    | False    | The name of the folder where the files to be restored are located (default: `~/.chia/mainnet/data_layer/db/server_files_location_<network>`) |
+| Flag       | Type        | Required | Description                                                                                                                                  |
+| :--------- | :---------- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------- |
+| ids        | STRING LIST | False    | A list of hexadecimal store IDs to restore (default: your subscription list, which does not include owned stores you have not subscribed to) |
+| overwrite  | BOOLEAN     | False    | If `true`, will overwrite files that already exist (default: `false`)                                                                        |
+| foldername | TEXT        | False    | The name of the folder where the files to be restored are located (default: `~/.chia/mainnet/data_layer/db/server_files_location_<network>`) |
 
 <details>
 <summary>Example</summary>
 
 For this example, there is one owned store:
 
+````mdx-code-block
 ```json
 ls ~/.chia/mainnet/data_layer/db/server_files_location_testnet/
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 1ad0908e248f48cc3e9b3cf8f68c748d2e3c5a2a933765032d3222086231ea5e-b5420e65846ded936d1e4855c066247fc461a3b281cd9e0e69f3cfa4df529ba2-delta-1-v1.0.dat
 1ad0908e248f48cc3e9b3cf8f68c748d2e3c5a2a933765032d3222086231ea5e-b5420e65846ded936d1e4855c066247fc461a3b281cd9e0e69f3cfa4df529ba2-full-1-v1.0.dat
 ```
+````
 
 Intentionally move the files and create an empty folder. This will simulate file corruption:
 
+````mdx-code-block
 ```json
 mv ~/.chia/mainnet/data_layer/db/server_files_location_testnet ~/.chia/mainnet/data_layer/db/server_files_location_testnet_bak
 mkdir ~/.chia/mainnet/data_layer/db/server_files_location_testnet/
 ```
+````
 
 Next, restore the files:
 
+````mdx-code-block
 ```json
 chia rpc data_layer add_missing_files
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "success": true
 }
 ```
+````
 
 Finally, verify that the files have been restored:
 
+````mdx-code-block
 ```json
 ls ~/.chia/mainnet/data_layer/db/server_files_location_testnet/
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 1ad0908e248f48cc3e9b3cf8f68c748d2e3c5a2a933765032d3222086231ea5e-b5420e65846ded936d1e4855c066247fc461a3b281cd9e0e69f3cfa4df529ba2-delta-1-v1.0.dat
 1ad0908e248f48cc3e9b3cf8f68c748d2e3c5a2a933765032d3222086231ea5e-b5420e65846ded936d1e4855c066247fc461a3b281cd9e0e69f3cfa4df529ba2-full-1-v1.0.dat
 ```
+````
 
 </details>
 
@@ -210,66 +231,77 @@ A few notes on the `changelist` option:
 The following examples will show the basic functionality of this command.
 
 <details>
-<summary>Example 1 -- Insert a single key/value pair</summary>
+<summary>Example</summary>
 
+Insert a single key/value pair:
+
+````mdx-code-block
 ```json
 chia rpc data_layer batch_update '{"id":"0x1163ac212bd5fe00efa86f8d3c4958cda08924870800d72dc332f508a1b2e35a", "changelist":[{"action":"insert", "key":"0003", "value":"abc123"}]}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "success": true,
   "tx_id": "0x02c38815520bf517793418368c1a54641bc71318cad41b35932d0ceb7a489c5a"
 }
 ```
+````
 
-</details>
+Delete a single key:
 
-<details>
-<summary>Example 2 -- Delete a single key</summary>
-
+````mdx-code-block
 ```json
 chia rpc data_layer batch_update '{"id":"0x1163ac212bd5fe00efa86f8d3c4958cda08924870800d72dc332f508a1b2e35a", "changelist":[{"action":"delete", "key":"0003"}]}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "success": true,
   "tx_id": "0xddd4474cb1c17b4692a6600e54de52b8f0c982bb5321868b0a8071af571f131e"
 }
 ```
+````
 
-</details>
+Insert two keys:
 
-<details>
-<summary>Example 3 -- Insert two keys</summary>
-
+````mdx-code-block
 ```json
 chia rpc data_layer batch_update '{"id":"0x1163ac212bd5fe00efa86f8d3c4958cda08924870800d72dc332f508a1b2e35a", "changelist":[{"action":"insert", "key":"0x0004", "value":"123abc"},{"action":"insert", "key":"0005", "value":"0xbeadfeed"}]}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "success": true,
   "tx_id": "0x08403438a85afd1e3879f372f4d1b2987f3b677c20da1d61f840efd1fa5e3b74"
 }
 ```
+````
 
 List all keys and values after running the previous command:
 
+````mdx-code-block
 ```json
 chia rpc data_layer get_keys_values '{"id":"0x1163ac212bd5fe00efa86f8d3c4958cda08924870800d72dc332f508a1b2e35a"}'
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```json
 {
     "keys_values": [
         {
@@ -288,60 +320,65 @@ Response:
     "success": true
 }
 ```
+````
 
-</details>
+Show that you may not overwrite an existing key:
 
-<details>
-<summary>Example 4 -- Show that you may not overwrite an existing key</summary>
-
+````mdx-code-block
 ```json
 chia rpc data_layer batch_update '{"id":"0x1163ac212bd5fe00efa86f8d3c4958cda08924870800d72dc332f508a1b2e35a", "changelist":[{"action":"insert", "key":"0002", "value":"0123456789abcdef"}]}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 Request failed: {'error': 'Key already present: 0002', 'success': False}
 ```
+````
 
-</details>
+Delete and add the same key in the same command:
 
-<details>
-<summary>Example 5 -- Delete and add the same key in the same command</summary>
-
+````mdx-code-block
 ```json
 chia rpc data_layer batch_update '{"id":"0x1163ac212bd5fe00efa86f8d3c4958cda08924870800d72dc332f508a1b2e35a", "changelist":[{"action":"delete", "key":"0002"},{"action":"insert", "key":"0002", "value":"0123456789abcdef"}]}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "success": true,
   "tx_id": "0xc4fb487f6506129c17283c30f553c9a767298330636e8bd1f7ea2311e183ed1e"
 }
 ```
+````
 
 Show that the key/value pair has actually been updated:
 
+````mdx-code-block
 ```json
 chia rpc data_layer get_value '{"id":"0x1163ac212bd5fe00efa86f8d3c4958cda08924870800d72dc332f508a1b2e35a", "key":"0002"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "success": true,
   "value": "0123456789abcdef"
 }
 ```
+````
 
-</details>
+Here is a key/value pair that was inserted into the Climate Warehouse:
 
-<details>
-<summary>Example 6 -- Show a key/value pair that was inserted into the Climate Warehouse</summary>
-
+````mdx-code-block
 ```json
 [
   {
@@ -351,9 +388,11 @@ Response:
   }
 ]
 ```
+````
 
 The hex from this example can be decoded to obtain the following:
 
+````mdx-code-block
 ```json
 key = project|7539ec69-cb8e-44d6-8823-e0b11501bd43
 value = {
@@ -381,6 +420,7 @@ value = {
     "orgUid":"0b09d8ae47bfe2716bc25282134ce6aa91ac3dcdf93635ac8ed6bcb301bb4cb8"
 }
 ```
+````
 
 </details>
 
@@ -405,24 +445,28 @@ Request Parameters:
 | :------- | :------ | :------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | trade_id | TEXT    | True     | The `trade_id` of the offer. This is displayed with the response of the [make_offer](#make_offer) RPC                                                                                                                                                                   |
 | secure   | BOOLEAN | True     | If `true`, the offer will be canceled on the blockchain, making it impossible to be accepted later. If `false`, the offer will only be canceled locally. We recommend that you set this to `true` unless you are certain that the offer file has not left your computer |
-| fee      | TEXT    | False    | If `secure` is `true`, this will set the fee for the transaction, in mojos. If `secure` is `false`, the fee will be ignored                                                                                                                                             |
+| fee      | INTEGER | True     | If `secure` is `true`, this will set the fee for the transaction, in mojos. If `secure` is `false`, the fee will be ignored. This key must be present. `null` or `0` means no fee                                                                                       |
 
 <details>
 <summary>Example </summary>
 
-Cancel an offer on-chain, using "secure":"true":
+Cancel an offer on-chain, using `"secure": true` (an unquoted boolean; the quoted string `"false"` would count as `true`):
 
+````mdx-code-block
 ```json
-chia rpc data_layer cancel_offer '{"trade_id":"92652561cc3f40677d7d73513b4dde4a56da1c9edc0cfd9f03bb001b95df42af", "secure":"true", "fee":"1000"}'
+chia rpc data_layer cancel_offer '{"trade_id":"92652561cc3f40677d7d73513b4dde4a56da1c9edc0cfd9f03bb001b95df42af", "secure":true, "fee":1000}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -446,12 +490,15 @@ Request Parameters: None
 <details>
 <summary>Example </summary>
 
+````mdx-code-block
 ```json
 chia rpc data_layer check_plugins
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "plugin_status": {
@@ -461,6 +508,7 @@ Response:
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -488,12 +536,15 @@ Request Parameters:
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc data_layer clear_pending_roots '{"store_id":"2772c8108e19f9fa98ff7bc7d4bafd821319bc90af6b610d086b85f4c21fa816"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "root": {
@@ -505,6 +556,7 @@ Response:
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -525,19 +577,25 @@ Options:
 
 Request Parameters:
 
-| Flag | Type | Required | Description                               |
-| :--- | :--- | :------- | :---------------------------------------- |
-| fee  | TEXT | False    | Set the fee for the transaction, in mojos |
+| Flag    | Type    | Required | Description                                                                                  |
+| :------ | :------ | :------- | :------------------------------------------------------------------------------------------- |
+| fee     | TEXT    | False    | Set the fee for the transaction, in mojos                                                    |
+| verbose | BOOLEAN | False    | If `true`, include the `txs` list (the transactions sent) in the response (default: `false`) |
 
 <details>
 <summary>Example</summary>
 
+Create a store and ask for the transactions in the response. Without `verbose`, the response contains only `id` and `success`:
+
+````mdx-code-block
 ```json
-chia rpc data_layer create_data_store '{"fee":"1000"}'
+chia rpc data_layer create_data_store '{"fee":"1000", "verbose":true}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "id": "31264f736a07683097a4b1bbedfa3b4d12631af1595b3905907a441bafb79c61",
@@ -648,15 +706,19 @@ Response:
   ]
 }
 ```
+````
 
 As a result of running the `create_data_store` command, a new DataLayer wallet is created:
 
+````mdx-code-block
 ```json
 chia wallet show
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 Wallet height: 1399892
 Sync status: Synced
@@ -676,6 +738,7 @@ DataLayer Wallet:
    -Type:                  DATA_LAYER
    -Wallet ID:             2
 ```
+````
 
 </details>
 
@@ -707,18 +770,22 @@ Example:
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc data_layer delete_key '{"id":"0x1163ac212bd5fe00efa86f8d3c4958cda08924870800d72dc332f508a1b2e35a", "key":"0001", "fee":"100000"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "success": true,
   "tx_id": "0x6cfbaff3f739f4b0e1d0fae3475966f0d4a19b8a89b483af1bf1cdc789bb9f3c"
 }
 ```
+````
 
 </details>
 
@@ -739,42 +806,47 @@ Options:
 
 Request Parameters:
 
-| Flag | Type | Required | Description                                                                              |
-| :--- | :--- | :------- | :--------------------------------------------------------------------------------------- |
-| id   | TEXT | True     | The `coin_id` of the mirror to delete, obtainable by running [get_mirrors](#get_mirrors) |
-| fee  | TEXT | False    | Set the fee for the transaction, in mojos                                                |
+| Flag    | Type | Required | Description                                                                              |
+| :------ | :--- | :------- | :--------------------------------------------------------------------------------------- |
+| coin_id | TEXT | True     | The `coin_id` of the mirror to delete, obtainable by running [get_mirrors](#get_mirrors) |
+| fee     | TEXT | False    | Set the fee for the transaction, in mojos                                                |
 
 <details>
-<summary>Example 1</summary>
+<summary>Example</summary>
 
+Delete a mirror that you created:
+
+````mdx-code-block
 ```json
-chia rpc data_layer delete_mirror '{"id":"0x9a2132858b81907875a65123e592b7aea80b23724202ac21bba0aedf583f7427"}'
+chia rpc data_layer delete_mirror '{"coin_id":"0x9a2132858b81907875a65123e592b7aea80b23724202ac21bba0aedf583f7427"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "success": true
 }
 ```
-
-</details>
-
-<details>
-<summary>Example 2</summary>
+````
 
 If you attempt to delete a mirror you did not create, this will fail:
 
+````mdx-code-block
 ```json
-chia rpc data_layer delete_mirror '{"id":"0x83a75913f8222eebfbc047d2ab3bf4b92bd5c37f3acaa336a0bb8b3b3168c879"}'
+chia rpc data_layer delete_mirror '{"coin_id":"0x83a75913f8222eebfbc047d2ab3bf4b92bd5c37f3acaa336a0bb8b3b3168c879"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 Request failed: {'error': "{'error': 'DL Wallet does not have permission to delete mirror with ID 83a75913f8222eebfbc047d2ab3bf4b92bd5c37f3acaa336a0bb8b3b3168c879', 'success': False}", 'success': False}
 ```
+````
 
 </details>
 
@@ -805,12 +877,15 @@ Request Parameters:
 
 First get the root hash of a data store:
 
+````mdx-code-block
 ```json
 chia rpc data_layer get_root '{"id":"0x1ad0908e248f48cc3e9b3cf8f68c748d2e3c5a2a933765032d3222086231ea5e"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "confirmed": true,
@@ -819,21 +894,26 @@ Response:
   "timestamp": 1660724174
 }
 ```
+````
 
 Next, get the ancestors of the root hash:
 
+````mdx-code-block
 ```json
 chia rpc data_layer get_ancestors '{"id":"0x1ad0908e248f48cc3e9b3cf8f68c748d2e3c5a2a933765032d3222086231ea5e","hash":"0xb5420e65846ded936d1e4855c066247fc461a3b281cd9e0e69f3cfa4df529ba2"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "ancestors": [],
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -881,18 +961,22 @@ If an item is larger than `max_page_size`, an error will be thrown.
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc data_layer get_keys '{"id":"0x8f9601eba73a276d5b9e12fbec52b113217e89a55831ae1d80bca48462fbaea7", "root_hash": "0x9527cc5e43bf93062423221e9bec761cbc3f24a0811cb0738da2419dfe7649f7"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "keys": ["0x0001", "0x0002", "0x0003"],
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -946,12 +1030,15 @@ This will result in stale data being displayed, per the above message.
 **Note: omitting the `root_hash` is not recommended.**
 Later, we will show the recommended way to call this RPC.
 
+````mdx-code-block
 ```json
 chia rpc data_layer get_keys_values '{"id":"0x8f9601eba73a276d5b9e12fbec52b113217e89a55831ae1d80bca48462fbaea7"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "keys_values": [
@@ -971,15 +1058,19 @@ Response:
   "success": true
 }
 ```
+````
 
 Next, we will obtain the latest `root_hash` value:
 
+````mdx-code-block
 ```json
 chia rpc data_layer get_root '{"id":"0x8f9601eba73a276d5b9e12fbec52b113217e89a55831ae1d80bca48462fbaea7"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "confirmed": true,
@@ -988,15 +1079,19 @@ Response:
   "timestamp": 1679023336
 }
 ```
+````
 
 Finally, we will call the RPC again, this time with the latest `root_hash`:
 
+````mdx-code-block
 ```json
 chia rpc data_layer get_keys_values '{"id":"0x8f9601eba73a276d5b9e12fbec52b113217e89a55831ae1d80bca48462fbaea7", "root_hash": "0x9527cc5e43bf93062423221e9bec761cbc3f24a0811cb0738da2419dfe7649f7"}'
 ```
+````
 
 The result now contains all of theys anf values from the `id`:
 
+````mdx-code-block
 ```json
 {
   "keys_values": [
@@ -1022,6 +1117,7 @@ The result now contains all of theys anf values from the `id`:
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -1061,12 +1157,15 @@ If an item is larger than `max_page_size`, an error will be thrown.
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc data_layer get_kv_diff '{"id":"0x1163ac212bd5fe00efa86f8d3c4958cda08924870800d72dc332f508a1b2e35a", "hash_1":"0x7e193b814080e50aa7780bcf71fd0422a0397ad3e57dc1eac71d93183efb39ba", "hash_2":"0x2477500c19f0ddfb147049769ce54425a4c4e2994a25e63e51c389cb8f0e912f"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "diff": [
@@ -1084,6 +1183,7 @@ Response:
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -1102,7 +1202,7 @@ Options:
 | -j            | --json-file  | FILENAME | False    | Optionally instead of REQUEST you can provide a json file containing the request data |
 | -h            | --help       | None     | False    | Show a help message and exit                                                          |
 
-Request Parameters:s
+Request Parameters:
 
 | Flag | Type | Required | Description              |
 | :--- | :--- | :------- | :----------------------- |
@@ -1111,18 +1211,22 @@ Request Parameters:s
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc data_layer get_local_root '{"id":"8f6ed792bbbf5216f8e55064793f74ce01286b9c1d542cc4a357cf7f8712df1d"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "hash": "0xcdb172490d2d1838e7cca24e28e2089ccbacf0e03b0f3d0a61eedae8462b3e75",
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -1150,19 +1254,23 @@ Request Parameters:
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc data_layer get_mirrors '{"id":"0x1ad0908e248f48cc3e9b3cf8f68c748d2e3c5a2a933765032d3222086231ea5e"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "mirrors": [
     {
       "amount": 1000000,
-      "coin_id": "11f450c2f706cda88b3373855b3780d36822a7f0e94297eb88de7c63eb0bd4c7",
-      "launcher_id": "1ad0908e248f48cc3e9b3cf8f68c748d2e3c5a2a933765032d3222086231ea5e",
+      "coin_id": "0x11f450c2f706cda88b3373855b3780d36822a7f0e94297eb88de7c63eb0bd4c7",
+      "confirmed_at_height": 1399712,
+      "launcher_id": "0x1ad0908e248f48cc3e9b3cf8f68c748d2e3c5a2a933765032d3222086231ea5e",
       "ours": true,
       "urls": ["http://www.example.com:8575", "http://www.example2.com:8575"]
     }
@@ -1170,6 +1278,7 @@ Response:
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -1193,12 +1302,15 @@ Request Parameters: None
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc data_layer get_owned_stores
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "store_ids": [
@@ -1207,6 +1319,7 @@ Response:
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -1239,12 +1352,15 @@ A user can generate a proof for multiple k,v pairs in the same datastore.
 <details> 
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc data_layer get_proof '{"store_id": "7de232eecc08dc5e524ad42fad205c9ec7dd3f342677edb7c2e139c51f55d40e", "keys": ["0x0003"]}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "proof": {
@@ -1265,6 +1381,7 @@ Response:
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -1290,16 +1407,19 @@ Request Parameters:
 | id   | TEXT | True     | The hexadecimal store ID |
 
 <details>
-<summary>Example 1</summary>
+<summary>Example</summary>
 
 Get the root hash of an owned store:
 
+````mdx-code-block
 ```json
 chia rpc data_layer get_root '{"id":"0x1163ac212bd5fe00efa86f8d3c4958cda08924870800d72dc332f508a1b2e35a"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "confirmed": true,
@@ -1308,20 +1428,19 @@ Response:
   "timestamp": 1660623078
 }
 ```
-
-</details>
-
-<details>
-<summary>Example 2</summary>
+````
 
 Get the root hash of a subscribed store. Notice that an invalid hash is shown:
 
+````mdx-code-block
 ```json
 chia rpc data_layer get_root '{"id":"8f6ed792bbbf5216f8e55064793f74ce01286b9c1d542cc4a357cf7f8712df1d"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "confirmed": true,
@@ -1330,6 +1449,7 @@ Response:
   "timestamp": 1660672031
 }
 ```
+````
 
 </details>
 
@@ -1350,21 +1470,24 @@ Options:
 
 Request Parameters:
 
-| Flag | Type | Required | Description                     |
-| :--- | :--- | :------- | :------------------------------ |
-| ids  | TEXT | True     | A list of hexadecimal store IDs |
+| Flag | Type        | Required | Description                     |
+| :--- | :---------- | :------- | :------------------------------ |
+| ids  | STRING LIST | True     | A list of hexadecimal store IDs |
 
 <details>
 <summary>Example</summary>
 
 For this example, the first store is subscribed, so it will return an invalid root hash. The second store is owned, so the root hash will be valid:
 
+````mdx-code-block
 ```json
 chia rpc data_layer get_roots '{"ids":["8f6ed792bbbf5216f8e55064793f74ce01286b9c1d542cc4a357cf7f8712df1d", "0x1ad0908e248f48cc3e9b3cf8f68c748d2e3c5a2a933765032d3222086231ea5e"]}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "root_hashes": [
@@ -1384,6 +1507,7 @@ Response:
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -1411,12 +1535,15 @@ Request Parameters:
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc data_layer get_root_history '{"id":"0x1163ac212bd5fe00efa86f8d3c4958cda08924870800d72dc332f508a1b2e35a"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "root_history": [
@@ -1464,6 +1591,7 @@ Response:
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -1487,12 +1615,15 @@ Request Parameters: None
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc data_layer get_routes
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "routes": [
@@ -1546,6 +1677,7 @@ Response:
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -1573,12 +1705,15 @@ Request Parameters:
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc data_layer get_sync_status '{"id": "39114b28a3674b6c2c0ed65d3518842fd17f9df46794f49cd223f9f3a463f09d"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "success": true,
@@ -1590,6 +1725,7 @@ Response:
   }
 }
 ```
+````
 
 </details>
 
@@ -1630,18 +1766,22 @@ This parameter is obtainable by calling the [get_root](#get_root) RPC.
 
 Obtain the value for key `0x0001`. Pass in the `root_hash` to ensure the latest value is obtained:
 
+````mdx-code-block
 ```json
 chia rpc data_layer get_value '{"id":"0x8f9601eba73a276d5b9e12fbec52b113217e89a55831ae1d80bca48462fbaea7", "key": "0x0001", "root_hash": "0x9527cc5e43bf93062423221e9bec761cbc3f24a0811cb0738da2419dfe7649f7"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "success": true,
   "value": "fadedcab"
 }
 ```
+````
 
 </details>
 
@@ -1670,42 +1810,45 @@ Request Parameters:
 | fee   | TEXT | False    | Set the fee for the transaction, in mojos |
 
 <details>
-<summary>Example 1</summary>
+<summary>Example</summary>
 
 This example will create a key/value pair without `0x` prefixing:
 
+````mdx-code-block
 ```json
 chia rpc data_layer insert '{"id":"1163ac212bd5fe00efa86f8d3c4958cda08924870800d72dc332f508a1b2e35a", "key":"0001", "value":"fadedcab"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "success": true,
   "tx_id": "0xaba9c1a25199acc8e05557527cfe683797b1c8b81d6011cdbb03f80f900febd2"
 }
 ```
-
-</details>
-
-<details>
-<summary>Example 2</summary>
+````
 
 This example will create a key/value pair with `0x` prefixing:
 
+````mdx-code-block
 ```json
 chia rpc data_layer insert '{"id":"0x1163ac212bd5fe00efa86f8d3c4958cda08924870800d72dc332f508a1b2e35a", "key":"0x0002", "value":"0xcafef00d"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "success": true,
   "tx_id": "0x212092519e5edce613d12b663bc9fa71c2d8f54da2c04ee5d5526cee0df84440"
 }
 ```
+````
 
 </details>
 
@@ -1726,10 +1869,11 @@ Options:
 
 Request Parameters:
 
-| Flag  | Type | Required | Description                                               |
-| :---- | :--- | :------- | :-------------------------------------------------------- |
-| maker | TEXT | True     | The hexadecimal ID of the store for which to list mirrors |
-| fee   | TEXT | False    | Set the fee for the offer, in mojos                       |
+| Flag  | Type        | Required | Description                                                                                                                                          |
+| :---- | :---------- | :------- | :--------------------------------------------------------------------------------------------------------------------------------------------------- |
+| maker | OBJECT LIST | True     | The stores you own and the keys you offer to include. Each one has a `store_id` (hexadecimal) and an `inclusions` list of `key`/`value` pairs in hex |
+| taker | OBJECT LIST | True     | The stores the Taker must update in return, in the same shape as `maker`                                                                             |
+| fee   | INTEGER     | True     | The fee for the offer, in mojos. The key must be present. `null` or `0` means no fee                                                                 |
 
 :::note
 You must own the store listed as the `maker`, and you must be subscribed to the store listed as the `taker`, as will be demonstrated in the example.
@@ -1740,12 +1884,15 @@ You must own the store listed as the `maker`, and you must be subscribed to the 
 
 Before the offer is created, here are the Maker's store ID, keys and values:
 
+````mdx-code-block
 ```json
 chia rpc data_layer get_owned_stores
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "store_ids": [
@@ -1754,13 +1901,17 @@ Response:
   "success": true
 }
 ```
+````
 
+````mdx-code-block
 ```json
 chia rpc data_layer get_keys_values '{"id":"14d1c3042ef38d76796146e6248e02b73db7a0eeefb740fa2e8439dad15bca27"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "keys_values": [
@@ -1780,15 +1931,19 @@ Response:
   "success": true
 }
 ```
+````
 
 And here are the Taker's store ID, keys and values:
 
+````mdx-code-block
 ```json
 chia rpc data_layer get_owned_stores
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "store_ids": [
@@ -1797,13 +1952,17 @@ Response:
   "success": true
 }
 ```
+````
 
+````mdx-code-block
 ```json
 chia rpc data_layer get_keys_values '{"id":"596dc917f56ceaf2df17a8cf9672b2e3cd49e2c1432b25834035aafbe063cbae"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "keys_values": [
@@ -1823,6 +1982,7 @@ Response:
   "success": true
 }
 ```
+````
 
 The Maker offers to include a new key exchange for the Taker including a new key. A few things to keep in mind:
 
@@ -1832,6 +1992,7 @@ The Maker offers to include a new key exchange for the Taker including a new key
 
 Here is the command to make an offer:
 
+````mdx-code-block
 ```json
 chia rpc data_layer make_offer '{
     "maker": [
@@ -1859,9 +2020,11 @@ chia rpc data_layer make_offer '{
     "fee": 1000000
 }'
 ```
+````
 
 The offer will be contained within the response:
 
+````mdx-code-block
 ```json
 {
   "offer": {
@@ -1906,6 +2069,7 @@ The offer will be contained within the response:
   "success": true
 }
 ```
+````
 
 Because the offer is quite large, your command line might have trouble processing it if you paste it directly. Therefore, you are recommended to do the following:
 
@@ -1914,6 +2078,58 @@ Because the offer is quite large, your command line might have trouble processin
 - Save it as a json file (for example, `offer.json`) and send it to the Taker, who will input it in the [take_offer](#take_offer) example
 
 The offer has now been saved as a .json file and been sent to the Taker. See [take_offer](#take_offer) for an example of how to accept the offer.
+
+</details>
+
+---
+
+### `multistore_batch_update`
+
+Functionality: Apply a changelist to each of several data stores and publish all of the new roots in a single transaction. Triggers a Chia transaction unless `submit_on_chain` is `false`
+
+Usage: chia rpc data_layer [OPTIONS] multistore_batch_update [REQUEST]
+
+Options:
+
+| Short Command | Long Command | Type     | Required | Description                                                                           |
+| :------------ | :----------- | :------- | :------- | :------------------------------------------------------------------------------------ |
+| -j            | --json-file  | FILENAME | False    | Optionally instead of REQUEST you can provide a json file containing the request data |
+| -h            | --help       | None     | False    | Show a help message and exit                                                          |
+
+Request Parameters:
+
+| Flag            | Type        | Required | Description                                                                                                                                                       |
+| :-------------- | :---------- | :------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| store_updates   | OBJECT LIST | True     | One entry per store, each with a `store_id` (hexadecimal) and a `changelist` in the same format as [batch_update](#batch_update). A store ID may appear only once |
+| submit_on_chain | BOOLEAN     | False    | Specify whether to submit the updates to the blockchain (`true`), or to store them locally as pending roots (`false`). Default: `true`                            |
+| fee             | INTEGER     | False    | Set the fee for the transaction, in mojos                                                                                                                         |
+
+With `submit_on_chain` set to `false`, the response contains only `success`, and the new roots wait until you run [submit_all_pending_roots](#submit_all_pending_roots).
+
+<details>
+<summary>Example</summary>
+
+Insert a key into one store and delete a key from another, in one transaction:
+
+````mdx-code-block
+```json
+chia rpc data_layer multistore_batch_update '{"store_updates":[{"store_id":"0x1163ac212bd5fe00efa86f8d3c4958cda08924870800d72dc332f508a1b2e35a", "changelist":[{"action":"insert", "key":"0006", "value":"abc123"}]}, {"store_id":"0x1ad0908e248f48cc3e9b3cf8f68c748d2e3c5a2a933765032d3222086231ea5e", "changelist":[{"action":"delete", "key":"0001"}]}]}'
+```
+````
+
+Response:
+
+````mdx-code-block
+```json
+{
+  "success": true,
+  "tx_id": [
+    "0x02c38815520bf517793418368c1a54641bc71318cad41b35932d0ceb7a489c5a",
+    "0xddd4474cb1c17b4692a6600e54de52b8f0c982bb5321868b0a8071af571f131e"
+  ]
+}
+```
+````
 
 </details>
 
@@ -1934,25 +2150,79 @@ Options:
 
 Request Parameters:
 
-| Flag | Type | Required | Description                              |
-| :--- | :--- | :------- | :--------------------------------------- |
-| id   | TEXT | True     | The hexadecimal store ID                 |
-| urls | TEXT | True     | A list of URLs from which to unsubscribe |
+| Flag | Type        | Required | Description                              |
+| :--- | :---------- | :------- | :--------------------------------------- |
+| id   | TEXT        | True     | The hexadecimal store ID                 |
+| urls | STRING LIST | True     | A list of URLs from which to unsubscribe |
 
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc data_layer remove_subscriptions '{"id":"8f6ed792bbbf5216f8e55064793f74ce01286b9c1d542cc4a357cf7f8712df1d", "urls":["http://www.example.com:8575"]}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "success": true
 }
 ```
+````
+
+</details>
+
+---
+
+### `submit_all_pending_roots`
+
+Functionality: Publish, in a single transaction, the pending root of every store with local updates waiting (from [batch_update](#batch_update) or [multistore_batch_update](#multistore_batch_update) with `submit_on_chain` set to `false`). Triggers a Chia transaction
+
+Usage: chia rpc data_layer [OPTIONS] submit_all_pending_roots [REQUEST]
+
+Options:
+
+| Short Command | Long Command | Type     | Required | Description                                                                           |
+| :------------ | :----------- | :------- | :------- | :------------------------------------------------------------------------------------ |
+| -j            | --json-file  | FILENAME | False    | Optionally instead of REQUEST you can provide a json file containing the request data |
+| -h            | --help       | None     | False    | Show a help message and exit                                                          |
+
+Request Parameters:
+
+| Flag | Type    | Required | Description                               |
+| :--- | :------ | :------- | :---------------------------------------- |
+| fee  | INTEGER | False    | Set the fee for the transaction, in mojos |
+
+If no store has a pending root, the command fails with `Request failed: {'error': 'No pending roots found to submit', 'success': False}`.
+
+<details>
+<summary>Example</summary>
+
+Publish the pending roots of every store that was updated locally:
+
+````mdx-code-block
+```json
+chia rpc data_layer submit_all_pending_roots '{"fee": 1000}'
+```
+````
+
+Response:
+
+````mdx-code-block
+```json
+{
+  "success": true,
+  "tx_id": [
+    "0x6cfbaff3f739f4b0e1d0fae3475966f0d4a19b8a89b483af1bf1cdc789bb9f3c",
+    "0xaba9c1a25199acc8e05557527cfe683797b1c8b81d6011cdbb03f80f900febd2"
+  ]
+}
+```
+````
 
 </details>
 
@@ -1960,7 +2230,7 @@ Response:
 
 ### `submit_pending_root`
 
-Functionality: Publish the root from all pending batch updates
+Functionality: Publish the pending root for the store with the given ID, after a [batch_update](#batch_update) with `submit_on_chain` set to `false`. To publish the pending roots of every store at once, use [submit_all_pending_roots](#submit_all_pending_roots). Triggers a Chia transaction
 
 Usage: chia rpc data_layer [OPTIONS] submit_pending_root [REQUEST]
 
@@ -1973,9 +2243,34 @@ Options:
 
 Request Parameters:
 
-| Flag | Type | Required | Description              |
-| :--- | :--- | :------- | :----------------------- |
-| id   | TEXT | True     | The hexadecimal store ID |
+| Flag | Type    | Required | Description                               |
+| :--- | :------ | :------- | :---------------------------------------- |
+| id   | TEXT    | True     | The hexadecimal store ID                  |
+| fee  | INTEGER | False    | Set the fee for the transaction, in mojos |
+
+If the store's latest root is already confirmed, the command fails with `Latest root is already confirmed.`. If the pending root was already submitted, it fails with `Pending root is already submitted.`.
+
+<details>
+<summary>Example</summary>
+
+````mdx-code-block
+```json
+chia rpc data_layer submit_pending_root '{"id":"0x1163ac212bd5fe00efa86f8d3c4958cda08924870800d72dc332f508a1b2e35a"}'
+```
+````
+
+Response:
+
+````mdx-code-block
+```json
+{
+  "success": true,
+  "tx_id": "0xc4fb487f6506129c17283c30f553c9a767298330636e8bd1f7ea2311e183ed1e"
+}
+```
+````
+
+</details>
 
 ---
 
@@ -1994,46 +2289,49 @@ Options:
 
 Request Parameters:
 
-| Flag | Type | Required | Description                                                              |
-| :--- | :--- | :------- | :----------------------------------------------------------------------- |
-| id   | TEXT | True     | The hexadecimal store ID                                                 |
-| urls | TEXT | True     | A list of URLs where the data store resides. This list can be left blank |
+| Flag | Type        | Required | Description                                                                                |
+| :--- | :---------- | :------- | :----------------------------------------------------------------------------------------- |
+| id   | TEXT        | True     | The hexadecimal store ID                                                                   |
+| urls | STRING LIST | False    | A list of URLs where the data store resides (default: an empty list, so no URLs are added) |
 
 <details>
-<summary>Example 1</summary>
+<summary>Example</summary>
 
 Subscribe to a data store without specifying any URLs:
 
+````mdx-code-block
 ```json
 chia rpc data_layer subscribe '{"id":"8f6ed792bbbf5216f8e55064793f74ce01286b9c1d542cc4a357cf7f8712df1d", "urls":[]}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "success": true
 }
 ```
-
-</details>
-
-<details>
-<summary>Example 2</summary>
+````
 
 Subscribe to a data store using multiple URLs where that store resides:
 
+````mdx-code-block
 ```json
 chia rpc data_layer subscribe '{"id":"8f6ed792bbbf5216f8e55064793f74ce01286b9c1d542cc4a357cf7f8712df1d", "urls":["http://www.example.com:8575", "http://www.example2.com:8575"]}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -2057,12 +2355,15 @@ Request Parameters: None
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc data_layer subscriptions
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "store_ids": [
@@ -2075,6 +2376,7 @@ Response:
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -2095,10 +2397,10 @@ Options:
 
 Request Parameters:
 
-| Flag  | Type | Required | Description                                                                                            |
-| :---- | :--- | :------- | :----------------------------------------------------------------------------------------------------- |
-| offer | TEXT | False    | The offer, in JSON format (the output from the `make_offer` RPC). Includes Maker and Taker information |
-| fee   | TEXT | False    | Set the fee for the offer, in mojos                                                                    |
+| Flag  | Type    | Required | Description                                                                                            |
+| :---- | :------ | :------- | :----------------------------------------------------------------------------------------------------- |
+| offer | OBJECT  | True     | The offer, in JSON format (the output from the `make_offer` RPC). Includes Maker and Taker information |
+| fee   | INTEGER | True     | The fee for the offer, in mojos. The key must be present. `null` or `0` means no fee                   |
 
 <details>
 <summary>Example</summary>
@@ -2107,27 +2409,34 @@ This example will use the offer file created in the [make_offer](#make_offer) ex
 
 Assuming the offer is saved in a file and named `offer.json` and the Taker has this file in the present working directory, here's how to accept the offer:
 
+````mdx-code-block
 ```json
 chia rpc data_layer -j offer.json take_offer
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "success": true,
   "trade_id": "705b5eac32f037e785a72658f1be405799b9149f9a6e0345e3c10b5d9eed0edf"
 }
 ```
+````
 
 After the offer has been confirmed on the blockchain, we can see that the Maker has added the key from the offer ("0x9999"):
 
+````mdx-code-block
 ```json
 chia rpc data_layer get_keys_values '{"id":"14d1c3042ef38d76796146e6248e02b73db7a0eeefb740fa2e8439dad15bca27"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "keys_values": [
@@ -2153,15 +2462,19 @@ Response:
   "success": true
 }
 ```
+````
 
 The Taker has also added the appropriate key from the offer ("0x0000"):
 
+````mdx-code-block
 ```json
 chia rpc data_layer get_keys_values '{"id":"596dc917f56ceaf2df17a8cf9672b2e3cd49e2c1432b25834035aafbe063cbae"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "keys_values": [
@@ -2187,6 +2500,7 @@ Response:
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -2207,34 +2521,40 @@ Options:
 
 Request Parameters:
 
-| Flag | Type | Required | Description                                               |
-| :--- | :--- | :------- | :-------------------------------------------------------- |
-| id   | TEXT | True     | The hexadecimal ID of the store from which to unsubscribe |
+| Flag   | Type    | Required | Description                                                                                       |
+| :----- | :------ | :------- | :------------------------------------------------------------------------------------------------ |
+| id     | TEXT    | True     | The hexadecimal ID of the store from which to unsubscribe                                         |
+| retain | BOOLEAN | False    | If `true`, keep the store's `.dat` files when unsubscribing; database rows are deleted either way |
 
 :::info
 
 The `unsubscribe` RPC may or may not delete any data, depending on which version of Chia you are running:
 
 - Prior to version 2.1, the command did not delete the .dat files, nor did it delete from the database.
-- As of version 2.1, the command deletes the .dat files, but does not delete from the database.
-- In a future release, the command will also delete from the database.
+- As of version 2.1, the command deletes the .dat files unless `retain` is `true` (the flag was added in the same release).
+- As of version 2.1.2, the command also deletes the store's rows from the database unless `retain` is `true`.
+- As of version 2.5.7, the store's database rows and its local merkle blob and key-value files are always deleted; `retain` only keeps the .dat files.
 
 :::
 
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc data_layer unsubscribe '{"id":"8f6ed792bbbf5216f8e55064793f74ce01286b9c1d542cc4a357cf7f8712df1d"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -2255,23 +2575,27 @@ Options:
 
 Request Parameters:
 
-| Flag  | Type | Required | Description                                                                                            |
-| :---- | :--- | :------- | :----------------------------------------------------------------------------------------------------- |
-| offer | TEXT | False    | The offer, in JSON format (the output from the `make_offer` RPC). Includes Maker and Taker information |
+| Flag  | Type    | Required | Description                                                                                                              |
+| :---- | :------ | :------- | :----------------------------------------------------------------------------------------------------------------------- |
+| offer | OBJECT  | True     | The `offer` object from the [make_offer](#make_offer) response, with its `trade_id`, `offer`, `taker` and `maker` fields |
+| fee   | INTEGER | True     | The fee, in mojos, echoed back as `fee` when the offer is valid. The key must be present. `null` or `0` means no fee     |
 
 <details>
-<summary>Example 1</summary>
+<summary>Example</summary>
 
 This example will show a successful verification. It will use the offer file created in the [make_offer](#make_offer) example.
 
 Assuming the offer is saved in a file and named `offer.json`, here's how to verify the offer:
 
+````mdx-code-block
 ```json
 chia rpc data_layer -j offer.json verify_offer
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "error": null,
@@ -2280,23 +2604,23 @@ Response:
   "valid": true
 }
 ```
-
-</details>
-
-<details>
-<summary>Example 2</summary>
+````
 
 This example will show an **unsuccessful** verification. It will use the offer file created in the [make_offer](#make_offer) example, with one byte modified to simulate file corruption:
 
+````mdx-code-block
 ```json
 chia rpc data_layer -j offer.json verify_offer
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 Request failed: {'error': 'non-hexadecimal number found in fromhex() arg at position 18699', 'success': False}
 ```
+````
 
 </details>
 
@@ -2317,11 +2641,11 @@ Options:
 
 Request Parameters:
 
-| Flag              | Type   | Required | Description                                                                                                                                                                            |
-| :---------------- | :----- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| store_proofs      | STRING | True     | The proof to verify; requires a `proofs` parameter, which must contain the following parameters: `key_clvm_hash`, `value_clvm_hash`, `node_hash`, `layers`. See the example for usage. |
-| coin_id           | STRING | True     | The ID of the coin to retrieve                                                                                                                                                         |
-| inner_puzzle_hash | STRING | True     | The proof's inner puzzle hash                                                                                                                                                          |
+| Flag              | Type   | Required | Description                                                                                                                                                               |
+| :---------------- | :----- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| store_proofs      | OBJECT | True     | An object with the `store_id` (hexadecimal) and the `proofs` list. Each proof has `key_clvm_hash`, `value_clvm_hash`, `node_hash` and `layers`. See the example for usage |
+| coin_id           | STRING | True     | The ID of the coin to retrieve                                                                                                                                            |
+| inner_puzzle_hash | STRING | True     | The proof's inner puzzle hash                                                                                                                                             |
 
 Notes about this command:
 
@@ -2338,12 +2662,15 @@ For more help with constructing the `store_proofs` JSON, see the output from the
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc data_layer verify_proof '{"coin_id": "0x774e5f9ba7a8afbfa7fd2050347b4a2d400d3cd530637a18b61b094bb5a0f756", "inner_puzzle_hash": "0x875cc80014bc72f2028c27500d5b44bf6906cd13ad16d7b5f4a5da77a06c8c2f", "store_proofs": {"proofs": [{"key_clvm_hash": "0xa143e7ffd81147f136f921fef88760c46c7a05f15b81995f9c5cfed2a737a3f1","layers": [], "node_hash": "0xe488fa1bf0f712b224df0daf312b3d479f80e3a330d4bebd8f26a0d52dc0ebbb", "value_clvm_hash": "0xed052604ee4ff3996c15ef9b2cb0925233a2e78b6168bb6e67d133e074109b42"}], "store_id": "0x7de232eecc08dc5e524ad42fad205c9ec7dd3f342677edb7c2e139c51f55d40e"}}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "current_root": true,
@@ -2359,6 +2686,7 @@ Response:
   }
 }
 ```
+````
 
 </details>
 
@@ -2367,6 +2695,8 @@ Response:
 ### `wallet_log_in`
 
 Functionality: Request that the wallet service be logged in to the specified fingerprint
+
+Usage: chia rpc data_layer [OPTIONS] wallet_log_in [REQUEST]
 
 Options:
 
@@ -2377,24 +2707,28 @@ Options:
 
 Request Parameters:
 
-| Flag        | Type   | Required | Description                          |
-| :---------- | :----- | :------- | :----------------------------------- |
-| fingerprint | STRING | True     | The fingerprint of the wallet to use |
+| Flag        | Type    | Required | Description                          |
+| :---------- | :------ | :------- | :----------------------------------- |
+| fingerprint | INTEGER | True     | The fingerprint of the wallet to use |
 
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
-chia rpc data_layer wallet_log_in '{"fingerprint":"3404181419"}'
+chia rpc data_layer wallet_log_in '{"fingerprint":3404181419}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -2426,32 +2760,40 @@ Request Parameters:
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc data_layer close_connection '{"node_id":"0x8e961b617579d476419003728d6d71ab1b182f7d962e5db16f61ebfb157d771b"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "success": true
 }
 ```
+````
 
 Verify that the connection has been closed:
 
+````mdx-code-block
 ```json
 chia rpc data_layer get_connections
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "connections": [],
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -2472,17 +2814,24 @@ Options:
 | -j            | --json-file  | FILENAME | False    | Optionally instead of REQUEST you can provide a json file containing the request data |
 | -h            | --help       | None     | False    | Show a help message and exit                                                          |
 
-Request Parameters: None
+Request Parameters:
+
+| Flag      | Type    | Required | Description                                                                                                                                                                             |
+| :-------- | :------ | :------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| node_type | INTEGER | False    | Only list the connections of this node type: 1 (full node), 2 (harvester), 3 (farmer), 4 (timelord), 5 (introducer), 6 (wallet), 7 (data layer), 8 (solver). Omit it to list every type |
 
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc data_layer get_connections
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "connections": [
@@ -2502,6 +2851,7 @@ Response:
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -2534,17 +2884,21 @@ Example:
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc data_layer open_connection '{"host":"localhost", "port":"58444"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -2555,6 +2909,8 @@ Response:
 Functionality: Stop your local node
 
 Note: Inherited from RPC Server
+
+Usage: chia rpc data_layer [OPTIONS] stop_node [REQUEST]
 
 Options:
 
@@ -2568,17 +2924,21 @@ Request Parameters: None
 <details>
 <summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc data_layer stop_node
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "success": true
 }
 ```
+````
 
 </details>
 
