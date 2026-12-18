@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#122957">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.13.24/dist/katex.min.css" integrity="sha384-odtC+0UGzzFL/6PNoE8rX/SPcQDXBJ+uRepguP4QkPCm2LBxH3FA3y+fKSiJ+AmM" crossorigin="anonymous">
 <script src="/js/matomo.js" async defer="defer"></script><link rel="stylesheet" href="/assets/css/styles.b198d3dc.css">
-<script src="/assets/js/runtime~main.0df7e22b.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.f1c32990.js" defer="defer"></script>
 <script src="/assets/js/main.fed1e091.js" defer="defer"></script>
 </head>
 <body>
@@ -47,7 +47,7 @@
 </li>
 </ol>
 <div style="text-align:left;margin-bottom:1rem"><img src="/img/cloud-wallet/getting-started-06_create_vault_light.png" alt="Name the vault and link a Chia Signer spend key" width="100%" class="theme-image-light"><img src="/img/cloud-wallet/getting-started-06_create_vault_dark.png" alt="Name the vault and link a Chia Signer spend key" width="100%" class="theme-image-dark"></div>
-<p>Use <strong>Passkey</strong> only if you do not have an iPhone or Android phone. Choose an existing passkey on this device or <strong>Add a New Passkey</strong>. If you pick your login passkey, losing it affects both signing in and signing transactions.</p>
+<p>Use <strong>Passkey</strong> only if you do not have an iPhone or Android phone. Choose an existing passkey on this device or <strong>Add a New Passkey</strong>. If you pick your login passkey, losing it affects both signing in and signing transactions: a login reset gives you a new account passkey, but the vault stays bound to the old one and must be recovered, with its recovery key unless a synced copy of the old passkey still exists. See <a class="" href="/cloud-wallet/faq/#what-if-i-lose-my-login-passkey">What if I lose my login passkey?</a> in the FAQ.</p>
 <div style="text-align:left;margin-bottom:1rem"><img src="/img/cloud-wallet/getting-started-06_passkey_spend_light.png" alt="Passkey selected as the vault spend key" width="100%" class="theme-image-light"><img src="/img/cloud-wallet/getting-started-06_passkey_spend_dark.png" alt="Passkey selected as the vault spend key" width="100%" class="theme-image-dark"></div>
 <ol start="4">
 <li class="">In the <strong>Recovery Key</strong> card, choose the key used to recover the vault if you lose your spend key. The tab starts as <strong>App (Software key)</strong> when you chose a Chia Signer spend key and that option is available, and as <strong>Recovery Phrase</strong> otherwise. Once you pick a tab or link a recovery key yourself, changing the spend key no longer changes it. <strong>App (Software key)</strong> keeps it in the Chia Signer app; its QR code appears once the spend key is linked. With <strong>Recovery Phrase</strong>, write down the 24 words, in order, and store them somewhere safe. Chia does not keep a copy, and the words are only shown once. You need them to recover the vault. See <a class="" href="/cloud-wallet/recovery/">Recovery</a>.</li>
