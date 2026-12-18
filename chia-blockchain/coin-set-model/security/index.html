@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#122957">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.13.24/dist/katex.min.css" integrity="sha384-odtC+0UGzzFL/6PNoE8rX/SPcQDXBJ+uRepguP4QkPCm2LBxH3FA3y+fKSiJ+AmM" crossorigin="anonymous">
 <script src="/js/matomo.js" async defer="defer"></script><link rel="stylesheet" href="/assets/css/styles.b198d3dc.css">
-<script src="/assets/js/runtime~main.f1c32990.js" defer="defer"></script>
-<script src="/assets/js/main.fed1e091.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.d4205e68.js" defer="defer"></script>
+<script src="/assets/js/main.91f0fcd8.js" defer="defer"></script>
 </head>
 <body>
 <svg style="display: none;"><defs>
@@ -22,7 +22,7 @@
 <p>Sometimes, it is necessary to have solution values that logistically cannot be signed, but also should not be changed. In scenarios like these, you should try to have a signed coin use announcements to assert that the coin is being spent with the correct information.</p>
 <h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="asserting">Asserting Coin Information<a href="#asserting" class="hash-link" aria-label="Direct link to Asserting Coin Information" title="Direct link to Asserting Coin Information" translate="no">​</a></h2>
 <p>Signing is how you prevent nodes from messing with your own spends, but sometimes you want to create coins that will be traded around with specific rules. As a result, you don&#x27;t know who will be spending the coin, and you don&#x27;t know if they will be honest.</p>
-<p>Using <a class="" href="/guides/chialisp-inner-puzzles/">inner puzzles</a>, you can enforce rules on your child coins by <a class="" href="/guides/chialisp-currying/">currying</a> and wrapping tree hashes. However, there are times when you also want to enforce truths about yourself or your parent.</p>
+<p>Using <a href="https://chialisp.com/chialisp-inner-puzzles/" target="_blank" rel="noopener noreferrer" class="">inner puzzles</a>, you can enforce rules on your child coins by <a href="https://chialisp.com/chialisp-currying/" target="_blank" rel="noopener noreferrer" class="">currying</a> and wrapping tree hashes. However, there are times when you also want to enforce truths about yourself or your parent.</p>
 <p>This is where the <code>ASSERT_MY_*</code> family of condition opcodes comes in. When you need information (<code>parent_coin_info</code>, <code>puzzle_hash</code>, <code>amount</code>) about your coin to use in the puzzle, it cannot always be curried in by an honest party. Sometimes, it will need to be passed in through the solution.</p>
 <p>The solution should always be treated as if it is being solved by malicious or careless parties. If any coin information is being passed in, it should be asserted with opcodes to ensure that the network, who can see that information, can confirm it.</p>
 <p>Keep in mind that <code>ASSERT_MY_COIN_ID</code> will actually implicitly assert all three of the pieces of information in a coin. The same is true of <code>ASSERT_MY_PARENT_ID</code> for parent coins, which is particularly useful since there is no such thing as <code>ASSERT_MY_PARENT_PUZZLE_HASH</code>, for example.</p>
