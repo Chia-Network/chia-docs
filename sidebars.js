@@ -364,6 +364,7 @@ module.exports = {
             'reference-client/plotting/plotting-hardware',
             'reference-client/plotting/plotting-software',
             'reference-client/plotting/plotting-compression',
+            'reference-client/plotting/plotting-setup',
             'reference-client/plotting/plotting-how-to',
             'reference-client/plotting/ssd-endurance',
             'reference-client/plotting/moving-plots',
