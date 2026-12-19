@@ -9,7 +9,7 @@ import TabItem from '@theme/TabItem';
 
 This document provides a comprehensive reference to Chia's Solver RPC API. Routes defined on `SolverRpcApi` are merged with the shared HTTP RPC routes from `RpcServer` (for example connection management, logging, version, and health checks).
 
-The Solver participates in Proof of Space 2 (PoS2) farming with V2 plots. Farmers open a **peer** connection to the solver using [`connect_to_solver`](/reference-client/rpc-reference/farmer-rpc#connect_to_solver) on the farmer RPC (typically peer port **8666**, `solver.port`). **This page documents the Solver's HTTPS JSON-RPC interface** on `solver.rpc_port` (default **8667**).
+The Solver participates in Proof of Space 2 (PoS2) farming with V2 plots. Farmers open a peer connection to the solver using `connect_to_solver` on [Farmer RPC](/reference-client/rpc-reference/farmer-rpc) (typically peer port 8666, `solver.port`). This page documents the Solver's HTTPS JSON-RPC interface on `solver.rpc_port` (default 8667).
 
 :::note Peer port versus RPC port
 
@@ -18,8 +18,7 @@ The Solver participates in Proof of Space 2 (PoS2) farming with V2 plots. Farmer
 
 :::
 
-<details>
-  <summary>Note about Windows command escaping</summary>
+<details><summary>Note about Windows command escaping</summary>
 
 This document will use Linux/MacOS RPC syntax. When running rpc commands on Windows, you'll need to escape all quotes with backslashes.
 
@@ -54,20 +53,24 @@ Options:
 
 Request Parameters: None
 
-<details>
-<summary>Example</summary>
+<details><summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc solver get_state
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
-  "started": true
+  "started": true,
+  "success": true
 }
 ```
+````
 
 </details>
 
@@ -88,15 +91,17 @@ Options:
 
 Request Parameters: None
 
-<details>
-<summary>Example</summary>
+<details><summary>Example</summary>
 
+````mdx-code-block
 ```json
 chia rpc solver get_routes
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "routes": [
@@ -116,6 +121,7 @@ Response:
   "success": true
 }
 ```
+````
 
 </details>
 
