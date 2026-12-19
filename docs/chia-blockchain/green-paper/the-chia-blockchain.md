@@ -203,7 +203,7 @@ $$
 the number of steps $t$ is the the remaining number of VDF steps in the slot, so the value ${\sf ic}_i$ will be available at the end of the slot when it's required, but not earlier
 
 $$
-t={\sf cc\_ip}_{i,0}.{\sf D}- {\sf rc\_ip}(\beta).{\sf D}
+t={\sf cc\_ip}_{i+1,0}.{\sf D}- {\sf rc\_ip}(\beta).{\sf D}
 $$
 
 :::danger Security Notice 1: Why iCC depends only on σ
