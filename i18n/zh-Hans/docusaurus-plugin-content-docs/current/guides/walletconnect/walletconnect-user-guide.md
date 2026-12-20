@@ -97,7 +97,7 @@ The link has been copied, so you are ready to set up WalletConnect in Chia's ref
 
 2. Set up Chia's testnet
 
-While it's possible to use WalletConnect on Chia's mainnet, this example will use the testnet. The primary command to convert your system to use the testnet is `chia configure -t true`. See our [testnet setup guide](/guides/chialisp-testnet-setup) for more info.
+While it's possible to use WalletConnect on Chia's mainnet, this example will use the testnet. The primary command to convert your system to use the testnet is `chia configure -t true`. See our [testnet setup guide](https://chialisp.com/chialisp-testnet-setup/) for more info.
 
 After your system has been configured to use the testnet, you can start your Chia reference wallet.
 
@@ -264,7 +264,7 @@ Click the gear icon in the lower left corner of the reference wallet, then click
 
   <br />
 
-To configure the commands that are provided to dApps, you can edit (locally) [chia-blockchain-gui/blob/main/packages/gui/src/constants/WalletConnectCommands.tsx](https://github.com/Chia-Network/chia-blockchain-gui/blob/main/packages/gui/src/constants/WalletConnectCommands.tsx). This file acts as a middle layer between the wallet and the dApp. It can also be used to control privacy settings.
+To configure the commands that are provided to dApps, you can edit (locally) [chia-blockchain-gui/blob/main/packages/gui/src/electron/commands/Commands.ts](https://github.com/Chia-Network/chia-blockchain-gui/blob/main/packages/gui/src/electron/commands/Commands.ts). This file acts as a middle layer between the wallet and the dApp. It can also be used to control privacy settings.
 
 ---
 

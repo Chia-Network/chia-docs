@@ -9,8 +9,8 @@ slug: /reference-client/install-and-setup/testnets
 
 Testnet 7 may remain active, but is no longer officially supported by Chia Network Inc.
 Testnets can be used to test the chia software with coins that have no real world value.\
-If you want to run the Chia blockchain mainnet, use the [mainnet installation](/reference-client/install-and-setup/installation) instructions.
-If you want to run the Chia blockchain mainnet, use the [mainnet installation](/reference-client/install-and-setup/installation) instructions.
+If you want to run the Chia blockchain mainnet, use the [mainnet installation](/installation) instructions.
+If you want to run the Chia blockchain mainnet, use the [mainnet installation](/docs/reference-client/install-and-setup/installation.md) instructions.
 
 :::
 
@@ -20,8 +20,8 @@ If you want to run the Chia blockchain mainnet, use the [mainnet installation](/
 
 ### 先决条件
 
-- Minimum Chia version is 2.1.0 [installed](/reference-client/install-and-setup/installation).
-- All chia processes have been stopped with `chia stop all-d`.
+- Minimum Chia version is 2.1.0 [installed](/docs/reference-client/install-and-setup/installation.md).
+- All chia processes have been stopped with `chia stop all -d`.
 
 ### Configure Chia for testnet
 
@@ -38,8 +38,6 @@ chia configure --testnet true
 
 ### (Opt) Download the official testnet db
 
-This step is optional, but it will speed up syncing with the testnet
-
 The process for using the official database snapshot torrent can be found here:
 https://docs.chia.net/reference-client/troubleshooting/node-syncing/#using-the-official-database-snapshot-torrent
 
@@ -49,11 +47,8 @@ https://docs.chia.net/reference-client/troubleshooting/node-syncing/#using-the-o
 # Start your node
 chia start farmer
 
-# Once the node has started, connect to the testnet introducer
-chia peer full_node -a testnet10-node.chia.net:58444
-
 # Check sync status
-chia show -s`
+chia show -s
 
 # Once the node is synced, you can check the wallet status
 chia wallet show
@@ -81,7 +76,7 @@ _These instructions are tailored for Linux. A similar approach could likely be f
 
 在某些情况下，您可能希望在主网上耕种的同时，在其中一个测试网络上也进行耕种，而不会将它们从主网中移除。 This is doable with a bit of extra legwork to set up unique ports for the testnet chia installation.
 
-有几个设置的选项。 有几个设置的选项。 You can either ensure you have the CHIA_ROOT set to unique values for each instance you want to run, or else run the installations on separate users. These instructions will show setting a specific CHIA_ROOT.
+有几个设置的选项。有几个设置的选项。 You can either ensure you have the CHIA_ROOT set to unique values for each instance you want to run, or else run the installations on separate users. These instructions will show setting a specific CHIA_ROOT.
 
 ### Set Up mainnet installation
 
@@ -92,47 +87,41 @@ For the mainnet installation, we will stick with the default ports and CHIA_ROOT
 :::note
 
 (Optional) Install `yq` to make editing the yaml files easier [https://github.com/mikefarah/yq#install](https://github.com/mikefarah/yq#install).\
-Alternatively, you can manually edit the ports in `config.yaml`.\
+Alternatively, you can manually edit the ports in `config.yaml`.  
 Alternatively, you can manually edit the ports in `config.yaml`.
 
 :::
 
 ```bash
 # Export the Chia root
-export CHIA_ROOT ~/.chia/testnet
+export CHIA_ROOT=~/.chia/testnet
 
 # Initialize testnet
 chia init
 
-# Configure Chia for the currently-active testnet
+# Configure Chia for the currently-active testnet.
+# This also moves the full node's peer-to-peer port from 8444 to 58444 and points
+# the farmer and wallet at it, so the full node port needs no further change.
 chia configure --testnet true
 
 # Edit the file `~/.chia/testnet/config/config.yaml` and set the following fields to the new port values.
 # Use the ports listed or choose any you desire as long as they are different than the default values for mainnet.
+# The harvester and wallet do not listen on a port of their own, so only the farmer port and the RPC ports change.
 
-yq -i '.daemon_port = 55401' ~/.chia/testnet/config/config.yaml
-yq -i '.ui.daemon_port = 55401' ~/.chia/testnet/config/config.yaml
+yq -i -y '.daemon_port = 55401' ~/.chia/testnet/config/config.yaml
+yq -i -y '.ui.daemon_port = 55401' ~/.chia/testnet/config/config.yaml
 
-yq -i '.ui.port = 8802' ~/.chia/testnet/config/config.yaml
+yq -i -y '.farmer.port = 8547' ~/.chia/testnet/config/config.yaml
+yq -i -y '.harvester.farmer_peers[0].port = 8547' ~/.chia/testnet/config/config.yaml
 
-yq -i '.farmer.port = 8547' ~/.chia/testnet/config/config.yaml
-yq -i '.full_node.farmer_peer.port = 8547' ~/.chia/testnet/config/config.yaml
-yq -i '.harvester.farmer_peer.port = 8547' ~/.chia/testnet/config/config.yaml
+yq -i -y '.full_node.rpc_port = 8800' ~/.chia/testnet/config/config.yaml
+yq -i -y '.ui.rpc_port = 8800' ~/.chia/testnet/config/config.yaml
 
-yq -i '.harvester.port = 8548' ~/.chia/testnet/config/config.yaml
-yq -i '.farmer.harvester_peer.port = 8548' ~/.chia/testnet/config/config.yaml
+yq -i -y '.farmer.rpc_port = 8571' ~/.chia/testnet/config/config.yaml
 
-yq -i '.wallet.port = 8649' ~/.chia/testnet/config/config.yaml
-yq -i '.full_node.wallet_peer.port = 8649' ~/.chia/testnet/config/config.yaml
+yq -i -y '.harvester.rpc_port = 8572' ~/.chia/testnet/config/config.yaml
 
-yq -i '.full_node.rpc_port = 8800' ~/.chia/testnet/config/config.yaml
-yq -i '.ui.rpc_port = 8800' ~/.chia/testnet/config/config.yaml
-
-yq -i '.farmer.rpc_port = 8571' ~/.chia/testnet/config/config.yaml
-
-yq -i '.harvester.rpc_port = 8572' ~/.chia/testnet/config/config.yaml
-
-yq -i '.wallet.rpc_port = 9456' ~/.chia/testnet/config/config.yaml
+yq -i -y '.wallet.rpc_port = 9456' ~/.chia/testnet/config/config.yaml
 
 # Start Chia
 chia start farmer

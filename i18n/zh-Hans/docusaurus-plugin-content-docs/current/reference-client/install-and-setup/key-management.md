@@ -11,7 +11,7 @@ It is mostly CLI focused; sorry GUI users.
 
 This solution is the most straightforward, you use only one key for everything: plotting, farming, receiving rewards, managing your wallet.
 It is the default configuration when you install chia-network for the first time.
-The CLI (or GUI) creates a new private master key on the first initialization. Show can see it's mnemonic by typing `chia keys show`.
+The CLI (or GUI) creates a new private master key on the first initialization. You can see its mnemonic by typing `chia keys show --show-mnemonic-seed`.
 
 By default, the rewards from farming will be sent to this private key's wallet address.
 
