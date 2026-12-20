@@ -11,8 +11,7 @@ This document provides a comprehensive reference to Chia's Farmer RPC API. Route
 
 For Proof of Space 2 (PoS2) farming with V2 plots, connect to a Solver peer with [`connect_to_solver`](#connect_to_solver); solver HTTP endpoints are documented under [Solver RPC](/reference-client/rpc-reference/solver-rpc).
 
-<details>
-<summary>Note about Windows command escaping</summary>
+<details><summary>Note about Windows command escaping</summary>
 
 This document will use Linux/MacOS RPC syntax. When running rpc commands on Windows, you'll need to escape all quotes with backslashes.
 
@@ -47,15 +46,17 @@ Options:
 
 Request Parameters: None
 
-<details>
-<summary>Example</summary>
+<details><summary>Example</summary>
 
-```json
+````mdx-code-block
+```bash
 chia rpc farmer get_harvesters
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "harvesters": [
@@ -88,6 +89,7 @@ Response:
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -108,15 +110,17 @@ Options:
 
 Request Parameters: None
 
-<details>
-<summary>Example</summary>
+<details><summary>Example</summary>
 
-```json
+````mdx-code-block
+```bash
 chia rpc farmer get_harvesters_summary
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "harvesters": [
@@ -138,6 +142,7 @@ Response:
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -158,23 +163,27 @@ Options:
 
 Request Parameters:
 
-| Flag      | Type       | Required | Description                                                                      |
-| :-------- | :--------- | :------- | :------------------------------------------------------------------------------- |
-| node_id   | HEX STRING | True     | This node's `node_id`, obtainable from the [get_harvesters](#get_harvesters) RPC |
-| page      | INTEGER    | True     | The page in the results sequence to list (starts with `0`)                       |
-| page_size | INTEGER    | True     | The number of entries per page to list                                           |
+| Flag                           | Type           | Required | Description                                                                                                                                           |
+| :----------------------------- | :------------- | :------- | :---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| node_id   | HEX STRING     | True     | This node's `node_id`, obtainable from the [get_harvesters](#get_harvesters) RPC                                                 |
+| page                           | INTEGER        | True     | The page in the results sequence to list (starts with `0`)                                                                         |
+| page_size | INTEGER        | True     | The number of entries per page to list                                                                                                                |
+| filter                         | LIST of STRING | False    | Only list plot paths that contain every string in this list [Default: empty list] |
+| reverse                        | BOOLEAN        | False    | List the plot paths in descending order [Default: false]                          |
 
-Note that the request parameters are automatically combined to create `PlotInfoRequestData`.
+Note that the request parameters are automatically combined to create `PlotPathRequestData`.
 
-<details>
-<summary>Example</summary>
+<details><summary>Example</summary>
 
-```json
+````mdx-code-block
+```bash
 chia rpc farmer get_harvester_plots_duplicates '{"node_id": "0xbefeeb05fa599f07c5be2b94b2d872b2516f03101ed49cc53312f086de197913", "page": 0, "page_size": 1}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "node_id": "befeeb05fa599f07c5be2b94b2d872b2516f03101ed49cc53312f086de197913",
@@ -185,6 +194,7 @@ Response:
   "total_count": 0
 }
 ```
+````
 
 </details>
 
@@ -205,23 +215,27 @@ Options:
 
 Request Parameters:
 
-| Flag      | Type       | Required | Description                                                                      |
-| :-------- | :--------- | :------- | :------------------------------------------------------------------------------- |
-| node_id   | HEX STRING | True     | This node's `node_id`, obtainable from the [get_harvesters](#get_harvesters) RPC |
-| page      | INTEGER    | True     | The page in the results sequence to list (starts with `0`)                       |
-| page_size | INTEGER    | True     | The number of entries per page to list                                           |
+| Flag                           | Type           | Required | Description                                                                                                                                           |
+| :----------------------------- | :------------- | :------- | :---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| node_id   | HEX STRING     | True     | This node's `node_id`, obtainable from the [get_harvesters](#get_harvesters) RPC                                                 |
+| page                           | INTEGER        | True     | The page in the results sequence to list (starts with `0`)                                                                         |
+| page_size | INTEGER        | True     | The number of entries per page to list                                                                                                                |
+| filter                         | LIST of STRING | False    | Only list plot paths that contain every string in this list [Default: empty list] |
+| reverse                        | BOOLEAN        | False    | List the plot paths in descending order [Default: false]                          |
 
-Note that the request parameters are automatically combined to create `PlotInfoRequestData`.
+Note that the request parameters are automatically combined to create `PlotPathRequestData`.
 
-<details>
-<summary>Example</summary>
+<details><summary>Example</summary>
 
-```json
+````mdx-code-block
+```bash
 chia rpc farmer get_harvester_plots_invalid '{"node_id": "0xbefeeb05fa599f07c5be2b94b2d872b2516f03101ed49cc53312f086de197913", "page": 0, "page_size": 1}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "node_id": "befeeb05fa599f07c5be2b94b2d872b2516f03101ed49cc53312f086de197913",
@@ -232,6 +246,7 @@ Response:
   "total_count": 0
 }
 ```
+````
 
 </details>
 
@@ -252,23 +267,27 @@ Options:
 
 Request Parameters:
 
-| Flag      | Type       | Required | Description                                                                      |
-| :-------- | :--------- | :------- | :------------------------------------------------------------------------------- |
-| node_id   | HEX STRING | True     | This node's `node_id`, obtainable from the [get_harvesters](#get_harvesters) RPC |
-| page      | INTEGER    | True     | The page in the results sequence to list (starts with `0`)                       |
-| page_size | INTEGER    | True     | The number of entries per page to list                                           |
+| Flag                           | Type           | Required | Description                                                                                                                                           |
+| :----------------------------- | :------------- | :------- | :---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| node_id   | HEX STRING     | True     | This node's `node_id`, obtainable from the [get_harvesters](#get_harvesters) RPC                                                 |
+| page                           | INTEGER        | True     | The page in the results sequence to list (starts with `0`)                                                                         |
+| page_size | INTEGER        | True     | The number of entries per page to list                                                                                                                |
+| filter                         | LIST of STRING | False    | Only list plot paths that contain every string in this list [Default: empty list] |
+| reverse                        | BOOLEAN        | False    | List the plot paths in descending order [Default: false]                          |
 
-Note that the request parameters are automatically combined to create `PlotInfoRequestData`.
+Note that the request parameters are automatically combined to create `PlotPathRequestData`.
 
-<details>
-<summary>Example</summary>
+<details><summary>Example</summary>
 
-```json
+````mdx-code-block
+```bash
 chia rpc farmer get_harvester_plots_keys_missing '{"node_id": "0xbefeeb05fa599f07c5be2b94b2d872b2516f03101ed49cc53312f086de197913", "page": 0, "page_size": 5}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "node_id": "befeeb05fa599f07c5be2b94b2d872b2516f03101ed49cc53312f086de197913",
@@ -285,6 +304,7 @@ Response:
   "total_count": 18
 }
 ```
+````
 
 </details>
 
@@ -305,23 +325,25 @@ Options:
 
 Request Parameters:
 
-| Flag      | Type       | Required | Description                                                                      |
-| :-------- | :--------- | :------- | :------------------------------------------------------------------------------- |
+| Flag                           | Type       | Required | Description                                                                                           |
+| :----------------------------- | :--------- | :------- | :---------------------------------------------------------------------------------------------------- |
 | node_id   | HEX STRING | True     | This node's `node_id`, obtainable from the [get_harvesters](#get_harvesters) RPC |
-| page      | INTEGER    | True     | The page in the results sequence to list (starts with `0`)                       |
-| page_size | INTEGER    | True     | The number of entries per page to list                                           |
+| page                           | INTEGER    | True     | The page in the results sequence to list (starts with `0`)                         |
+| page_size | INTEGER    | True     | The number of entries per page to list                                                                |
 
 Note that the request parameters are automatically combined to create `PlotInfoRequestData`.
 
-<details>
-<summary>Example</summary>
+<details><summary>Example</summary>
 
-```json
+````mdx-code-block
+```bash
 chia rpc farmer get_harvester_plots_valid '{"node_id": "0xbefeeb05fa599f07c5be2b94b2d872b2516f03101ed49cc53312f086de197913", "page": 0, "page_size": 1}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "node_id": "befeeb05fa599f07c5be2b94b2d872b2516f03101ed49cc53312f086de197913",
@@ -343,6 +365,7 @@ Response:
   "total_count": 1
 }
 ```
+````
 
 </details>
 
@@ -363,8 +386,8 @@ Options:
 
 Request Parameters:
 
-| Flag        | Type       | Required | Description                                                                               |
-| :---------- | :--------- | :------- | :---------------------------------------------------------------------------------------- |
+| Flag                             | Type       | Required | Description                                                                                                                                              |
+| :------------------------------- | :--------- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | launcher_id | HEX STRING | True     | The launcher_id from your pool, obtainable from the [get_pool_state](#get_pool_state) RPC |
 
 :::note
@@ -373,21 +396,24 @@ For a version 2 plot NFT (Pooling Protocol v2, [CHIP-59](https://github.com/Chia
 
 :::
 
-<details>
-<summary>Example</summary>
+<details><summary>Example</summary>
 
-```json
+````mdx-code-block
+```bash
 chia rpc farmer get_pool_login_link '{"launcher_id": "0x55244acf3017c2fc245020b46600827047dce8f54c982adaf95248ff2e955ad8"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "login_link": "https://asia1.pool.space/login?launcher_id=55244acf3017c2fc245020b46600827047dce8f54c982adaf95248ff2e955ad8&authentication_token=5592184&signature=a529ccabdadb2f3cdb1dcefe8f3f609ab512d5a2b871e85e779d21329f593b1d1b95f6978483c09cf414f74d239c973e19d37b676eff11d019cc1f5849cf00e1b886f2d1c1520cf41ea9b7134ce599c67b216dcaa1bb226bbcf0a799f3c88554",
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -408,15 +434,17 @@ Options:
 
 Request Parameters: None
 
-<details>
-<summary>Example</summary>
+<details><summary>Example</summary>
 
-```json
+````mdx-code-block
+```bash
 chia rpc farmer get_pool_state
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "pool_state": [
@@ -424,6 +452,12 @@ Response:
       "authentication_token_timeout": 5,
       "current_difficulty": 1,
       "current_points": 0,
+      "insufficient_partials_24h": [],
+      "insufficient_partials_since_start": 0,
+      "invalid_partials_24h": [],
+      "invalid_partials_since_start": 0,
+      "missing_partials_24h": [],
+      "missing_partials_since_start": 0,
       "next_farmer_update": 1677651891.2115443,
       "next_pool_info_update": 1677655190.955341,
       "p2_singleton_puzzle_hash": "f5daa5a0d83c6a628782a386aa1f94ff041e29c4da4b9b97f91f4d46563d8e9b",
@@ -433,12 +467,14 @@ Response:
       "points_found_24h": [],
       "points_found_since_start": 0,
       "pool_config": {
-        "launcher_id": "0x55244acf3017c2fc245020b46600827047dce8f54c982adaf95248ff2e955ad8",
-        "owner_public_key": "0xb5ab4fb9ef69ac933868ef951fe7a78557ca334ff356b8eb79790ceb18ed4687ca78b96b0144c9d507d650905d7b98d9",
-        "p2_singleton_puzzle_hash": "0xf5daa5a0d83c6a628782a386aa1f94ff041e29c4da4b9b97f91f4d46563d8e9b",
+        "key_derivation_index": 0,
+        "launcher_id": "55244acf3017c2fc245020b46600827047dce8f54c982adaf95248ff2e955ad8",
+        "owner_public_key": "b5ab4fb9ef69ac933868ef951fe7a78557ca334ff356b8eb79790ceb18ed4687ca78b96b0144c9d507d650905d7b98d9",
+        "p2_singleton_puzzle_hash": "f5daa5a0d83c6a628782a386aa1f94ff041e29c4da4b9b97f91f4d46563d8e9b",
         "payout_instructions": "716f88dcadafa320d840aad02799a500fe4d01831dab6c0a47bb61f6451ad557",
         "pool_url": "https://asia1.pool.space",
-        "target_puzzle_hash": "0x2f2c9ba1b2315d413a92b5f034fa03282ccba1767fd9ae7b14d942b969ed5d57"
+        "target_puzzle_hash": "2f2c9ba1b2315d413a92b5f034fa03282ccba1767fd9ae7b14d942b969ed5d57",
+        "version": 1
       },
       "pool_errors_24h": [
         {
@@ -449,12 +485,17 @@ Response:
           "error_code": 10,
           "error_message": "Farmer with launcher_id 55244acf3017c2fc245020b46600827047dce8f54c982adaf95248ff2e955ad8 unknown."
         }
-      ]
+      ],
+      "stale_partials_24h": [],
+      "stale_partials_since_start": 0,
+      "valid_partials_24h": [],
+      "valid_partials_since_start": 0
     }
   ],
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -475,20 +516,22 @@ Options:
 
 Request Parameters:
 
-| Flag                   | Type    | Required | Description                                                                                                                                                                                                                    |
-| :--------------------- | :------ | :------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| search_for_private_key | BOOLEAN | True     | List whether the private key (sk) is available for both the farmer and pool keys                                                                                                                                               |
+| Flag                                                                                  | Type    | Required | Description                                                                                                                                                                                                                                                                                                        |
+| :------------------------------------------------------------------------------------ | :------ | :------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| search_for_private_key | BOOLEAN | True     | List whether the private key (sk) is available for both the farmer and pool keys                                                                                                                                                                                                                |
 | max_ph_to_search       | INTEGER | False    | The maximum number of puzzle hashes to search [Default: 500] If the wallet's derivation index is large, this number may be insufficient to locate the correct puzzle hashes. In this case, you may need to increase this value |
 
-<details>
-<summary>Example</summary>
+<details><summary>Example</summary>
 
-```json
+````mdx-code-block
+```bash
 chia rpc farmer get_reward_targets '{"search_for_private_key": false}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "farmer_target": "xch1xdm7s8fq4kdrq28lulnhxcxq8h6gcsf0y5j643vqx4ec3z9dhq7sqxsa9j",
@@ -496,6 +539,29 @@ Response:
   "success": true
 }
 ```
+````
+
+When `search_for_private_key` is `true`, the response also includes `have_farmer_sk` and `have_pool_sk`. Each is `true` when one of the private keys in your keychain owns that target address; the farmer searches up to `max_ph_to_search` puzzle hashes per key.
+
+````mdx-code-block
+```bash
+chia rpc farmer get_reward_targets '{"search_for_private_key": true}'
+```
+````
+
+Response:
+
+````mdx-code-block
+```json
+{
+  "farmer_target": "xch1xdm7s8fq4kdrq28lulnhxcxq8h6gcsf0y5j643vqx4ec3z9dhq7sqxsa9j",
+  "have_farmer_sk": true,
+  "have_pool_sk": true,
+  "pool_target": "xch1xdm7s8fq4kdrq28lulnhxcxq8h6gcsf0y5j643vqx4ec3z9dhq7sqxsa9j",
+  "success": true
+}
+```
+````
 
 </details>
 
@@ -524,10 +590,10 @@ Options:
 
 Request Parameters:
 
-| Flag | Type    | Required | Description                               |
-| :--- | :------ | :------- | :---------------------------------------- |
-| host | STRING  | True     | Hostname or IP address of the solver peer |
-| port | INTEGER | True     | Port of the solver (`peer_server_port`)   |
+| Flag | Type    | Required | Description                                                |
+| :--- | :------ | :------- | :--------------------------------------------------------- |
+| host | STRING  | True     | Hostname or IP address of the solver peer                  |
+| port | INTEGER | True     | Port of the solver (`peer_server_port`) |
 
 :::note
 
@@ -535,29 +601,34 @@ Use `port` as the solver **peer** listening port (`solver.port` in `config.yaml`
 
 :::
 
-<details>
-<summary>Example</summary>
+<details><summary>Example</summary>
 
-```json
+````mdx-code-block
+```bash
 chia rpc farmer connect_to_solver '{"host": "127.0.0.1", "port": 8666}'
 ```
+````
 
-Response (success):
+Response:
 
+````mdx-code-block
 ```json
 {
   "success": true
 }
 ```
+````
 
 Response (could not connect):
 
+````mdx-code-block
 ```json
 {
   "success": false,
   "error": "Could not connect to solver at 127.0.0.1:8666"
 }
 ```
+````
 
 </details>
 
@@ -578,15 +649,17 @@ Options:
 
 Request Parameters: None
 
-<details>
-<summary>Example</summary>
+<details><summary>Example</summary>
 
-```json
+````mdx-code-block
+```bash
 chia rpc farmer get_routes
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "routes": [
@@ -619,6 +692,7 @@ Response:
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -639,19 +713,21 @@ Options:
 
 Request Parameters:
 
-| Flag    | Type       | Required | Description                                                                            |
-| :------ | :--------- | :------- | :------------------------------------------------------------------------------------- |
+| Flag                         | Type       | Required | Description                                                                            |
+| :--------------------------- | :--------- | :------- | :------------------------------------------------------------------------------------- |
 | sp_hash | HEX STRING | True     | The hash of a signage point, listed as `pos_ss_cc_challenge_hash` in the block details |
 
-<details>
-<summary>Example</summary>
+<details><summary>Example</summary>
 
-```json
+````mdx-code-block
+```bash
 chia rpc farmer get_signage_point '{"sp_hash": "0xd1d48067e1a355e69808201db516008c3d71c88d8c07fcee7c790f725e56e9ac"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "proofs": [],
@@ -666,6 +742,7 @@ Response:
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -686,79 +763,80 @@ Options:
 
 Request Parameters: None
 
-<details>
-<summary>Example</summary>
+<details><summary>Example</summary>
 
-```json
+````mdx-code-block
+```bash
 chia rpc farmer get_signage_points
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
-    "signage_points": [
-        {
-            "proofs": [],
-            "signage_point": {
-                "challenge_chain_sp": "0xe7bff062bcddd480852422d6e1db0af6ff8db96959dd06300cb6f9768ac62fc9",
-                "challenge_hash": "0xdce6ce932f790f1846e7875ac9899036920672ec38f542ea148f5718a56870bd",
-                "difficulty": 1992,
-                "reward_chain_sp": "0x217cb43d129f0576d5e0aeb6dd4946c2786619b8cbd4ca0f784357862e1bef45",
-                "signage_point_index": 39,
-                "sub_slot_iters": 147849216
-            }
-        },
-        {
-            "proofs": [],
-            "signage_point": {
-                "challenge_chain_sp": "0x98fefcd637299a9d7fb923b68adcac0f5ead98d7f76e1cbc629c9498b80a4ce7",
-                "challenge_hash": "0xdce6ce932f790f1846e7875ac9899036920672ec38f542ea148f5718a56870bd",
-                "difficulty": 1992,
-                "reward_chain_sp": "0xea03892b3ff17926ec55f9b002c5a57b399cc3150d847db44165fae2d1d016c2",
-                "signage_point_index": 40,
-                "sub_slot_iters": 147849216
-            }
-        },
-        {
-            "proofs": [],
-            "signage_point": {
-                "challenge_chain_sp": "0x94157672db825df25a3d9d6860785716c3a01678430ba92a7aaaa5d8b2ab81df",
-                "challenge_hash": "0xdce6ce932f790f1846e7875ac9899036920672ec38f542ea148f5718a56870bd",
-                "difficulty": 1992,
-                "reward_chain_sp": "0xd23c76d3d308b58657a2b6d847056d607aa0bd474ab6049b0ddf83f9f3ccfbec",
-                "signage_point_index": 41,
-                "sub_slot_iters": 147849216
-            }
-        },
-...
-...
-        {
-            "proofs": [],
-            "signage_point": {
-                "challenge_chain_sp": "0xe213a89280cb67644a196e84d16241117844e31f4b7eac199c6743adc37b0282",
-                "challenge_hash": "0x2544de1fe6a12f6cd11241accf858a29fc5d8540d78afb8f872798533a51043b",
-                "difficulty": 1992,
-                "reward_chain_sp": "0xa4e51e9db27b1594c38cac43d86bcb58db5e3fe3b8623325526369ca61558fe0",
-                "signage_point_index": 38,
-                "sub_slot_iters": 147849216
-            }
-        },
-        {
-            "proofs": [],
-            "signage_point": {
-                "challenge_chain_sp": "0xed7eb2541620e7fdf77233a8ea2b31eceb1ccb79be04c090da03b8a9debc5569",
-                "challenge_hash": "0x2544de1fe6a12f6cd11241accf858a29fc5d8540d78afb8f872798533a51043b",
-                "difficulty": 1992,
-                "reward_chain_sp": "0x00ea6a98f662e1d5b3187c8fbec1a68aae048a9eb790cdac2e8383b6dfdffc29",
-                "signage_point_index": 39,
-                "sub_slot_iters": 147849216
-            }
-        }
-    ],
-    "success": true
+  "signage_points": [
+    {
+      "proofs": [],
+      "signage_point": {
+        "challenge_chain_sp": "0xe7bff062bcddd480852422d6e1db0af6ff8db96959dd06300cb6f9768ac62fc9",
+        "challenge_hash": "0xdce6ce932f790f1846e7875ac9899036920672ec38f542ea148f5718a56870bd",
+        "difficulty": 1992,
+        "reward_chain_sp": "0x217cb43d129f0576d5e0aeb6dd4946c2786619b8cbd4ca0f784357862e1bef45",
+        "signage_point_index": 39,
+        "sub_slot_iters": 147849216
+      }
+    },
+    {
+      "proofs": [],
+      "signage_point": {
+        "challenge_chain_sp": "0x98fefcd637299a9d7fb923b68adcac0f5ead98d7f76e1cbc629c9498b80a4ce7",
+        "challenge_hash": "0xdce6ce932f790f1846e7875ac9899036920672ec38f542ea148f5718a56870bd",
+        "difficulty": 1992,
+        "reward_chain_sp": "0xea03892b3ff17926ec55f9b002c5a57b399cc3150d847db44165fae2d1d016c2",
+        "signage_point_index": 40,
+        "sub_slot_iters": 147849216
+      }
+    },
+    {
+      "proofs": [],
+      "signage_point": {
+        "challenge_chain_sp": "0x94157672db825df25a3d9d6860785716c3a01678430ba92a7aaaa5d8b2ab81df",
+        "challenge_hash": "0xdce6ce932f790f1846e7875ac9899036920672ec38f542ea148f5718a56870bd",
+        "difficulty": 1992,
+        "reward_chain_sp": "0xd23c76d3d308b58657a2b6d847056d607aa0bd474ab6049b0ddf83f9f3ccfbec",
+        "signage_point_index": 41,
+        "sub_slot_iters": 147849216
+      }
+    },
+    {
+      "proofs": [],
+      "signage_point": {
+        "challenge_chain_sp": "0xe213a89280cb67644a196e84d16241117844e31f4b7eac199c6743adc37b0282",
+        "challenge_hash": "0x2544de1fe6a12f6cd11241accf858a29fc5d8540d78afb8f872798533a51043b",
+        "difficulty": 1992,
+        "reward_chain_sp": "0xa4e51e9db27b1594c38cac43d86bcb58db5e3fe3b8623325526369ca61558fe0",
+        "signage_point_index": 38,
+        "sub_slot_iters": 147849216
+      }
+    },
+    {
+      "proofs": [],
+      "signage_point": {
+        "challenge_chain_sp": "0xed7eb2541620e7fdf77233a8ea2b31eceb1ccb79be04c090da03b8a9debc5569",
+        "challenge_hash": "0x2544de1fe6a12f6cd11241accf858a29fc5d8540d78afb8f872798533a51043b",
+        "difficulty": 1992,
+        "reward_chain_sp": "0x00ea6a98f662e1d5b3187c8fbec1a68aae048a9eb790cdac2e8383b6dfdffc29",
+        "signage_point_index": 39,
+        "sub_slot_iters": 147849216
+      }
+    }
+  ],
+  "success": true
 }
 ```
+````
 
 </details>
 
@@ -779,25 +857,28 @@ Options:
 
 Request Parameters:
 
-| Flag                | Type       | Required | Description                                                                               |
-| :------------------ | :--------- | :------- | :---------------------------------------------------------------------------------------- |
+| Flag                                     | Type       | Required | Description                                                                                                                                              |
+| :--------------------------------------- | :--------- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | launcher_id         | HEX STRING | True     | The launcher_id from your pool, obtainable from the [get_pool_state](#get_pool_state) RPC |
-| payout_instructions | HEX STRING | True     | The puzzle hash to be used as the new `payout_instructions`                               |
+| payout_instructions | HEX STRING | True     | The puzzle hash to be used as the new `payout_instructions`                                                                                              |
 
-<details>
-<summary>Example</summary>
+<details><summary>Example</summary>
 
-```json
+````mdx-code-block
+```bash
 chia rpc farmer set_payout_instructions '{"launcher_id": "0x55244acf3017c2fc245020b46600827047dce8f54c982adaf95248ff2e955ad8", "payout_instructions": "19d5a0c14e294e48451959819e8c7407c1a06f4f81c69a943ac86433a9ff29e6"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "success": true
 }
 ```
+````
 
 </details>
 
@@ -818,36 +899,42 @@ Options:
 
 Request Parameters:
 
-| Flag          | Type       | Required | Description                  |
-| :------------ | :--------- | :------- | :--------------------------- |
-| farmer_target | HEX STRING | False    | Set the farmer reward target |
-| pool_target   | HEX STRING | False    | Set the pool reward target   |
+| Flag                               | Type   | Required | Description                                                                                      |
+| :--------------------------------- | :----- | :------- | :----------------------------------------------------------------------------------------------- |
+| farmer_target | STRING | False    | The xch address (bech32m, starts with `xch1`) that receives the farmer reward |
+| pool_target   | STRING | False    | The xch address (bech32m, starts with `xch1`) that receives the pool reward   |
 
-<details>
-<summary>Example</summary>
+<details><summary>Example</summary>
 
 Set both targets:
 
-```json
+````mdx-code-block
+```bash
 chia rpc farmer set_reward_targets '{"farmer_target": "xch1zuedypasfgpa6ltz9nylfyw58js9v88h8g004nd2pcnw3ypv3descqnxpr", "pool_target": "xch1r826ps2w998ys3getxqearr5qlq6qm60s8rf49p6epjr820l98nqm705cx"}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "success": true
 }
 ```
+````
 
 Verify that the targets have been set:
 
-```json
+````mdx-code-block
+```bash
  chia rpc farmer get_reward_targets '{"search_for_private_key": false}'
 ```
+````
 
 Response:
 
+````mdx-code-block
 ```json
 {
   "farmer_target": "xch1zuedypasfgpa6ltz9nylfyw58js9v88h8g004nd2pcnw3ypv3descqnxpr",
@@ -855,6 +942,7 @@ Response:
   "success": true
 }
 ```
+````
 
 </details>
 

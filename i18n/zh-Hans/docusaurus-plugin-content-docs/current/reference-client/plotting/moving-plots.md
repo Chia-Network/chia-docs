@@ -3,7 +3,7 @@ title: 移动地块
 slug: /reference-client/plotting/moving-plots
 ---
 
-地块以文件形式存储。 它们可以从一个目录移动到另一个目录，甚至可以移动到另一台机器(操作系统无关紧要)。 Back in 2021, plots took many hours to create with the original ChiaPoS plotter. A typical plotting process went something like this: A typical plotting process went something like this:
+地块以文件形式存储。它们可以从一个目录移动到另一个目录，甚至可以移动到另一台机器(操作系统无关紧要)。 Back in 2021, plots took many hours to create with the original ChiaPoS plotter. A typical plotting process went something like this: A typical plotting process went something like this:
 
 1. ChiaPoS Phases 1-3: Create a plot on an SSD (1-8 hours)
 2. ChiaPoS Phase 4: Move the new plot to an HDD (10-15 minutes)
@@ -15,6 +15,8 @@ However, with the release of newer plotters such as BladeBit CUDA, it now only t
 Luckily, a few community members have created scripts to automate the plot-moving process. This page will show you how to use these tools. If you still prefer a manual process, we will cover that as well. This page will show you how to use these tools. If you still prefer a manual process, we will cover that as well.
 
 ## Automated
+
+Two community scripts move finished plots off the plotting SSD for you: Plow moves plots to a set of HDDs as they are created, and Plotman manages the whole plotting pipeline, including moving plots.
 
 ### Plow
 
@@ -67,10 +69,16 @@ chia keys show --show-mnemonic-seed
 
 在GUI中，您可以通过注销并在钱包上点击选项按钮来完成此操作。 Click **Details** and reveal the seed phrase.
 
-接下来，通过GUI或使用以下命令在新机器上导入助记词：
+Next, import the mnemonic phrase on the new machine through the GUI or by using the following command, then paste the 24 words at the prompt:
 
 ```bash
-chia keys add 'mnemonic'
+chia keys add
+```
+
+If you saved the mnemonic phrase to a file, pass the file instead of typing the phrase at the prompt:
+
+```bash
+chia keys add -f /path/to/mnemonic.txt
 ```
 
 最后，您需要将地块移动到新机器并将该目录添加到配置中。

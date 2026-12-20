@@ -11,16 +11,18 @@ Several Chia plotters are now available. The output (a plot) will be nearly iden
 
 The four families of plotters include:
 
-- BladeBit -- developed by Chia Network Inc.
-- DrPlotter -- developed by DrNick and supported by Chia Network Inc.
-- madMAx -- developed external to CNI
-- ChiaPoS -- the original plotter, developed by CNI
+- **BladeBit:** developed by Chia Network Inc.
+- **DrPlotter:** developed by DrNick and supported by Chia Network Inc.
+- **madMAx:** developed external to CNI
+- **ChiaPoS:** the original plotter, developed by CNI
 
 This page provides details about the plotters that exist within each of these families.
 
 ---
 
 ## Plotters
+
+Each section below covers one plotter: what it can plot, what it needs and how to run it, where known, with some notes on how it compares with the others. The plotters bundled with Chia are run with `chia plotters`; DrPlotter, Gigahorse and the standalone BladeBit build are installed separately, and the standalone BladeBit section covers only the install.
 
 ### BladeBit CUDA
 
@@ -46,7 +48,7 @@ Requirements
 More info
 
 - The newest BladeBit plotter, designed to work with CUDA-class GPUs
-- Creates compressed plots, up to C9 (75.2 GB)
+- Creates compressed plots, up to C9 (75.2 GiB)
 - The fastest Chia plotter for most hardware architectures that meet the minimum specs
 - The 256 GB version creates plots entirely in memory, so no temp disk is needed
 - Open-source, freely available, no dev fee

@@ -17,23 +17,23 @@ You can mix and match plots with different compression levels. For example, you 
 
 As a reminder, BladeBit CUDA and BladeBit RAM are plotters supported by CNI that are capable of creating compressed plots. Whenever we mention compression levels, we are referring to those defined by BladeBit. (Many people have also used the third-party <a href="https://github.com/madMAx43v3r/chia-gigahorse">GigaHorse</a> plotter by madMAx. This plotter uses a similar nomenclature for its compression levels, but they have different definitions.) Whenever we mention compression levels, we are referring to those defined by BladeBit. (Many people have also used the third-party [GigaHorse](https://github.com/madMAx43v3r/chia-gigahorse) plotter by madMAx. This plotter uses a similar nomenclature for its compression levels, but they have different definitions.)
 
-The next sections list three methods to determine the compression level that will work best for your farm, starting with the most general and ending with the most specific for your own hardware.
+The next sections list four methods to determine the compression level that will work best for your farm, starting with the most general and ending with the most specific for your own hardware.
 
 ### Compression table
 
 You can use the following table as a basic guide for choosing a compression level. You can use the following table as a basic guide for choosing a compression level. It assumes BladeBit CUDA was used to create K32 plots:
 
-| <br />Level | Size <br />(GiB) | Relative <br />Size | Reward <br />Increase | Min Spec <br /> Harvester |
-| :---------- | :--------------- | :------------------ | :-------------------- | :------------------------ |
-| C0          | 101.4            | 100%                | 0%                    | Pi 4                      |
-| C1          | 87.5             | 86.3%               | 15.9%                 | Pi 4                      |
-| C2          | 86.0             | 84.8%               | 17.9%                 | Pi 4                      |
-| C3          | 84.5             | 83.3%               | 20.0%                 | Pi 4                      |
-| C4          | 82.9             | 81.8%               | 22.3%                 | Desktop CPU               |
-| C5          | 81.3             | 80.2%               | 24.7%                 | Fast CPU                  |
-| C6          | 79.6             | 78.5%               | 27.4%                 | Fast CPU                  |
-| C7          | 78.0             | 76.9%               | 29.8%                 | GPU                       |
-| C9          | 75.2             | 74.2%               | 34.8%                 | GPU                       |
+| <br />Level | Size <br />(GiB) | Relative <br />Size   | Reward <br />Increase | Min Spec <br /> Harvester |
+| :---------- | :---------------------------------- | :-------------------- | :-------------------- | :------------------------ |
+| C0          | 101.4               | 100%                  | 0%                    | Pi 4                      |
+| C1          | 87.5                | 86.3% | 15.9% | Pi 4                      |
+| C2          | 86.0                | 84.8% | 17.9% | Pi 4                      |
+| C3          | 84.5                | 83.3% | 20.0% | Pi 4                      |
+| C4          | 82.9                | 81.8% | 22.3% | Desktop CPU               |
+| C5          | 81.3                | 80.2% | 24.7% | Fast CPU                  |
+| C6          | 79.6                | 78.5% | 27.4% | Fast CPU                  |
+| C7          | 78.0                | 76.9% | 29.8% | GPU                       |
+| C9          | 75.2                | 74.2% | 34.8% | GPU                       |
 
 The right column (Min Spec Harvester) shows the minimum type of computer required for harvesting at each compression level, where:
 
@@ -93,8 +93,8 @@ The simulator will only work with compressed plots.
 
 The simulator can also be configured to run a real-time simulation against a farm of any given size. This will give you a much better idea of how your system will perform on mainnet. To activate this mode, use the following flags: This will give you a much better idea of how your system will perform on mainnet. To activate this mode, use the following flags:
 
-- `--power <time>` -- The number of seconds the simulation will run
-- `--size <size>` -- The size of the farm to simulate
+- `--power <time>`: The number of seconds the simulation will run
+- `--size <size>`: The size of the farm to simulate
 
 Every 9.375 seconds, a new simulated signage point will be received, and a number of simulated plots will be decompressed based on the value of `--size`. For example, the following command will simulate running a 1 PB farm for ten minutes:
 
