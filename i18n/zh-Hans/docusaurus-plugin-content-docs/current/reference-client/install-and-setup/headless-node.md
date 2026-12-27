@@ -15,6 +15,8 @@ The following instructions are for a Linux-based farmer (daemon host) and Window
 
 ## On the daemon host
 
+Two changes are needed on the machine that runs the daemon: bind it to a network address and open its port, then copy its certificates for the GUI host.
+
 ### Expose the daemon to the network
 
 In `config.yaml`, change `self_hostname` from `localhost` to `0.0.0.0`. This binds the daemon to all IPv4 addresses on the local machine.
@@ -36,13 +38,15 @@ To secure their connection, the GUI will need the daemon's certificates. Copy th
 
 ## On the GUI host
 
+On the machine that runs the GUI, install the daemon's certificates and point the `ui` section of `config.yaml` at the remote daemon.
+
 ### Reference the daemon's cert files
 
 Place the daemon's cert files, copied earlier, in the following location:
 
 ```bash
-~/.chia/mainnet/config/ssl/ui/
-~/.chia/mainnet/config/ssl/ui/
+~/.chia/mainnet/config/ssl/ui/private_daemon.crt
+~/.chia/mainnet/config/ssl/ui/private_daemon.key
 ```
 
 Find the `ui` section in `config.yaml` and specify the following settings:
@@ -59,6 +63,8 @@ daemon_ssl:
 
 ## GUI Client
 
+If the GUI does not connect, first check that it reads the right config file and finds the daemon's certificates.
+
 ### Can the GUI find the config folder?
 
 The first thing to check is that the daemon's websocket URI shows up on the title bar. It should look like this:
@@ -72,6 +78,8 @@ Make sure there isn't a [syntax error](https://yamlchecker.com/) in config.yaml.
 Double check that in the `ui` section the crt and key paths are correct. It _shouldn't_ point to the folder where the local certs are stored. It has to point to the folder where you copied the daemon's certs.
 
 ## Connectivity
+
+If the GUI's config is correct, check that the daemon is reachable over the network: its bind address, the firewall, and whether another service holds its port.
 
 ### Has the daemon been bound to a routable IP address?
 

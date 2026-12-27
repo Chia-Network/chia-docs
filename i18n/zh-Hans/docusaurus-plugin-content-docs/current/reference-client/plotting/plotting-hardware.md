@@ -19,7 +19,7 @@ The rest of this page only pertains to the original proof format.
 
 ## Cost/time tradeoffs
 
-生成地块需要计算资源，计算资源越多，生成地块时间越快。 With that in mind, it may be tempting to run out and buy the fastest computer you can find for plotting. But first, you should consider a few important points, and answer some related questions: But first, you should consider a few important points, and answer some related questions:
+Plotting requires compute: the more compute, the faster the plot time. With that in mind, it may be tempting to run out and buy the fastest computer you can find for plotting. But first, you should consider a few important points, and answer some related questions: But first, you should consider a few important points, and answer some related questions:
 
 - Most computers made within the last decade can be used to create Chia plots.
   - Do you already own a computer that is not being heavily used?
@@ -67,13 +67,13 @@ The **BladeBit CUDA** plotter requires an NVIDIA GPU with CUDA capability 5.2 an
 
 The following table lists the general plotter types, along with their requirements, for creating k32 plots:
 
-| Processor +<br/>Storage | Plotter <br/> Name(s)                    | Chia <br/> Version | Comp.<br/>Plots | Compute | Temp<br/>Disk<br/>(GB) | RAM<br/>(GB) | Plot<br/>Times<br/>(min.) |
-| :---------------------- | :--------------------------------------- | :----------------- | :-------------- | :------ | :--------------------- | :----------- | :------------------------ |
-| **GPU +<br/> RAM**      | BladeBit CUDA                            | 2.0                | Yes             | GPU     | None                   | 256          | 1-3                       |
-| **GPU +<br/> SSD**      | BladeBit CUDA                            | 2.1                | Yes             | GPU     | 180                    | 128          | 3-5                       |
-| **CPU +<br/> RAM**      | BladeBit RAM                             | 2.0                | Yes             | CPU     | None                   | 416          | 2-5                       |
-| **CPU +<br/> SSD**      | Bladebit Disk <br/> madMAx <br/> ChiaPoS | 2.0                | No              | CPU     | 512                    | 4            | 15-60                     |
-| **CPU +<br/> HDD**      | Bladebit Disk <br/> madMAx <br/> ChiaPoS | 2.0                | No              | CPU     | 512                    | 4            | > 60                      |
+| Processor +<br/>Storage | Plotter <br/> Name(s) | Chia <br/> Version  | Comp.<br/>Plots | Compute | Temp<br/>Disk<br/>(GB) | RAM<br/>(GB) | Plot<br/>Times<br/>(min.) |
+| :---------------------- | :--------------------------------------- | :------------------ | :------------------------------ | :------ | :---------------------------------------- | :------------------------------ | :----------------------------------------------------------- |
+| **GPU +<br/> RAM**      | BladeBit CUDA                            | 2.0 | Yes                             | GPU     | None                                      | 256                             | 1-3                                                          |
+| **GPU +<br/> SSD**      | BladeBit CUDA                            | 2.1 | Yes                             | GPU     | 180                                       | 128                             | 3-5                                                          |
+| **CPU +<br/> RAM**      | BladeBit RAM                             | 2.0 | Yes                             | CPU     | None                                      | 416                             | 2-5                                                          |
+| **CPU +<br/> SSD**      | Bladebit Disk <br/> madMAx <br/> ChiaPoS | 2.0 | No                              | CPU     | 512                                       | 4                               | 15-60                                                        |
+| **CPU +<br/> HDD**      | Bladebit Disk <br/> madMAx <br/> ChiaPoS | 2.0 | No                              | CPU     | 512                                       | 4                               | > 60                                                         |
 
 :::note
 
@@ -94,6 +94,8 @@ The rest of this page will list a few decent configurations, depending on your b
 
 ## Compressed plotting systems
 
+This section covers the hardware and software you need to create compressed plots with the BladeBit plotters included with Chia. It starts with the minimum requirements, then lists the configurations that have been tested the most.
+
 ### Required
 
 The following hardware and software components are required for creating compressed plots:
@@ -106,11 +108,11 @@ For BladeBit CUDA plotting:
 - At least 8GB of vRAM
 - A 64-bit CPU (Intel x86, AMD x86, or arm64)
 - System RAM
-  - **Experimental** RAM + disk plotting: at least 16 GB (only available with the [standalone version](https://github.com/Chia-Network/bladebit/) of BladeBit)
-  - Fully supported RAM + disk plotting: at least 128 GB
+  - **Experimental** RAM + disk plotting: at least 16 GB, Linux only. Use the `--disk-16` option of `chia plotters bladebit cudaplot` (available since Chia 2.1.0) together with `--tmp_dir` (`--tmp_dir2` defaults to the same directory). BladeBit exits with an error if you use this mode on Windows. Because the mode is still under development, check every plot it creates with [`chia plots check`](/reference-client/cli-reference/plots-cli#plots-check). See the [plotter CLI reference](/reference-client/cli-reference/plotter-cli#cudaplot) for the full notes
+  - Fully supported RAM + disk plotting: at least 128 GB. Use the `--disk-128` option of `chia plotters bladebit cudaplot`
   - RAM only: at least 256 GB
 
-For BladeBit Disk plotting:
+For BladeBit RAM plotting:
 
 - At least 416 GB of system RAM
 - A 64-bit CPU (Intel x86, AMD x86, or arm64)
@@ -122,22 +124,30 @@ For BladeBit Disk plotting:
 ### Most tested
 
 A wide range of hardware and software configurations that meet the above requirements could potentially be used for creating compressed plots.
-The following setups have received the most testing scruitiny. The further your system strays from these setups, the more likely you are to encounter problems.
+The following setups have received the most testing scrutiny. The further your system strays from these setups, the more likely you are to encounter problems.
 Unfortunately, we may not be able to offer support if your machine does not fall within these parameters.
 
 Operating Systems
 
-- Ubuntu 20.04.6 LTS
-- Ubuntu 22.04.02 LTS
-- Ubuntu 23.04
-- RHEL 7.4
-- RHEL 8.7
-- RHEL 9.1
-- Windows 10 version 22H2
-- Windows 11 version 21H2
-- Windows 11 version 22H2
-- Windows Server 2022
-- Windows Server 2019 (version 1809)
+[Ubuntu](https://ubuntu.com/about/release-cycle)
+
+- Ubuntu 22.04 LTS (until May 2027)
+- Ubuntu 24.04 LTS (until May 2029)
+- Ubuntu 26.04 LTS (until May 2031)
+
+[Red Hat Enterprise Linux](https://access.redhat.com/support/policy/updates/errata_legacy#Planning_Guides)
+
+- RHEL 8.10 (until 3Q 2029)
+- RHEL 9.10 (until 2Q 2032)
+- RHEL 10.3 - 10.9 (until 2027-30)
+- RHEL 10.10 (until 2Q 2035)
+
+[Windows](https://en.wikipedia.org/wiki/List_of_Microsoft_Windows_versions)
+
+- Windows 11 version 25H2 (until 12 Oct 2027)
+- Windows 11 version 26H1 (until 14 Mar 2028)
+- Windows Server 2022 (until 14 Oct 2031)
+- Windows Server 2025 (Until 14 Nov 2034)
 
 Systems
 
@@ -200,7 +210,7 @@ Daily plot capacity: 60-95 TB
 Most Chia farmers will want to create compressed plots. However, some will opt for uncompressed plots, including those who: However, some will opt for uncompressed plots, including those who:
 
 - Intend to keep their farm small
-- Are not be primarily motivated by profit
+- Are not primarily motivated by profit
 - Do not want to spend any money on plotting hardware
 - Pay a high amount for electricity, such that creating compressed plots is not economically justifiable
 

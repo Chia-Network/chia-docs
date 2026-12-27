@@ -13,16 +13,16 @@ The fastest plot creation is done completely in memory, but requires a server wi
   </figcaption>
 </div>
 
-衡量SSD耐久性的度量标准是以一定的工作负载为基础的写入总量，即TBW。 一般来说，工作负载是根据JEDEC组织的JESD219工作负载来定义的。 An SSD can still plot well beyond meeting its rated TBW limit, because UBER can be measured (when seeing host errors) and retention is not required (Chia plotting requires temporary or ephemeral storage).
+衡量SSD耐久性的度量标准是以一定的工作负载为基础的写入总量，即TBW。一般来说，工作负载是根据JEDEC组织的JESD219工作负载来定义的。 An SSD can still plot well beyond meeting its rated TBW limit, because UBER can be measured (when seeing host errors) and retention is not required (Chia plotting requires temporary or ephemeral storage).
 
-| 地块生成程序        | 缓存/内存磁盘 | K=32的写入次数 |
-| ------------------- | ------------- | -------------- |
-| Chiapos beta (2020) | 0             | 1.8 TBW        |
-| Chiapos 2021        | 0             | 1.4 TBW        |
-| madMAx Chia_plot    | 0             | 1.43 TBW       |
-| madMAx Chia_plot    | 110G          | 0.396 TBW      |
-| Bladebit Disk       | 0             | 1.225 TBW      |
-| Bladebit Disk       | \>99G         | 0.381 TBW      |
+| 地块生成程序                                 | 缓存/内存磁盘 | K=32的写入次数                 |
+| -------------------------------------- | ------- | ------------------------- |
+| Chiapos beta (2020) | 0       | 1.8 TBW   |
+| Chiapos 2021                           | 0       | 1.4 TBW   |
+| madMAx Chia_plot  | 0       | 1.43 TBW  |
+| madMAx Chia_plot  | 110G    | 0.396 TBW |
+| Bladebit Disk                          | 0       | 1.225 TBW |
+| Bladebit Disk                          | \>99G  | 0.381 TBW |
 
 Consumer NVMe SSDs are generally not recommended due to their lower endurance, and they often employ caching algorithms to faster media (SLC, or single level cell) for great bursty performance. They do not perform well under heavy workload sustained I/O. 虽然有一些高性能的消费级NVMe SSD可以提供出色的生成地块性能，但较低的TBW将导致更快的磨损。 They do not perform well under heavy workload sustained I/O.
 虽然有一些高性能的消费级NVMe SSD可以提供出色的生成地块性能，但较低的TBW将导致更快的磨损。
@@ -34,15 +34,17 @@ You can learn more about SSD endurance from this [SNIA whitepaper from JM](https
 ## 计算
 
 - NAND P/E循环=在NANDcell耗尽之前NAND可以执行的编程/擦除周期的数量。 NAND以页面为单位编程(写入)和块为单位擦除(包含许多页面)
-- 磨损 - SSD不再满足UBER(uncorrectable bit error rate,不可纠正位错误率)、保持(在关机状态下安全存储数据的时间)、故障率或用户容量
+- Wearing out: SSD no longer meeting UBER (uncorrectable bit error rate), retention (keeping data safe while powered off), failure rate, or user capacity
 - UBER = 数据错误数量/读取的位数
 - WAF(Write Amplification Factor，写放大因子)= NAND写入/主机写入
-- TBW或PBW – 在耐久性耗尽之前主机写入SSD的量
+- TBW or PBW: amount of host writes to SSD before wearing out
 - TBW = 驱动器容量 \* 周期数 / WAF
 - DWPD(drive writes per day，每天驱动写入次数)：在保修期内(通常为5年)每天可以向设备写入的数据量，而不会磨损
 - DWPD = TBW/365/5/驱动器容量
 
 ## 在Linux中监控耐久性
+
+Each drive type reports its wear through a different interface. The commands below read the endurance counters for NVMe, SATA and SAS drives.
 
 ### NVMe
 
@@ -60,9 +62,9 @@ This is how to read the amount of writes that the drive has actually done:
 sudo nvme smart-log /dev/nvme0 | grep data_units_written
 ```
 
-Bytes written = output _ 1000 _ 512B
+Bytes written = output \* 1000 \* 512 B
 
-TBW = 输出 _ 1000 _ 512B / (1000^4) 或 (1024^4)
+TBW = output \* 1000 \* 512 B / (1000^4) or (1024^4)
 
 要找出NAND写入量，需要使用NVMe-CLI的供应商插件。
 

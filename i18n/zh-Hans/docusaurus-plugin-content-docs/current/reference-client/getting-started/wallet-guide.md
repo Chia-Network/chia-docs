@@ -64,7 +64,7 @@ If someone obtains a copy of these words, they can steal your entire wallet, inc
 
 You will be taken to your wallet, which will show a zero-XCH balance. There will be a round icon in the upper-right corner for the wallet sync status:
 
-- Wallet -- this icon will appear yellow at first. Your wallet will attempt to connect to three peers for syncing. It should be synced within a few seconds, at which point the icon will turn green.
+- **Wallet:** this icon will appear yellow at first. Your wallet will attempt to connect to three peers for syncing. It should be synced within a few seconds, at which point the icon will turn green.
 
 <div style={{ textAlign: 'left' }}>
   <img src="/img/first_plot/05.png" alt="Zero wallet balance" />
@@ -74,7 +74,7 @@ You will be taken to your wallet, which will show a zero-XCH balance. There will
 
 ## Use the Chia Wallet
 
-This tutorial demonstrates using Chia Offers with the reference wallet GUI.
+This tutorial demonstrates using Chia Offers with the reference wallet GUI. The screenshots in the walkthroughs below, from [Add a new CAT](#add-a-new-cat) through [Default expiration time](#default-expiration-time), were taken on a testnet, so they show TXCH (the testnet coin) where a mainnet wallet shows XCH.
 
 See also our [command line tutorial](/guides/offers-cli-tutorial) and our Offers standard [reference](https://chialisp.com/offers).
 
@@ -166,14 +166,16 @@ After all of the details have been filled in, click `CREATE OFFER`:
 3. At this point, the Offer has been created locally. However, until you share it, it is unlikely that anyone will know it exists. Feel free to email the Offer file, share it on social media, etc. The Offer file does not contain any sensitive data. Whoever sees it will only have two options: take it or ignore it.
 
 You can also use the panel that appears to share your Offer in a few default locations:
-_ Dexie -- a bulletin board that acts as a Decentralized EXchange (DEX)
-_ Hashgreen -- another DEX, as well as an Automated Market Maker (AMM)
-_ Offerpool -- a bulletin board for sharing offers
-_ Spacescan -- an explorer and bulletin board \* Finally, you can save the file to your local computer and share it however you want <br/><br/>
 
-  <div style={{ textAlign: 'center' }}>
-    <img src="/img/offers_img/gui2/07_offers.png" alt="distribute offer"/>
-  </div><br/>
+- **Dexie:** a bulletin board that acts as a Decentralized EXchange (DEX)
+- **Hashgreen:** another DEX, as well as an Automated Market Maker (AMM)
+- **Offerpool:** a bulletin board for sharing offers
+- **Spacescan:** an explorer and bulletin board
+- **Save Offer File:** save the file to your local computer and share it however you want
+
+<div style={{ textAlign: 'center' }}>
+  <img src="/img/offers_img/gui2/07_offers.png" alt="distribute offer"/>
+</div><br/>
 
 4. The Offer will now appear as `Pending Accept`, and the amount of time (if any) until it expires will also be shown:
 
@@ -206,7 +208,7 @@ This example will use a different computer to accept the Offer that was created 
     <img src="/img/offers_img/gui2/10_offers.png" alt="view offer"/>
   </div><br/>
 
-3. In this case, the Offer will expire in 6 days. The Taker must give 1000 CATs in exchange for 1 TXCH. The Maker has included a blockchain fee, and the Taker has the option of adding to this fee if desired. If the terms are acceptable, click `ACCEPT OFFER`:
+3. In this case, the Offer will expire in 6 days. The Taker must give 1000 CATs in exchange for 1 XCH. The Maker has included a blockchain fee, and the Taker has the option of adding to this fee if desired. If the terms are acceptable, click `ACCEPT OFFER`:
 
   <div style={{ textAlign: 'center' }}>
     <img src="/img/offers_img/gui2/11_offers.png" alt="accept offer"/>
@@ -354,7 +356,7 @@ You can also swap NFTs for other NFTs, just like trading cards.
     <img src="/img/offers_img/gui2/31_offers.png" alt="Cancelled"/>
   </div><br/>
 
-3. After the Offer has been created, the assets to be trade will be displayed in the summary, just as with other Offers:
+3. After the Offer has been created, the assets to be traded will be displayed in the summary, just as with other Offers:
 
   <div style={{ textAlign: 'center' }}>
     <img src="/img/offers_img/gui2/32_offers.png" alt="Cancelled"/>
@@ -487,7 +489,7 @@ However, the Taker does not have enough money to accept this Offer. As a result,
 
 #### Taker accepts an unknown CAT offer
 
-You should be extra careful before accepting offers for unknown CATs. This is because the Offer _might_ be a scam where a different -- and worthless -- token is actually being offered.
+You should be extra careful before accepting offers for unknown CATs. This is because the Offer _might_ be a scam where a different (and worthless) token is actually being offered.
 
 Here's how the scam would work:
 
@@ -632,7 +634,7 @@ Notice that while the Total Balance is 1, the Spendable Balance is 0.
 <img src="/img/offers_img/gui_tutorial/issues/26_cant_send_offer_pending.png" alt="Can't send while Offer pending"/>
 </figure><br/>
 
-This should be possible -- the Maker has 0.9 XCH, even after taking the Offer into account. The reason for the Exception is because the Maker only has a single coin worth 1 XCH, and that coin has already been reserved for the Offer.
+This should be possible: the Maker has 0.9 XCH, even after taking the Offer into account. The reason for the Exception is because the Maker only has a single coin worth 1 XCH, and that coin has already been reserved for the Offer.
 
 It's similar to using a $10 bill to buy something for $1. Before you receive your change, you can't buy anything else. On the other hand, if you had started with two $5 bills and bought the same $1 item, you could've purchased something else while waiting for your change.
 

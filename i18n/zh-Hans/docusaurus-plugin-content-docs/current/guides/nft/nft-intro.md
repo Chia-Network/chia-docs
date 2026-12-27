@@ -10,7 +10,7 @@ import TabItem from '@theme/TabItem';
 
 Rather than simply copy what other blockchains had already done, we modeled our NFT standard after the traditional art world. Art is far from the only use case for Chia NFTs, but it was our starting point nonetheless.
 
-This document will guide you through the process of creating DIDs that conform to [Chia's DID standard](https://github.com/Chia-Network/chips/pull/18), as well as minting NFTs that adhere to [Chia's NFT standard](https://github.com/Chia-Network/chips/blob/main/CHIPs/chip-0005.md). It will demonstrate this functionality using both the command-line and RPCs on Windows, MacOS and Linux. It will also show you how to verify that your NFTs are working as designed in Chia's reference wallet. We'll use the testnet for most of this guide, but we'll also give you some tips on deploying NFTs on Chia's mainnet.
+This document will guide you through the process of creating DIDs that conform to [Chia's DID standard](https://github.com/Chia-Network/chips/blob/main/CHIPs/chip-0004.md), as well as minting NFTs that adhere to [Chia's NFT standard](https://github.com/Chia-Network/chips/blob/main/CHIPs/chip-0005.md). It will demonstrate this functionality using both the command-line and RPCs on Windows, MacOS and Linux. It will also show you how to verify that your NFTs are working as designed in Chia's reference wallet. We'll use the testnet for most of this guide, but we'll also give you some tips on deploying NFTs on Chia's mainnet.
 
 For detailed instructions on running each of the commands from this tutorial, see:
 
@@ -61,7 +61,7 @@ The cost for minting and modifying NFTs is significantly higher. The following c
 Starting with version 2.7.6, farmers by default only include transactions paying at least 4 mojos per cost in the blocks they create, even when the mempool isn't full, so a 1-mojo fee is no longer enough (see [Minimum Fee for Block Inclusion](/chia-blockchain/architecture/mempool/fees/#minimum-block-fee)). When the mempool is full, a fee of less than 5 mojos per cost counts as no fee. The fees listed here (5 mojos per cost) meet both minimums. To view the current status of the mempool, see the [Mempool Cost](https://dashboard.chia.net/d/46EAA05E/mempool-transactions-and-fees?orgId=1&viewPanel=40) table on our dashboard site. For the cost of other transactions, see [Estimated Transaction Costs](/chia-blockchain/coin-set-model/costs/#estimated-transaction-costs).
 
 | Operation                       | Cost (approx) | Min fee (mojos) | Cost in USD at $30/XCH |
-| :------------------------------ | ------------: | :-------------- | :--------------------- |
+|:------------------------------- | -------------:|:--------------- |:---------------------- |
 | Minting NFT without DID         |    51 million | 255 million     | $0.00765               |
 | Minting NFT with DID            |   117 million | 585 million     | $0.01755               |
 | Adding a URI to NFT without DID |    74 million | 370 million     | $0.0111                |

@@ -46,7 +46,7 @@ In order to mint a VC, you will need to have:
 - One mojo to create a VC singleton
 - Sufficient funds to cover blockchain fees, the amount of which depend on how busy the blockchain is at any moment
 
-You are recommended to test minting VCs on the testnet prior to minting them on mainnet. You are recommended to test minting VCs on the testnet prior to minting them on mainnet. If you are unsure of how to configure your wallet to use the testnet, see our [guide](https://docs.chia.net/guides/chialisp-testnet-setup).
+You are recommended to test minting VCs on the testnet prior to minting them on mainnet. If you are unsure of how to configure your wallet to use the testnet, see our [guide](https://chialisp.com/chialisp-testnet-setup/).
 
 We also have faucets available if you don't have sufficient funds to get started:
 
@@ -233,10 +233,10 @@ The `--new-puzhash` parameter is typically used, but not required. This paramete
 
 :::
 
-For example, the following command will update the specified VC (`-l`) with a new root hash (`-p`) and send the VC to a new wallet (`-t`), while including a blockchain fee (`-m`):
+For example, the following command will update the specified VC (`--vc-id`) with a new root hash (`-p`) and send the VC to a new wallet (`-t`), while including a blockchain fee (`-m`):
 
 ```bash
-chia wallet vcs update_proofs -l 9883bb24810c2107c1ac10dd43a52959b2ab5a6bbf7e102e04232a4f2adcbc35 -t 0xcdedf8c5a40e3db41d4fc7a45a892838454953e059bcaa467b3257450c8c138f -p f063e22557705b14425b8fca60018796b4364eb6354f45d0b99431a71d3043e5 -m 0.0001
+chia wallet vcs update_proofs --vc-id 9883bb24810c2107c1ac10dd43a52959b2ab5a6bbf7e102e04232a4f2adcbc35 -t 0xcdedf8c5a40e3db41d4fc7a45a892838454953e059bcaa467b3257450c8c138f -p f063e22557705b14425b8fca60018796b4364eb6354f45d0b99431a71d3043e5 -m 0.0001
 ```
 
 Response:
@@ -344,7 +344,7 @@ Proofs:
 
 ## RPC Guide
 
-This section will show you how to mint, transfer, and revoke a VC using Chia's [wallet RPC](/reference-client/rpc-reference/vc-rpc). The RPC commands will generally give more detailed responses than their CLI equivalents, but the functionality will be mostly the same.
+This section will show you how to mint, transfer, and revoke a VC using Chia's [wallet RPC](/reference-client/rpc-reference/vc-rpc). This section will show you how to mint, transfer, and revoke a VC using Chia's [wallet RPC](/vc-rpc). The RPC commands will generally give more detailed responses than their CLI equivalents, but the functionality will be mostly the same.
 
 <details>
   <summary>Note about Windows command escaping</summary>

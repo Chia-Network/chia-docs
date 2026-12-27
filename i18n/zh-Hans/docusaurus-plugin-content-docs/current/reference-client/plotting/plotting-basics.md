@@ -43,10 +43,10 @@ In 2023, some major changes were made to the plotting process, mostly due to the
 
 :::info
 
-Technically, **all** Chia plots are compressed -- they consist almost entirely of random cryptographic data, so they cannot be made much smaller using lossless techniques. However, in order to simplify the descriptions, we'll use the following terms for the different types of plots:
+Technically, **all** Chia plots are compressed: they consist almost entirely of random cryptographic data, so they cannot be made much smaller using lossless techniques. However, in order to simplify the descriptions, we'll use the following terms for the different types of plots:
 
-- **Uncompressed** -- Plots that are complete upon being created. <strong x-id="1">Uncompressed</strong> -- Plots that are complete upon being created. Software capable of creating uncompressed plots includes the original ChiaPos, madMAx, and BladeBit RAM and disk. Nearly all plots created prior to 2023 are uncompressed. Nearly all plots created prior to 2023 are uncompressed.
-- **Compressed** -- Plots that are incomplete upon being created. <strong x-id="1">Compressed</strong> -- Plots that are incomplete upon being created. Software capable of creating compressed plots includes BladeBit CUDA and GigaHorse. Compressed plots were introduced to the official Chia software in version 2.0. Compressed plots were introduced to the official Chia software in version 2.0.
+- **Uncompressed:** Plots that are complete upon being created. <strong x-id="1">Uncompressed</strong> -- Plots that are complete upon being created. Software capable of creating uncompressed plots includes the original ChiaPos, madMAx, and BladeBit RAM and disk. Nearly all plots created prior to 2023 are uncompressed. Nearly all plots created prior to 2023 are uncompressed.
+- **Compressed:** Plots that are incomplete upon being created. <strong x-id="1">Compressed</strong> -- Plots that are incomplete upon being created. Software capable of creating compressed plots includes BladeBit CUDA and GigaHorse. Compressed plots were introduced to the official Chia software in version 2.0. Compressed plots were introduced to the official Chia software in version 2.0.
 
 :::
 
@@ -60,11 +60,11 @@ By the end of 2022, it had become apparent that a form of "lossy" plot compressi
 
 :::info
 
-There are two basic types of compression -- lossless and lossy. For a brief overview of the differences, see [this article](https://www.howtogeek.com/744381/lossy-vs-lossless-compression-whats-the-difference/). There are two basic types of compression -- lossless and lossy. For a brief overview of the differences, see <a href="https://www.howtogeek.com/744381/lossy-vs-lossless-compression-whats-the-difference/">this article</a>. While compressed Chia plots don't actually use lossy compression, it still can serve as a useful analogy to how it works.
+There are two basic types of compression, lossless and lossy. For a brief overview of the differences, see [this article](https://www.howtogeek.com/744381/lossy-vs-lossless-compression-whats-the-difference/). There are two basic types of compression -- lossless and lossy. For a brief overview of the differences, see <a href="https://www.howtogeek.com/744381/lossy-vs-lossless-compression-whats-the-difference/">this article</a>. While compressed Chia plots don't actually use lossy compression, it still can serve as a useful analogy to how it works.
 
 :::
 
-Plot "compression" is possible because the data contained within a plot is deterministic. A plot's ID -- a 32-byte hash -- is all that is needed to determine the entirety of its contents. In other words, if you use the same ID (and k-value, as will be discussed later) to create plots on two different computers, the plots will be identical. It is therefore possible to generate any missing data on the fly. This, combined with other techniques such as brute-forcing a small number of bits, results in the plots being smaller.
+Plot "compression" is possible because the data contained within a plot is deterministic. A plot's ID (a 32-byte hash) is all that is needed to determine the entirety of its contents. In other words, if you use the same ID (and k-value, as will be discussed later) to create plots on two different computers, the plots will be identical. It is therefore possible to generate any missing data on the fly. This, combined with other techniques such as brute-forcing a small number of bits, results in the plots being smaller.
 
 By mid-2023, most new Chia plots were being created using these "compression" techniques. Each individual plot earns the same rewards as an equivalent uncompressed plot. However, because the compressed plots are smaller, more of them fit on each disk. Farmers therefore earn extra income compared with using uncompressed plots.
 
