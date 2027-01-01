@@ -176,7 +176,11 @@ If the users port 8444 is closed, the users pc has to start sending multiple sig
 
 ## Dealing With Carrier-Grade NAT
 
-Have you opened port 8444 on your router but still not getting connections? With the exhaustion of the IPv4 network space, it's increasingly common for ISPs to use [Carrier-Grade NAT](https://en.wikipedia.org/wiki/Carrier-grade_NAT) (CGN, CG-NAT, NAT444) by placing multiple customers behind a single IP address. In this case, even if you open 8444 on your router, other nodes will not be able to connect to you. There are a couple options:
+Have you opened port 8444 on your router but still not getting connections? With the exhaustion of the IPv4 network space, it's increasingly common for ISPs to use [Carrier-Grade NAT](https://en.wikipedia.org/wiki/Carrier-grade_NAT) (CGN, CG-NAT, NAT444) by placing multiple customers behind a single IP address. In this case, even if you open 8444 on your router, other nodes will not be able to connect to you.
+
+To check whether this applies to you, compare the WAN IP shown on your router's status page with your public IP. If the router's WAN IP is between 100.64.0.0 and 100.127.255.255, your ISP uses CG-NAT. If it is another private address (such as 192.168.x.x or 10.x.x.x), there may be a second router in front of yours, and you need to forward 8444 on that one too. A [CGNAT checker](https://whatismyiper.com/cgnat-check) can do the comparison for you.
+
+If you are behind CG-NAT, there are a couple options:
 
 1. Ask your ISP for a dedicated IP address. They'll probably want more money and may require you to upgrade to a "business" plan.
 
