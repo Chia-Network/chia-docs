@@ -80,7 +80,7 @@ Replace the contents of `passwords.clsp` with the following:
 ```
 
 :::tip
-Values that are expected to be curried in are often written in ALL_CAPS. While we explain currying here, you can also check out the [Currying Guide](/guides/chialisp-currying) to learn more about what currying is and how it works.
+Values that are expected to be curried in are often written in ALL_CAPS. While we explain currying here, you can also check out the [Currying Guide](https://chialisp.com/chialisp-currying/) to learn more about what currying is and how it works.
 :::
 
 Run the following command to curry in the password:

@@ -22,20 +22,24 @@ slug: /challenges-plot-filters
 
 ## 脚本
 
+:::note
+This video was recorded when the plot filter required 9 zeroes (1 in 512 plots). Since block 5,496,000 (June 2024), the filter requires 8 zeroes (1 in 256 plots), and under [CHIP-12](https://github.com/Chia-Network/chips/blob/main/CHIPs/chip-0012.md) it is scheduled to drop further, to 7 zeroes (1 in 128) at block 10,542,000. The video describes the original plot format; the new format planned for Chia 3.0 uses a different, grouped plot filter (see [Proof of Space 2.0](/chia-blockchain/consensus/proof-of-space-2.0/new-proof-introduction)).
+:::
+
 <details>
 
 <summary> Expand for the full script </summary>
 
-0:00\
-时间领主大约每9秒生成一个新挑战。 然后将其与每个图块的ID进行哈希处理。
+0:00  
+时间领主大约每9秒生成一个新挑战。然后将其与每个图块的ID进行哈希处理。
 
-0:20\
-如果哈希值以9个零开头，该图块被认为有资格进行收割。 这称为图块初筛。 图块初筛作为去中心化的力量，进一步随机化赢得区块的农民，并减少每个挑战所需的总计算量。
+0:20  
+如果哈希值以9个零开头，该图块被认为有资格进行收割。这称为图块初筛。图块初筛作为去中心化的力量，进一步随机化赢得区块的农民，并减少每个挑战所需的总计算量。
 
-0:40\
+0:40  
 当农民收到挑战时，收割者首先确定哪些图块是有效的并通过图块初筛，然后生成潜在的空间证明并提交给时间领主进行验证和审查。
 
-1:00\
+1:00  
 时间领主将选择最符合挑战的空间证明，并使用挑战和提供的空间证明作为输入，运行一个VDF来证明时间已经过去，并生成下一个挑战。
 
 </details>
@@ -44,7 +48,7 @@ slug: /challenges-plot-filters
 
 ## 常见问题
 
-- **有效证明会被过滤掉吗？**：一个有效的空间证明很可能会包含在被过滤掉的图块中。 然而，这对每个农民的影响是平等的，并且进一步去中心化的好处是非常值得的。
+- **有效证明会被过滤掉吗？**：一个有效的空间证明很可能会包含在被过滤掉的图块中。然而，这对每个农民的影响是平等的，并且进一步去中心化的好处是非常值得的。
 
 ---
 

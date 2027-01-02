@@ -25,25 +25,27 @@ Usage: `cic audit [OPTIONS]`
 
 Options:
 
-| Short Command | Long Command | Type | Required | Description                                                          |
-| :------------ | :----------- | :--- | :------- | :------------------------------------------------------------------- |
+| Short Command | Long Command | Type | Required | Description                                                                                                                                                |
+| :------------ | :----------- | :--- | :------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | -db           | --db-path    | TEXT | True     | The file path to the sync DB (default: ./sync (\*\*\*\*\*\*).sqlite) |
-| -f            | --filepath   | TEXT | False    | The file path the dump the audit log                                 |
-| -d            | --diff       | TEXT | False    | A previous audit log to diff against this one                        |
-| -h            | --help       | None | False    | Show a help message and exit                                         |
+| -f            | --filepath   | TEXT | False    | The file path the dump the audit log                                                                                                                       |
+| -d            | --diff       | TEXT | False    | A previous audit log to diff against this one                                                                                                              |
+| -h            | --help       | None | False    | Show a help message and exit                                                                                                                               |
 
-<details>
-<summary>Example</summary>
+<details><summary>Example</summary>
 
 Request:
 
+````mdx-code-block
 ```bash
 cic audit -db './sync (b43314).sqlite'
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```json
 [
     {
         "time": 1665430389,
@@ -89,6 +91,7 @@ Response:
     }
 ]
 ```
+````
 
 </details>
 
@@ -102,21 +105,22 @@ Usage: `cic clawback [OPTIONS]`
 
 Options:
 
-| Short Command | Long Command | Type | Required | Description                                                          |
-| :------------ | :----------- | :--- | :------- | :------------------------------------------------------------------- |
+| Short Command | Long Command | Type | Required | Description                                                                                                                                                |
+| :------------ | :----------- | :--- | :------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | -db           | --db-path    | TEXT | True     | The file path to the sync DB (default: ./sync (\*\*\*\*\*\*).sqlite) |
-| -f            | --filename   | TEXT | False    | The filepath to dump the spend bundle into                           |
-| -pks          | --pubkeys    | TEXT | True     | A comma separated list of pubkeys that will be signing this spend    |
-| -h            | --help       | None | False    | Show a help message and exit                                         |
+| -f            | --filename   | TEXT | False    | The filepath to dump the spend bundle into                                                                                                                 |
+| -pks          | --pubkeys    | TEXT | True     | A comma separated list of pubkeys that will be signing this spend                                                                                          |
+| -h            | --help       | None | False    | Show a help message and exit                                                                                                                               |
 
-<details>
-<summary>Example</summary>
+<details><summary>Example</summary>
 
 Request:
 
+````mdx-code-block
 ```bash
 cic clawback -f clawback.unsigned -pks "1.pk,2.pk"
 ```
+````
 
 Response:
 
@@ -134,30 +138,33 @@ Usage: `cic complete [OPTIONS]`
 
 Options:
 
-| Short Command | Long Command | Type | Required | Description                                                          |
-| :------------ | :----------- | :--- | :------- | :------------------------------------------------------------------- |
+| Short Command | Long Command | Type | Required | Description                                                                                                                                                |
+| :------------ | :----------- | :--- | :------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | -db           | --db-path    | TEXT | True     | The file path to the sync DB (default: ./sync (\*\*\*\*\*\*).sqlite) |
-| -f            | --filename   | TEXT | False    | The filepath to dump the spend bundle into                           |
-| -h            | --help       | None | False    | Show a help message and exit                                         |
+| -f            | --filename   | TEXT | False    | The filepath to dump the spend bundle into                                                                                                                 |
+| -h            | --help       | None | False    | Show a help message and exit                                                                                                                               |
 
-<details>
-<summary>Example -- complete a withdrawal</summary>
+<details><summary>Example -- complete a withdrawal</summary>
 
 Request:
 
+````mdx-code-block
 ```bash
 cic complete -f complete.signed
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 Which actions would you like to complete?:
 
 1) PAYMENT to xch1xdm7s8fq4kdrq28lulnhxcxq8h6gcsf0y5j643vqx4ec3z9dhq7sqxsa9j of amount 1000000000
 (Enter index of action to complete): 1
 Successfully wrote spend to complete.signed
 ```
+````
 
 </details>
 
@@ -171,31 +178,34 @@ Usage: `cic derive_root [OPTIONS]`
 
 Options:
 
-| Short Command | Long Command         | Type    | Required | Description                                                                                                                                                 |
-| :------------ | :------------------- | :------ | :------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Short Command | Long Command         | Type    | Required | Description                                                                                                                                                                                                                                                                                           |
+| :------------ | :------------------- | :------ | :------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | -c            | --configuration      | TEXT    | False    | The configuration file with which to derive the root (or the filepath to create it at if using --db-path) [default: ./Configuration (needs derivation).txt] |
-| -db           | --db-path            | TEXT    | False    | Optionally specify a DB path to find the configuration from                                                                                                 |
-| -pks          | --pubkeys            | TEXT    | True     | A comma separated list of pubkey files that will control this money                                                                                         |
-| -m            | --initial-lock-level | TEXT    | True     | The initial number of pubkeys required to do a withdrawal or standard rekey                                                                                 |
-| -n            | --maximum-lock-level | TEXT    | False    | The maximum number of pubkeys required to do a withdrawal or standard rekey                                                                                 |
-| -min          | --minimum-pks        | INTEGER | False    | The minimum number of pubkeys required to initiate a slow rekey [default: 1]                                                                                |
-| -va           | --validate-against   | TEXT    | False    | Specify a configuration file to check whether it matches the specified parameters                                                                           |
-| -h            | --help               | None    | False    | Show a help message and exit                                                                                                                                |
+| -db           | --db-path            | TEXT    | False    | Optionally specify a DB path to find the configuration from                                                                                                                                                                                                                                           |
+| -pks          | --pubkeys            | TEXT    | True     | A comma separated list of pubkey files that will control this money                                                                                                                                                                                                                                   |
+| -m            | --initial-lock-level | TEXT    | True     | The initial number of pubkeys required to do a withdrawal or standard rekey                                                                                                                                                                                                                           |
+| -n            | --maximum-lock-level | TEXT    | False    | The maximum number of pubkeys required to do a withdrawal or standard rekey                                                                                                                                                                                                                           |
+| -min          | --minimum-pks        | INTEGER | False    | The minimum number of pubkeys required to initiate a slow rekey [default: 1]                                                                                                                                                      |
+| -va           | --validate-against   | TEXT    | False    | Specify a configuration file to check whether it matches the specified parameters                                                                                                                                                                                                                     |
+| -h            | --help               | None    | False    | Show a help message and exit                                                                                                                                                                                                                                                                          |
 
-<details>
-<summary>Example -- set up a 2-of-3 root config</summary>
+<details><summary>Example -- set up a 2-of-3 root config</summary>
 
 Request:
 
+````mdx-code-block
 ```bash
 cic derive_root -pks "1.pk,2.pk,3.pk" -m 2 -n 3
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 Custody rules successfully added to configuration
 ```
+````
 
 </details>
 
@@ -209,26 +219,28 @@ Usage: `cic examine_spend [OPTIONS] SPEND_FILE`
 
 Options:
 
-| Short Command | Long Command       | Type    | Required | Description                                                      |
-| :------------ | :----------------- | :------ | :------- | :--------------------------------------------------------------- |
+| Short Command | Long Command       | Type    | Required | Description                                                                                                                          |
+| :------------ | :----------------- | :------ | :------- | :----------------------------------------------------------------------------------------------------------------------------------- |
 |               | --qr-density       | INTEGER | False    | The amount of bytes to pack into a single QR code [default: 250] |
-| -va           | --validate-against | TEXT    | False    | A new configuration file to check against requests for rekeys    |
-| -h            | --help             | None    | False    | Show a help message and exit                                     |
+| -va           | --validate-against | TEXT    | False    | A new configuration file to check against requests for rekeys                                                                        |
+| -h            | --help             | None    | False    | Show a help message and exit                                                                                                         |
 
 `SPEND_FILE` is an unsigned spend bundle. This command will convert the spend bundle into a QR code and open it into a web browser for printing. You can then scan this QR code, for example using an HSM's QR scanner, for easier signing.
 
-<details>
-<summary>Example -- examine a rekey spend bundle</summary>
+<details><summary>Example -- examine a rekey spend bundle</summary>
 
 Request:
 
+````mdx-code-block
 ```bash
 cic examine_spend ./rekey.unsigned
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 Type: Rekey
 From: 74905b06591f9d2e615d313d18cfbcbeffcaabe2e70ccdeafda783bacaae52ef
 To: 90ba2a1ce4ca7f094aa1d2c64b7281b18a4e211e704b43ed45bf39f61cdd67d2
@@ -236,6 +248,7 @@ Slow factor: 1
 Spenders: bls12381jjh08qx6hvucdrkgn8mrkafqrrp4j6sm4azndk0wz3precaa0teeyeamwtltxv435tsmx2tyayrwg8jy3x4
 Press Enter to exit
 ```
+````
 
 </details>
 
@@ -249,27 +262,30 @@ Usage: `cic export_config [OPTIONS]`
 
 Options:
 
-| Short Command | Long Command | Type | Required | Description                                                                                   |
-| :------------ | :----------- | :--- | :------- | :-------------------------------------------------------------------------------------------- |
+| Short Command | Long Command | Type | Required | Description                                                                                                                                                                         |
+| :------------ | :----------- | :--- | :------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | -f            | --filename   | TEXT | False    | The file path to export the config to (default: ./Configuration Export (\*\*\*\*\*\*).sqlite) |
 | -db           | --db-path    | TEXT | True     | The file path to initialize/find the sync database at (default: ./sync (\*\*\*\*\*\*).sqlite) |
-| -p            | --public     | None | False    | Enable to export the public information only (default: disabled)                              |
-| -h            | --help       | None | False    | Show a help message and exit                                                                  |
+| -p            | --public     | None | False    | Enable to export the public information only (default: disabled)                                                                                 |
+| -h            | --help       | None | False    | Show a help message and exit                                                                                                                                                        |
 
-<details>
-<summary>Example -- export the config to export.bin</summary>
+<details><summary>Example -- export the config to export.bin</summary>
 
 Request:
 
+````mdx-code-block
 ```bash
 cic export_config -p -f export.bin
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 Config successfully exported to export.bin
 ```
+````
 
 </details>
 
@@ -283,27 +299,30 @@ Usage: `cic increase_security_level [OPTIONS]`
 
 Options:
 
-| Short Command | Long Command | Type | Required | Description                                                          |
-| :------------ | :----------- | :--- | :------- | :------------------------------------------------------------------- |
+| Short Command | Long Command | Type | Required | Description                                                                                                                                                |
+| :------------ | :----------- | :--- | :------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | -db           | --db-path    | TEXT | True     | The file path to the sync DB (default: ./sync (\*\*\*\*\*\*).sqlite) |
-| -pks          | --pubkeys    | TEXT | True     | A comma separated list of pubkeys that will be signing this spend    |
-| -f            | --filename   | TEXT | False    | The filepath to dump the spend bundle into                           |
-| -h            | --help       | None | False    | Show a help message and exit                                         |
+| -pks          | --pubkeys    | TEXT | True     | A comma separated list of pubkeys that will be signing this spend                                                                                          |
+| -f            | --filename   | TEXT | False    | The filepath to dump the spend bundle into                                                                                                                 |
+| -h            | --help       | None | False    | Show a help message and exit                                                                                                                               |
 
-<details>
-<summary>Example -- move to a 4-of-5 config</summary>
+<details><summary>Example -- move to a 4-of-5 config</summary>
 
 Request:
 
+````mdx-code-block
 ```bash
 cic increase_security_level -db './sync (b43314).sqlite' -pks "1_new.pk,2_new.pk,3_new.pk,4_new.pk" -f lock.unsigned
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 Successfully wrote spend to lock.unsigned
 ```
+````
 
 </details>
 
@@ -317,24 +336,25 @@ Usage: `cic init [OPTIONS]`
 
 Options:
 
-| Short Command | Long Command          | Type | Required | Description                                                                                         |
-| :------------ | :-------------------- | :--- | :------- | :-------------------------------------------------------------------------------------------------- |
-| -d            | --directory           | TEXT | False    | The directory in which to create the configuration file [default: .]                                |
-| -wt           | --withdrawal-timelock | TEXT | True     | The amount of time where nothing has happened before a withdrawal can be made (in seconds)          |
-| -pc           | --payment-clawback    | TEXT | True     | The amount of time to clawback a payment before it's completed (in seconds)                         |
-| -rc           | --rekey-cancel        | TEXT | True     | The amount of time to cancel a rekey before it's completed (in seconds)                             |
-| -rt           | --rekey-timelock      | TEXT | True     | The amount of time where nothing has happened before a standard rekey can be initiated (in seconds) |
-| -sp           | --slow-penalty        | TEXT | True     | The time penalty for performing a slow rekey (in seconds)                                           |
-| -h            | --help                | None | False    | Show a help message and exit                                                                        |
+| Short Command | Long Command          | Type | Required | Description                                                                                                                                              |
+| :------------ | :-------------------- | :--- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| -d            | --directory           | TEXT | False    | The directory in which to create the configuration file [default: .] |
+| -wt           | --withdrawal-timelock | TEXT | True     | The amount of time where nothing has happened before a withdrawal can be made (in seconds)                                            |
+| -pc           | --payment-clawback    | TEXT | True     | The amount of time to clawback a payment before it's completed (in seconds)                                                           |
+| -rc           | --rekey-cancel        | TEXT | True     | The amount of time to cancel a rekey before it's completed (in seconds)                                                               |
+| -rt           | --rekey-timelock      | TEXT | True     | The amount of time where nothing has happened before a standard rekey can be initiated (in seconds)                                   |
+| -sp           | --slow-penalty        | TEXT | True     | The time penalty for performing a slow rekey (in seconds)                                                                             |
+| -h            | --help                | None | False    | Show a help message and exit                                                                                                                             |
 
-<details>
-<summary>Example</summary>
+<details><summary>Example</summary>
 
 Request:
 
+````mdx-code-block
 ```bash
 cic init -d . -wt 600 -pc 1200 -rt 300 -rc 600 -sp 900
 ```
+````
 
 Response:
 
@@ -354,30 +374,33 @@ Usage: `cic launch_singleton [OPTIONS]`
 
 Options:
 
-| Short Command | Long Command      | Type    | Required | Description                                                                                               |
-| :------------ | :---------------- | :------ | :------- | :-------------------------------------------------------------------------------------------------------- |
-| -c            | --configuration   | TEXT    | True     | The configuration file with which to launch the singleton                                                 |
-| -db           | --db-path         | TEXT    | True     | The file path to initialize the sync database at                                                          |
-| -wp           | --wallet-rpc-port | INTEGER | False    | Set the port where the Wallet is hosting the RPC interface. See the rpc_port under wallet in config.yaml  |
-| -f            | --fingerprint     | INTEGER | False    | Set the fingerprint to specify which wallet to use                                                        |
+| Short Command | Long Command      | Type    | Required | Description                                                                                                                                                                         |
+| :------------ | :---------------- | :------ | :------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| -c            | --configuration   | TEXT    | True     | The configuration file with which to launch the singleton                                                                                                                           |
+| -db           | --db-path         | TEXT    | True     | The file path to initialize the sync database at                                                                                                                                    |
+| -wp           | --wallet-rpc-port | INTEGER | False    | Set the port where the Wallet is hosting the RPC interface. See the rpc_port under wallet in config.yaml                       |
+| -f            | --fingerprint     | INTEGER | False    | Set the fingerprint to specify which wallet to use                                                                                                                                  |
 | -np           | --node-rpc-port   | INTEGER | False    | Set the port where the Node is hosting the RPC interface. See the rpc_port under full_node in config.yaml |
-|               | --fee             | INTEGER | False    | Fee to use for the launch transaction (in mojos) [default: 0]                                             |
-| -h            | --help            | None    | False    | Show a help message and exit                                                                              |
+|               | --fee             | INTEGER | False    | Fee to use for the launch transaction (in mojos) [default: 0]                                |
+| -h            | --help            | None    | False    | Show a help message and exit                                                                                                                                                        |
 
-<details>
-<summary>Example</summary>
+<details><summary>Example</summary>
 
 Request:
 
+````mdx-code-block
 ```bash
 cic launch_singleton --fee 10000000
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 Singleton successfully launched
 ```
+````
 
 </details>
 
@@ -391,20 +414,21 @@ Usage: `cic p2_address [OPTIONS]`
 
 Options:
 
-| Short Command | Long Command | Type | Required | Description                                                          |
-| :------------ | :----------- | :--- | :------- | :------------------------------------------------------------------- |
+| Short Command | Long Command | Type | Required | Description                                                                                                                                                |
+| :------------ | :----------- | :--- | :------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | -db           | --db-path    | TEXT | True     | The file path to the sync DB (default: ./sync (\*\*\*\*\*\*).sqlite) |
-| -p            | --prefix     | TEXT | False    | The prefix to use when encoding the address (default: xch)           |
-| -h            | --help       | None | False    | Show a help message and exit                                         |
+| -p            | --prefix     | TEXT | False    | The prefix to use when encoding the address (default: xch)                                                              |
+| -h            | --help       | None | False    | Show a help message and exit                                                                                                                               |
 
-<details>
-<summary>Example</summary>
+<details><summary>Example</summary>
 
 Request:
 
+````mdx-code-block
 ```bash
 cic p2_address --prefix txch
 ```
+````
 
 Response:
 
@@ -422,32 +446,35 @@ Usage: `cic payment [OPTIONS]`
 
 Options:
 
-| Short Command | Long Command                | Type    | Required | Description                                                                                                                            |
-| :------------ | :-------------------------- | :------ | :------- | :------------------------------------------------------------------------------------------------------------------------------------- |
-| -db           | --db-path                   | TEXT    | True     | The file path to the sync DB (default: ./sync (\*\*\*\*\*\*).sqlite)                                                                   |
-| -f            | --filename                  | TEXT    | False    | The filepath to dump the spend bundle into                                                                                             |
-| -pks          | --pubkeys                   | TEXT    | True     | A comma separated list of pubkeys that will be signing this spend                                                                      |
-| -a            | --amount                    | INTEGER | False    | The outgoing amount (in mojos) to pay [default: 0]                                                                                     |
-| -t            | --recipient-address         | TEXT    | True     | The address that can claim the money after the clawback period is over (must be supplied if amount is > 0)                             |
-| -ap           | --absorb-available-payments | None    | False    | Look for any outstanding payments to the singleton and claim them while doing this spend (adds tx cost) [default: false]               |
-| -mc           | --maximum-extra-cost        | INTEGER | False    | The maximum extra tx cost to be taken on while absorbing payments (as an estimated percentage) [default: 50]                           |
+| Short Command | Long Command                | Type    | Required | Description                                                                                                                                                                                                                                                    |
+| :------------ | :-------------------------- | :------ | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| -db           | --db-path                   | TEXT    | True     | The file path to the sync DB (default: ./sync (\*\*\*\*\*\*).sqlite)                                                                                                     |
+| -f            | --filename                  | TEXT    | False    | The filepath to dump the spend bundle into                                                                                                                                                                                                                     |
+| -pks          | --pubkeys                   | TEXT    | True     | A comma separated list of pubkeys that will be signing this spend                                                                                                                                                                                              |
+| -a            | --amount                    | INTEGER | False    | The outgoing amount (in mojos) to pay [default: 0]                                                                                                                      |
+| -t            | --recipient-address         | TEXT    | True     | The address that can claim the money after the clawback period is over (must be supplied if amount is > 0)                                                                                                                                  |
+| -ap           | --absorb-available-payments | None    | False    | Look for any outstanding payments to the singleton and claim them while doing this spend (adds tx cost) [default: false]                                                |
+| -mc           | --maximum-extra-cost        | INTEGER | False    | The maximum extra tx cost to be taken on while absorbing payments (as an estimated percentage) [default: 50]                                                            |
 | -at           | --amount-threshold          | INTEGER | False    | The minimum amount required of a payment in order for it to be absorbed [default: 1000000000000 or 1 XCH][0 means "absorb everything"] |
-| -h            | --help                      | None    | False    | Show a help message and exit                                                                                                           |
+| -h            | --help                      | None    | False    | Show a help message and exit                                                                                                                                                                                                                                   |
 
-<details>
-<summary>Example</summary>
+<details><summary>Example</summary>
 
 Request:
 
+````mdx-code-block
 ```bash
 cic payment -f withdrawal.unsigned -pks "1.pk,2.pk" -a 1000000000 -t <recipient address> -ap
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 Successfully wrote spend to withdrawal.unsigned
 ```
+````
 
 </details>
 
@@ -463,29 +490,32 @@ Usage: `cic push_tx [OPTIONS]`
 
 Options:
 
-| Short Command | Long Command      | Type    | Required | Description                                                                                               |
-| :------------ | :---------------- | :------ | :------- | :-------------------------------------------------------------------------------------------------------- |
-| -b            | --spend-bundle    | TEXT    | True     | The signed spend bundle                                                                                   |
-| -wp           | --wallet-rpc-port | INTEGER | False    | Set the port where the Wallet is hosting the RPC interface. See the rpc_port under wallet in config.yaml  |
-| -f            | --fingerprint     | INTEGER | False    | Set the fingerprint to specify which wallet to use                                                        |
+| Short Command | Long Command      | Type    | Required | Description                                                                                                                                                                         |
+| :------------ | :---------------- | :------ | :------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| -b            | --spend-bundle    | TEXT    | True     | The signed spend bundle                                                                                                                                                             |
+| -wp           | --wallet-rpc-port | INTEGER | False    | Set the port where the Wallet is hosting the RPC interface. See the rpc_port under wallet in config.yaml                       |
+| -f            | --fingerprint     | INTEGER | False    | Set the fingerprint to specify which wallet to use                                                                                                                                  |
 | -np           | --node-rpc-port   | INTEGER | False    | Set the port where the Node is hosting the RPC interface. See the rpc_port under full_node in config.yaml |
-| -m            | --fee             | INTEGER | False    | The fee to attach to this spend (in mojos)                                                                |
-| -h            | --help            | None    | False    | Show a help message and exit                                                                              |
+| -m            | --fee             | INTEGER | False    | The fee to attach to this spend (in mojos)                                                                                                                       |
+| -h            | --help            | None    | False    | Show a help message and exit                                                                                                                                                        |
 
-<details>
-<summary>Example</summary>
+<details><summary>Example</summary>
 
 Request:
 
+````mdx-code-block
 ```bash
 cic push_tx -b ./complete.signed -m 10000000
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 {'status': 'SUCCESS', 'success': True}
 ```
+````
 
 </details>
 
@@ -499,25 +529,27 @@ Usage: `cic show [OPTIONS]`
 
 Options:
 
-| Short Command | Long Command | Type | Required | Description                                                                     |
-| :------------ | :----------- | :--- | :------- | :------------------------------------------------------------------------------ |
-| -db           | --db-path    | TEXT | True     | The file path to the sync DB (default: ./sync (**\*\***).sqlite) [required]     |
-| -c            | --config     | None | False    | Enable to display the details of the public config (default: disabled)          |
-| -d            | --derivation | None | False    | Enable to display the private details of the private config (default: disabled) |
-| -h            | --help       | None | False    | Show a help message and exit                                                    |
+| Short Command | Long Command | Type | Required | Description                                                                                                                                                                                                           |
+| :------------ | :----------- | :--- | :------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| -db           | --db-path    | TEXT | True     | The file path to the sync DB (default: ./sync (**\*\***).sqlite) [required] |
+| -c            | --config     | None | False    | Enable to display the details of the public config (default: disabled)                                                                                                             |
+| -d            | --derivation | None | False    | Enable to display the private details of the private config (default: disabled)                                                                                                    |
+| -h            | --help       | None | False    | Show a help message and exit                                                                                                                                                                                          |
 
-<details>
-<summary>Example -- show the configuration and derivation</summary>
+<details><summary>Example -- show the configuration and derivation</summary>
 
 Request:
 
+````mdx-code-block
 ```bash
 cic show -c -d
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 Current time: 1665072285 (10/07/2022, 00:04:45)
 
 Config up to date: True
@@ -548,6 +580,7 @@ Derivation Info:
     - bls123813uhsu0juw06z8vmtt5ncj6zcexmhtsfemvtj3jhv0vuxh9nqjdar59yh555muzrdpz2uflgzey3sgdnm8y9
     - bls1238152jm50wh89tf70mwj4ncuukqcq6jqmf7pjgznm55c5qaggrvswzccwvsjgwmy9f4cvlx2j97kmh5uc2es6h
 ```
+````
 
 </details>
 
@@ -561,28 +594,31 @@ Usage: `cic start_rekey [OPTIONS]`
 
 Options:
 
-| Short Command | Long Command        | Type | Required | Description                                                          |
-| :------------ | :------------------ | :--- | :------- | :------------------------------------------------------------------- |
+| Short Command | Long Command        | Type | Required | Description                                                                                                                                                |
+| :------------ | :------------------ | :--- | :------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | -db           | --db-path           | TEXT | True     | The file path to the sync DB (default: ./sync (\*\*\*\*\*\*).sqlite) |
-| -f            | --filename          | TEXT | False    | The filepath to dump the spend bundle into                           |
-| -pks          | --pubkeys           | TEXT | True     | A comma separated list of pubkeys that will be signing this spend    |
-| -new          | --new-configuration | TEXT | True     | The configuration you would like to rekey the singleton to           |
-| -h            | --help              | None | False    | Show a help message and exit                                         |
+| -f            | --filename          | TEXT | False    | The filepath to dump the spend bundle into                                                                                                                 |
+| -pks          | --pubkeys           | TEXT | True     | A comma separated list of pubkeys that will be signing this spend                                                                                          |
+| -new          | --new-configuration | TEXT | True     | The configuration you would like to rekey the singleton to                                                                                                 |
+| -h            | --help              | None | False    | Show a help message and exit                                                                                                                               |
 
-<details>
-<summary>Example</summary>
+<details><summary>Example</summary>
 
 Request:
 
+````mdx-code-block
 ```bash
 cic start_rekey -f rekey.unsigned -pks "1.pk,2.pk" -new './Configuration (after rekey).txt'
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 Successfully wrote spend to rekey.unsigned
 ```
+````
 
 </details>
 
@@ -596,26 +632,28 @@ Usage: `cic sync [OPTIONS]`
 
 Options:
 
-| Short Command | Long Command    | Type    | Required | Description                                                                                                   |
-| :------------ | :-------------- | :------ | :------- | :------------------------------------------------------------------------------------------------------------ |
+| Short Command | Long Command    | Type    | Required | Description                                                                                                                                                                                         |
+| :------------ | :-------------- | :------ | :------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | -c            | --configuration | TEXT    | False    | The configuration file with which to initialize a sync database (default: ./Configuration (\*\*\*\*\*\*).txt) |
 | -db           | --db-path       | TEXT    | True     | The file path to initialize/find the sync database at (default: ./sync (\*\*\*\*\*\*).sqlite)                 |
-| -np           | --node-rpc-port | INTEGER | False    | Set the port where the Node is hosting the RPC interface. See the rpc_port under full_node in config.yaml     |
-| -s            | --show          | None    | False    | Enable to show a summary of the singleton after sync is complete (default: disabled)                          |
-| -h            | --help          | None    | False    | Show a help message and exit                                                                                  |
+| -np           | --node-rpc-port | INTEGER | False    | Set the port where the Node is hosting the RPC interface. See the rpc_port under full_node in config.yaml                 |
+| -s            | --show          | None    | False    | Enable to show a summary of the singleton after sync is complete (default: disabled)                                                                             |
+| -h            | --help          | None    | False    | Show a help message and exit                                                                                                                                                                        |
 
-<details>
-<summary>Example -- sync and show the config</summary>
+<details><summary>Example -- sync and show the config</summary>
 
 Request:
 
+````mdx-code-block
 ```bash
 cic sync -s
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 Current time: 1665072029 (10/07/2022, 00:00:29)
 
 Config up to date: True
@@ -629,6 +667,7 @@ Outstanding events:
   PAYMENTS:
   REKEYS:
 ```
+````
 
 </details>
 
@@ -642,26 +681,29 @@ Usage: `cic update_config [OPTIONS]`
 
 Options:
 
-| Short Command | Long Command    | Type | Required | Description                                                                                                   |
-| :------------ | :-------------- | :--- | :------- | :------------------------------------------------------------------------------------------------------------ |
+| Short Command | Long Command    | Type | Required | Description                                                                                                                                                                                         |
+| :------------ | :-------------- | :--- | :------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | -c            | --configuration | TEXT | False    | The configuration file with which to initialize a sync database (default: ./Configuration (\*\*\*\*\*\*).txt) |
 | -db           | --db-path       | TEXT | True     | The file path to initialize/find the sync database at (default: ./sync (\*\*\*\*\*\*).sqlite)                 |
-| -h            | --help          | None | False    | Show a help message and exit                                                                                  |
+| -h            | --help          | None | False    | Show a help message and exit                                                                                                                                                                        |
 
-<details>
-<summary>Example -- update config after rekey</summary>
+<details><summary>Example -- update config after rekey</summary>
 
 Request:
 
+````mdx-code-block
 ```bash
 cic update_config -c './Configuration (after rekey).txt'
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 Configuration update successful
 ```
+````
 
 </details>
 
@@ -700,32 +742,36 @@ Usage: `hsmgen`
 
 There are no options with this command. It will simply generate and display a single secret exponent.
 
-<details>
-<summary>Example 1 -- display key</summary>
+<details><summary>Example 1 -- display key</summary>
 
 The basic command displays a new secret exponent.
 
 Request:
 
+````mdx-code-block
 ```bash
 hsmgen
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 se12celrk5asn0f3w49dxpxe5hg6sg88ezdvp89hpgdqspwj6e03yfq9e6yw4
 ```
+````
 
 </details>
-<details>
-<summary>Example 2 -- save a key to a file</summary>
+<details><summary>Example 2 -- save a key to a file</summary>
 
 Request:
 
+````mdx-code-block
 ```bash
 hsmgen > test.se
 ```
+````
 
 Response:
 
@@ -743,31 +789,35 @@ Usage: `hsmgen <secret exponent>`
 
 A secret exponent (required) is the only argument allowed.
 
-<details>
-<summary>Example 1</summary>
+<details><summary>Example 1</summary>
 
 Derive and display a public key from a file containing a secret exponent:
 
+````mdx-code-block
 ```bash
 hsmpk $(cat test.se)
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 bls123813eh73c2cttvqytzjfnjdhnme7ah8mzsc9yzsf2y40mvhfa9rt5nha20jw50ld8h98w9u2wc0wxxl6gttqcr
 ```
+````
 
 </details>
 
-<details>
-<summary>Example 2</summary>
+<details><summary>Example 2</summary>
 
 Calculate a public key from a file containing a secret exponent and save it to another file:
 
+````mdx-code-block
 ```bash
 hsmpk $(cat test.se) > test.pk
 ```
+````
 
 Response:
 
@@ -789,56 +839,62 @@ Positional arguments:
 
 Options:
 
-| Short Command | Long Command         | Type | Required | Description                                                                                                                             |
-| :------------ | :------------------- | :--- | :------- | :-------------------------------------------------------------------------------------------------------------------------------------- |
-| -y            | --yes                | None | False    | Enable to skip confirmations (default: disabled)                                                                                        |
-|               | --qr                 | None | False    | Enable to show signature as QR code (default: disabled)                                                                                 |
+| Short Command | Long Command         | Type | Required | Description                                                                                                                                                                                                                      |
+| :------------ | :------------------- | :--- | :------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| -y            | --yes                | None | False    | Enable to skip confirmations (default: disabled)                                                                                                                                              |
+|               | --qr                 | None | False    | Enable to show signature as QR code (default: disabled)                                                                                                                                       |
 |               | --nochunks           | None | False    | Enable to read the spend in its entirety rather than as chunks (testing only) argument to pass to gpg (besides -d). (default: disabled) |
-| -c            | --create-private-key | TEXT | False    | Create keys for non-existent files                                                                                                      |
-| -g            | --gpg-argument       | TEXT | False    | Argument to pass to gpg (besides -d)                                                                                                    |
-| -h            | --help               | None | False    | Show a help message and exit                                                                                                            |
+| -c            | --create-private-key | TEXT | False    | Create keys for non-existent files                                                                                                                                                                                               |
+| -g            | --gpg-argument       | TEXT | False    | Argument to pass to gpg (besides -d)                                                                                                                                                                          |
+| -h            | --help               | None | False    | Show a help message and exit                                                                                                                                                                                                     |
 
 This command is normally run from an HSM with a QR scanner attached.
 On Linux, this command will display a QR code to the screen to be scanned.
 On Windows, the QR display isn't working.
 
-<details>
-<summary>Example 1</summary>
+<details><summary>Example 1</summary>
 
 This example will block until the scan is complete.
 
 Run the basic command and wait for the QR code to be scanned:
 
+````mdx-code-block
 ```bash
 hsms ./1.se
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 waiting for qrint-encoded signing requests
 ```
+````
 
 </details>
 
-<details>
-<summary>Example 2</summary>
+<details><summary>Example 2</summary>
 
 This example will not block.
 
 Pipe the unsigned spend bundle through hsms0, which will output a signature encoded in base-64 (it might instead be in base-10), along with a QR code (Linux only):
 Mock run by just piping the output of 1.se:
 
+````mdx-code-block
 ```bash
 cat ./initial_absorb.unsigned | hsms -y --nochunks ./1.se
 ```
+````
 
 Response:
 
-```
+````mdx-code-block
+```text
 waiting for qrint-encoded signing requests
 > 5449140665451649053284096202714691505589365577374007143978191719238477924138728005883662232162434514948867447203715240045617130770165403282022693823446338843409368762077191699285534081208295847253913527216165034379061118404584995264580179968
 ```
+````
 
 </details>
 
@@ -860,14 +916,15 @@ Optional arguments:
 
 Note that `hex-encoded-signature` is a list. To add more signatures, append more arguments.
 
-<details>
-<summary>Example</summary>
+<details><summary>Example</summary>
 
 Create a signed spend bundle from two signatures and output to a text file:
 
+````mdx-code-block
 ```bash
 hsmmerge ./initial_absorb.unsigned ./initial_absorb.sig ./initial_absorb_2.sig > initial_absorb.signed
 ```
+````
 
 Response:
 
@@ -891,14 +948,15 @@ Optional arguments:
 
 -h, --help show a help message and exit
 
-<details>
-<summary>Example</summary>
+<details><summary>Example</summary>
 
 Request:
 
+````mdx-code-block
 ```bash
 hsm_dump_sb ./initial_absorb.signed
 ```
+````
 
 Response:
 
@@ -922,14 +980,15 @@ Optional arguments:
 
 -h, --help show a help message and exit
 
-<details>
-<summary>Example</summary>
+<details><summary>Example</summary>
 
 Request:
 
+````mdx-code-block
 ```bash
 hsm_test_spend test.pk
 ```
+````
 
 Response:
 
