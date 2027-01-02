@@ -99,6 +99,7 @@ The block lifts when the recovery completes or its cancellation settles. The vau
 | You lost your spend key (or cannot use it)                                         | Timelocked Recovery: use your recovery phrase and wait for the clawback period before completing recovery.                                                                                                                                             |
 | Your recovery key is compromised                                                   | Cancel any pending timelocked recovery with your spend key during the clawback window, then Instant Recovery to rotate to a new recovery key.                                                                                                          |
 | You cannot or do not want to use the Cloud Wallet, and the vault has been upgraded | Recovery with [Chia Vault Recover](https://github.com/Chia-Network/chia-vault-recover) or another compatible wallet, using your recovery phrase. See [Recover without the Cloud Wallet](/cloud-wallet/vault-upgrade#recover-without-the-cloud-wallet). |
+| The vault is no longer in your account, but its keys are unchanged                 | Not a recovery: [restore the vault](/cloud-wallet/tooltips#restore-vault) from its configuration file and sign with one of its keys.                                                                                                                   |
 
 ## Recovery clawback
 

@@ -121,6 +121,18 @@ Your vault's total balance already reflects transactions you have submitted from
 
 The `Spendable` balance below the total counts only confirmed coins that are not locked by a pending transaction or reserved by an open offer, so it can be lower than the total until those transactions confirm. See [Coin Management](/cloud-wallet/coin-management) to inspect the coins behind both numbers.
 
+### Can I restore a vault from its configuration file?
+
+Yes. On the vaults page, open `Create Vault` and choose `Restore Vault from Config` (if you have no vaults yet, click `Restore` on the `Restore Vault from Config` card instead), give the vault a name, upload the vault's configuration file, click `Continue`, and sign a one-time challenge with one of the vault's keys. This works for a vault from an account you deleted, or one created in another account that no longer holds it. Restoring does not change the vault's keys, so without the spend key you can restore the vault but cannot send funds until you complete a [recovery](/cloud-wallet/recovery). See [Restore Vault](/cloud-wallet/tooltips#restore-vault).
+
+### What is a Launcher ID?
+
+The permanent on-chain ID of your vault, shown as `0x` plus 64 hexadecimal characters. It never changes, even after a recovery or an upgrade, and you should not send funds to it. See [Launcher ID](/cloud-wallet/tooltips#launcher-id).
+
+### What is the vault configuration file?
+
+A JSON backup of your vault's setup (public keys, launcher ID and recovery settings), named `vault-config-<vault name>.json`, that you need to restore the vault. It holds no private keys, so it cannot move funds on its own. Download a new copy after each recovery. See [Vault Config](/cloud-wallet/tooltips#vault-config).
+
 ### How do I change the time zone used in the app and in my emails? {#how-do-i-change-the-time-zone-used-in-my-emails}
 
 Open your account settings and use the `Time Zone` card. Choose `Automatic` to follow the time zone of the device you are using (the card shows that zone, for example `Madrid (UTC+01:00)`), or choose `Choose a Time Zone` and pick a specific one to keep the same zone on every device. Then press `Save`; `Time zone saved` confirms it.
@@ -167,7 +179,7 @@ Instant Recovery lets you rekey your vault immediately using your current spend 
 
 ### Can I recover an upgraded vault without the Cloud Wallet?
 
-Yes, after the vault upgrade has confirmed. The upgrade keeps your keys and publishes an on-chain recovery hint. [Chia Vault Recover](https://github.com/Chia-Network/chia-vault-recover) or another compatible wallet can read that hint and recover the vault from your 24-word recovery phrase. Importing vaults into the Cloud Wallet is not supported at this time. Importing a vault into a different wallet, or using a different tool to perform wallet operations, can remove your access to that vault in the Cloud Wallet.
+Yes, after the vault upgrade has confirmed. The upgrade keeps your keys and publishes an on-chain recovery hint. [Chia Vault Recover](https://github.com/Chia-Network/chia-vault-recover) or another compatible wallet can read that hint and recover the vault from your 24-word recovery phrase. A vault can be restored into the Cloud Wallet from its configuration file; see [Restore Vault](/cloud-wallet/tooltips#restore-vault). Importing a vault into a different wallet, or using a different tool to perform wallet operations, can remove your access to that vault in the Cloud Wallet.
 
 ### When should I use Instant Recovery vs Timelocked Recovery?
 
